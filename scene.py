@@ -238,7 +238,7 @@ for m in bpy.data.materials:
         if n.type != 'BSDF_PRINCIPLED': continue
         inp = n.inputs["Base Color"]
         hsv = nt.nodes.new("ShaderNodeHueSaturation")
-        hsv.inputs["Saturation"].default_value = 1.6
+        hsv.inputs["Saturation"].default_value = 2.0
         hsv.inputs["Value"].default_value = 1.08
         if inp.is_linked:
             src = inp.links[0].from_socket
