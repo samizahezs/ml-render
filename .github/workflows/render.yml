@@ -1,0 +1,33 @@
+name: render
+on: workflow_dispatch
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender
+        run: |
+          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+          tar xf blender-4.2.3-linux-x64.tar.xz
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
+      - name: Render chunk
+        run: |
+          S=$(( ${{ matrix.chunk }} * 15 + 1 )); E=$(( S + 14 ))
+          ./blender-4.2.3-linux-x64/blender -b --python scene.py -- $S $E
+      - uses: actions/upload-artifact@v4
+        with: { name: "frames-${{ matrix.chunk }}", path: frames/ }
+  merge:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: all, pattern: "frames-*", merge-multiple: true }
+      - run: |
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -y -framerate 30 -i all/f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 raw.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: video, path: raw.mp4 }
