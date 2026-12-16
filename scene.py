@@ -8,7 +8,10 @@ sc = bpy.context.scene
 bpy.ops.import_scene.gltf(filepath=os.path.abspath("ladybug.glb"))
 objs = list(sc.objects)
 arm = next((o for o in objs if o.type == 'ARMATURE'), None)
-meshes = [o for o in objs if o.type == 'MESH']
+meshes = [o for o in objs if o.type == 'MESH' and any(md.type == 'ARMATURE' for md in o.modifiers)]
+for o in objs:
+    if o.type == 'MESH' and o not in meshes:
+        o.hide_render = True; o.hide_viewport = True
 print("ARM", arm and arm.name, "MESHES", [(m.name, [md.type for md in m.modifiers]) for m in meshes])
 bpy.context.view_layer.update()
 mn = Vector((1e9,)*3); mx = Vector((-1e9,)*3)
@@ -105,17 +108,17 @@ for f, r in [(1, 0), (212, 0), (268, math.tau), (300, math.tau)]:
     kf(root, "rotation_euler", f, r, 2)
 
 # ---------- yo-yo in right hand ----------
-bpy.ops.mesh.primitive_cylinder_add(radius=0.035 * h, depth=0.02 * h)
+bpy.ops.mesh.primitive_cylinder_add(radius=0.022 * h, depth=0.012 * h)
 yo = bpy.context.object; yo.name = "Yoyo"
 yo.parent = arm; yo.parent_type = 'BONE'; yo.parent_bone = B["RH"].name
 yo.location = (0, 0.02 * h / max(arm.scale), 0)
 mat = bpy.data.materials.new("YoyoMat"); mat.use_nodes = True
 bsdf = mat.node_tree.nodes["Principled BSDF"]
 bsdf.inputs["Base Color"].default_value = (0.8, 0.02, 0.02, 1)
-bsdf.inputs["Emission Color"].default_value = (1, 0.05, 0.2, 1)
+bsdf.inputs["Emission Color"].default_value = (1, 0.0, 0.05, 1)
 yo.data.materials.append(mat)
 es = bsdf.inputs["Emission Strength"]
-for f, v in [(1, 2), (8, 15), (12, 2), (22, 30), (26, 2), (38, 15), (42, 2), (125, 4), (140, 12), (155, 4), (170, 12), (185, 4), (200, 20), (212, 30), (268, 6), (284, 25), (300, 10)]:
+for f, v in [(1, 1), (8, 5), (12, 1), (22, 10), (26, 1), (38, 5), (42, 1), (125, 2), (140, 5), (155, 2), (170, 5), (185, 2), (200, 6), (212, 8), (268, 3), (284, 8), (300, 4)]:
     es.default_value = v; es.keyframe_insert("default_value", frame=f)
 for f, r in [(1, 0), (300, math.tau * 40)]:
     kf(yo, "rotation_euler", f, r, 1)
