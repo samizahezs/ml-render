@@ -11,8 +11,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Blender
         run: |
-          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
-          tar xf blender-4.2.3-linux-x64.tar.xz
+          for u in https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz; do
+            wget -q --tries=3 "$u" -O b.tar.xz && break; sleep 5; done
+          tar xf b.tar.xz
           sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
       - name: Render chunk
         run: |
