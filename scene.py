@@ -91,10 +91,83 @@ for i, f in enumerate(range(1, 302, 20)):
     s = 1 if i % 2 else -1
     setpose("Sp", [(X, 0.03 * s), (Y, 0.04 * s)], f)
     setpose("Sp2", [(Z, 0.05 * s)], f)
-# knee dips for squash (jump at 212-268)
-for f, d in [(1, 0), (200, 0), (210, 0.45), (216, 0), (262, 0), (270, 0.5), (278, 0.15), (300, 0.15)]:
-    setpose("RT", [(X, -d)], f); setpose("LT", [(X, -d)], f)
-    setpose("RC", [(X, 2 * d)], f); setpose("LC", [(X, 2 * d)], f)
+# ---------- legs: steps, weight shifts, jump tuck, landing squash ----------
+LEGK = [  # f, (R thigh, R calf), (L thigh, L calf), pelvis twist
+    (1, (0, 0), (0, 0), 0), (48, (0, 0), (0, 0), 0),
+    (56, (0.55, 1.0), (0.05, 0.1), 0.08), (64, (0.05, 0.1), (0.05, 0.1), 0.04),
+    (72, (0.05, 0.1), (0.55, 1.0), -0.08), (80, (0.05, 0.1), (0.05, 0.1), -0.03),
+    (95, (0.0, 0.05), (0.2, 0.35), -0.06), (110, (0.2, 0.35), (0.0, 0.05), 0.06),
+    (125, (0.1, 0.2), (0.0, 0.05), 0.04), (140, (0.0, 0.05), (0.15, 0.3), -0.05),
+    (155, (0.15, 0.3), (0.0, 0.05), 0.05), (170, (0.0, 0.05), (0.15, 0.3), -0.05),
+    (185, (0.15, 0.3), (0.0, 0.05), 0.05), (200, (0.05, 0.1), (0.05, 0.1), 0),
+    (210, (0.45, 0.9), (0.45, 0.9), 0), (218, (0.0, 0.05), (0.0, 0.05), 0),
+    (238, (0.75, 1.5), (0.6, 1.3), 0), (258, (0.1, 0.2), (0.1, 0.2), 0),
+    (270, (0.5, 1.0), (0.5, 1.0), 0), (280, (0.15, 0.3), (0.05, 0.1), 0.1),
+    (300, (0.15, 0.3), (0.05, 0.1), 0.12),
+]
+for f, (rt, rc), (lt, lc), tw in LEGK:
+    setpose("RT", [(X, -rt)], f); setpose("RC", [(X, rc)], f)
+    setpose("LT", [(X, -lt)], f); setpose("LC", [(X, lc)], f)
+    setpose("Pel", [(Z, tw)], f)
+
+# ---------- extra bones ----------
+def allb(prefix):
+    return [b for b in pb if b.name.lower().startswith(prefix.lower())]
+EXTRA = {}
+for b in pb:
+    if b.name not in [v.name for v in B.values() if v]:
+        b.rotation_mode = 'QUATERNION'
+        EXTRA[b.name] = (arm.matrix_world.to_3x3() @ b.bone.matrix_local.to_3x3()).to_quaternion()
+def setb(b, rots, f):
+    R = EXTRA.get(b.name)
+    if R is None: return
+    b.rotation_quaternion = R.inverted() @ wq(rots) @ R
+    b.keyframe_insert("rotation_quaternion", frame=f)
+# fingers: right hand grips yo-yo (fist), left hand relaxed / opens on reactions
+rf = [b for b in allb("Bip001 R Finger")]; lf = [b for b in allb("Bip001 L Finger")]
+for f, rc, lc in [(1, 1.0, 0.35), (20, 1.0, 0.35), (24, 0.6, 0.0), (32, 1.0, 0.35), (120, 1.0, 0.4),
+                  (212, 0.7, 0.0), (240, 0.9, 0.1), (268, 0.7, 0.0), (284, 1.0, 0.8), (300, 1.0, 0.8)]:
+    for b in rf:
+        setb(b, [(Z, 0.4 * rc)] if "finger0" in b.name.lower() else [(Y, -rc)], f)
+    for b in lf:
+        setb(b, [(Z, -0.4 * lc)] if "finger0" in b.name.lower() else [(Y, lc)], f)
+# clavicle shrugs on reactions
+rcl = allb("Bip001 R Clavicle"); lcl = allb("Bip001 L Clavicle")
+for f, s_ in [(1, 0), (20, 0), (25, 0.3), (36, 0), (72, 0), (80, 0.12), (92, 0), (270, 0), (276, 0.15), (300, 0.05)]:
+    for b in rcl: setb(b, [(Y, s_)], f)
+    for b in lcl: setb(b, [(Y, -s_)], f)
+# neck follows head a little
+nk = B.get("Neck")
+# jaw: mouth opens with each voice clip (start sec, dur sec, openness)
+VOICE = [(0.15, 0.35, 0.6), (0.75, 0.22, 1.0), (2.55, 0.40, 0.4), (4.1, 0.38, 0.8),
+         (6.95, 0.18, 0.7), (7.4, 0.35, 1.0), (9.1, 0.43, 0.9), (9.5, 0.49, 0.7)]
+jaw = allb("Bone_Jaw")
+for b in jaw:
+    setb(b, [], 1)
+    for st, du, o in VOICE:
+        f0 = int(st * 30) + 1; f1 = int((st + du) * 30) + 2
+        setb(b, [], max(1, f0 - 1)); setb(b, [(X, 0.22 * o)], f0 + 2)
+        if f1 - f0 > 6: setb(b, [(X, 0.12 * o)], (f0 + f1) // 2 + 1)
+        setb(b, [], f1 + 1)
+# blinks
+lids = allb("Bone_Eye_L_Up") + allb("Bone_Eye_R_Up")
+for b in lids:
+    setb(b, [], 1)
+    for f in (50, 104, 160, 205, 262, 292):
+        setb(b, [], f - 2); setb(b, [(X, 0.55)], f); setb(b, [], f + 3)
+    # wide eyes on "huh"
+    setb(b, [], 21); setb(b, [(X, -0.15)], 24); setb(b, [], 34)
+# hair: secondary motion, flies out during spin/jump
+hair = allb("Bone_Hair")
+for i, b in enumerate(hair):
+    ph = i * 0.9
+    for f in range(1, 302, 6):
+        amp = 0.06
+        if 205 <= f <= 272: amp = 0.35
+        elif 120 <= f <= 205: amp = 0.12
+        a = amp * math.sin(f * 0.21 + ph); c = amp * 0.6 * math.cos(f * 0.17 + ph)
+        lift = 0.3 if 215 <= f <= 262 else 0.0
+        setb(b, [(X, a + lift), (Y, c)], f)
 
 def kf(obj, path, frame, val, idx):
     getattr(obj, path)[idx] = val
@@ -147,15 +220,36 @@ def camkey(f, ang, dist, z, tz, jx=0.0):
     cam.location = (ctr.x + dist * h * math.sin(ang), ctr.y - dist * h * math.cos(ang), mn.z + z * h)
     cam.keyframe_insert("location", frame=f)
     tgt.location = (ctr.x + jx * h, ctr.y, mn.z + tz * h); tgt.keyframe_insert("location", frame=f)
-camkey(1, 0.35, 0.75, 0.72, 0.68)
+camkey(1, 0.3, 0.95, 0.72, 0.66, -0.08)
 for f, j in [(21, 0), (22, 0.04), (23, -0.05), (24, 0.03), (25, -0.02), (27, 0)]:
-    camkey(f, 0.35, 0.72, 0.72, 0.68, j)
-camkey(45, 0.3, 0.65, 0.72, 0.68)
+    camkey(f, 0.3, 0.92, 0.72, 0.66, -0.08 + j)
+camkey(45, 0.28, 0.85, 0.72, 0.66, -0.06)
 camkey(110, 0.15, 1.55, 0.62, 0.5)
 for f in range(125, 211, 15):
     camkey(f, 0.15 + (f - 125) / 85 * 0.9, 1.6, 0.62, 0.55)
 camkey(268, 0.5, 1.5, 0.55, 0.5)
 camkey(300, 0.35, 1.0, 0.65, 0.62)
+
+# ---------- vivid colors ----------
+for m in bpy.data.materials:
+    if not m.use_nodes or m.name == "YoyoMat": continue
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        if n.type != 'BSDF_PRINCIPLED': continue
+        inp = n.inputs["Base Color"]
+        hsv = nt.nodes.new("ShaderNodeHueSaturation")
+        hsv.inputs["Saturation"].default_value = 1.6
+        hsv.inputs["Value"].default_value = 1.08
+        if inp.is_linked:
+            src = inp.links[0].from_socket
+            nt.links.new(src, hsv.inputs["Color"])
+        else:
+            hsv.inputs["Color"].default_value = inp.default_value
+        nt.links.new(hsv.outputs["Color"], inp)
+try:
+    sc.view_settings.look = 'AgX - Punchy'
+except Exception as e:
+    print("LOOK", e)
 
 # ---------- render ----------
 r = sc.render; r.resolution_x, r.resolution_y = 1080, 1920
@@ -163,6 +257,10 @@ r.resolution_percentage = 25 if PREVIEW else 100
 r.engine = 'CYCLES'; sc.cycles.device = 'CPU'
 sc.cycles.samples = 6 if PREVIEW else int(os.environ.get("SAMPLES", "24"))
 sc.cycles.use_denoising = True; sc.view_settings.view_transform = 'AgX'
+try:
+    sc.view_settings.look = 'AgX - Punchy'
+except Exception as e:
+    print('LOOK2', e)
 r.image_settings.file_format = 'PNG'; r.filepath = os.path.abspath("frames/f_")
 sc.frame_start, sc.frame_end = start, end
 sc.frame_step = int(os.environ.get("STEP", "1"))
