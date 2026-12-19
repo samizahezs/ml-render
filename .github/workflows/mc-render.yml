@@ -1,0 +1,51 @@
+name: mc-render
+on:
+  workflow_dispatch:
+    inputs:
+      script: {description: "scene script in mcstudio/", required: true, default: "test_lineup.py"}
+      chunks: {description: "number of parallel chunks", required: true, default: "1"}
+      frames: {description: "total frames", required: true, default: "1"}
+      preview: {description: "1 = low-res preview", required: true, default: "0"}
+      step: {description: "frame step", required: true, default: "1"}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: python3 -c "import json;print('matrix='+json.dumps(list(range(int('${{ inputs.chunks }}')))))" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender
+        id: cb
+        uses: actions/cache@v4
+        with: {path: blender, key: blender-4.2.3}
+      - name: Blender
+        if: steps.cb.outputs.cache-hit != 'true'
+        run: |
+          for u in https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz; do
+            wget -q --tries=3 "$u" -O b.tar.xz && break; sleep 5; done
+          tar xf b.tar.xz && mv blender-4.2.3-linux-x64 blender
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
+      - name: Minecraft assets (official, fetched at build time)
+        run: python3 mcstudio/fetch_assets.py mc_assets
+        env: {SOUND_FILTER: "none-needed-for-render"}
+      - name: Render
+        env:
+          PREVIEW: ${{ inputs.preview }}
+          STEP: ${{ inputs.step }}
+          MC_ASSETS: ${{ github.workspace }}/mc_assets
+        run: |
+          N=${{ inputs.chunks }}; T=${{ inputs.frames }}; C=${{ matrix.chunk }}
+          S=$(( C * T / N + 1 )); E=$(( (C + 1) * T / N ))
+          ./blender/blender -b --python mcstudio/${{ inputs.script }} -- $S $E 2>&1 | grep -v "^Fra:" | tail -60
+      - uses: actions/upload-artifact@v4
+        with: {name: "frames-${{ matrix.chunk }}", path: frames/}
