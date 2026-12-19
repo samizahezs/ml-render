@@ -1,5 +1,9 @@
 name: mc-render
+# Edit mcstudio/job.json and push to mc-studio to start a render.
 on:
+  push:
+    branches: [mc-studio]
+    paths: [mcstudio/job.json]
   workflow_dispatch:
     inputs:
       script: {description: "scene script in mcstudio/", required: true, default: "test_lineup.py"}
@@ -12,9 +16,19 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
+      job: ${{ steps.m.outputs.job }}
     steps:
+      - uses: actions/checkout@v4
       - id: m
-        run: python3 -c "import json;print('matrix='+json.dumps(list(range(int('${{ inputs.chunks }}')))))" >> $GITHUB_OUTPUT
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json
+          j = json.load(open("mcstudio/job.json"))
+          ins = json.loads('''${{ toJson(inputs) }}''' or "{}") or {}
+          j.update({k: v for k, v in ins.items() if v})
+          print("job=" + json.dumps(j))
+          print("matrix=" + json.dumps(list(range(int(j["chunks"])))))
+          PY
   render:
     needs: plan
     runs-on: ubuntu-latest
@@ -40,12 +54,12 @@ jobs:
         env: {SOUND_FILTER: "none-needed-for-render"}
       - name: Render
         env:
-          PREVIEW: ${{ inputs.preview }}
-          STEP: ${{ inputs.step }}
+          PREVIEW: ${{ fromJson(needs.plan.outputs.job).preview }}
+          STEP: ${{ fromJson(needs.plan.outputs.job).step }}
           MC_ASSETS: ${{ github.workspace }}/mc_assets
         run: |
-          N=${{ inputs.chunks }}; T=${{ inputs.frames }}; C=${{ matrix.chunk }}
+          N=${{ fromJson(needs.plan.outputs.job).chunks }}; T=${{ fromJson(needs.plan.outputs.job).frames }}; C=${{ matrix.chunk }}
           S=$(( C * T / N + 1 )); E=$(( (C + 1) * T / N ))
-          ./blender/blender -b --python mcstudio/${{ inputs.script }} -- $S $E 2>&1 | grep -v "^Fra:" | tail -60
+          ./blender/blender -b --python mcstudio/${{ fromJson(needs.plan.outputs.job).script }} -- $S $E 2>&1 | grep -v "^Fra:" | tail -60
       - uses: actions/upload-artifact@v4
         with: {name: "frames-${{ matrix.chunk }}", path: frames/}
