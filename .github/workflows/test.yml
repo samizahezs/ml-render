@@ -1,0 +1,21 @@
+name: test
+on:
+  push:
+    branches: [actions-test]
+  workflow_dispatch:
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install pytest
+      - run: pytest -v
+        working-directory: actions_demo
+        env:
+          PYTHONPATH: .
