@@ -63,3 +63,30 @@ jobs:
           ./blender/blender -b --python mcstudio/${{ fromJson(needs.plan.outputs.job).script }} -- $S $E 2>&1 | grep -v "^Fra:" | tail -60
       - uses: actions/upload-artifact@v4
         with: {name: "frames-${{ matrix.chunk }}", path: frames/}
+  collect:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: all, pattern: "frames-*", merge-multiple: true}
+      - name: Encode and publish to mc-output branch
+        run: |
+          set -e
+          NAME=$(python3 -c "import json;j=json.loads('''${{ needs.plan.outputs.job }}''');print(j.get('out', j['script'].replace('.py','')))")
+          mkdir -p out/$NAME
+          N=$(ls all/*.png | wc -l)
+          if [ "$N" -gt 1 ]; then
+            sudo apt-get install -y -qq ffmpeg >/dev/null
+            ffmpeg -y -framerate 30 -pattern_type glob -i 'all/*.png' -c:v libx264 -pix_fmt yuv420p -crf 18 out/$NAME/video.mp4
+            # contact frames for review: every 30th frame
+            i=0; for f in $(ls all/*.png); do if [ $((i % 30)) -eq 0 ]; then cp $f out/$NAME/; fi; i=$((i+1)); done
+          else
+            cp all/*.png out/$NAME/
+          fi
+          cd out
+          git init -q && git checkout -q -b mc-output
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          git fetch -q origin mc-output && git reset -q --soft origin/mc-output || true
+          git add -A && git commit -qm "render $NAME ${{ github.run_id }}" && git push -q origin mc-output
