@@ -79,7 +79,7 @@ jobs:
           NAME=$(echo "$JOB" | jq -r '.out // (.script | sub("\\.py$"; ""))')
           git clone -q https://x-access-token:$TOKEN@github.com/${{ github.repository }}.git out
           cd out
-          if git ls-remote --exit-code --heads origin mc-output >/dev/null; then git checkout -q mc-output; else git checkout -q --orphan mc-output && git rm -rq . ; fi
+          if git ls-remote --exit-code --heads origin mc-output >/dev/null; then git checkout -q mc-output; else git checkout -q --orphan mc-output && git rm -rfq . ; fi
           rm -rf $NAME && mkdir -p $NAME
           N=$(ls ../all/*.png | wc -l)
           if [ "$N" -gt 1 ]; then
