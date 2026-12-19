@@ -242,13 +242,13 @@ burst(772, (0.0, 3.6, 0.5), 40, "particle/generic_0.png" if os.path.exists(os.pa
 poppy.location = (0.15, 3.15, 0); poppy.rotation_euler = (0, 0, math.radians(15))
 hide(poppy, 1, True); hide(poppy, 772, False)
 for i, ig in enumerate(ingots):
-    ig.location = (-0.35 + i * 0.3, 3.45 + (i % 2) * 0.15, 0.0); ig.rotation_euler = (math.radians(90), 0, math.radians(30 * i))
+    ig.location = (-0.35 + i * 0.3, 3.45 + (i % 2) * 0.15, 0.012); ig.rotation_euler = (math.radians(90), 0, math.radians(30 * i))
     hide(ig, 1, True); hide(ig, 772, False)
 
 # Steve: hears the bell and arrives at the end
 steve.key(1, loc=(-6, -6, 0), rot=0)
-stepcycle(steve, 790, 860, (-3.5, -1.0, 0), (-0.8, 1.8, 0), 135, period=16, amp=35)
-steve.key(861, loc=(-0.8, 1.8, 0), rot=150, leg_r=(0, 0, 0), leg_l=(0, 0, 0), arm_r=(0, 0, 0), arm_l=(0, 0, 0), head=(0, 0, 0))
+stepcycle(steve, 790, 860, (-3.8, -0.6, 0), (-1.4, 2.3, 0), 135, period=16, amp=35)
+steve.key(861, loc=(-1.4, 2.3, 0), rot=150, leg_r=(0, 0, 0), leg_l=(0, 0, 0), arm_r=(0, 0, 0), arm_l=(0, 0, 0), head=(0, 0, 0))
 steve.key(875, arm_l=(-55, 0, -15), head=(20, 0, 0))   # hand toward the baby
 
 mc.ease_all()
@@ -280,10 +280,10 @@ shot(121, 210, (2.0, -1.8, 0.45), (-1.0, 3.0, 2.0), (1.2, -0.6, 0.45), (0.0, 3.0
 shot(211, 270, (-1.0, -0.6, 1.0), (0.0, 3.0, 2.3), (-0.8, -0.2, 1.0), (0.0, 3.0, 2.3), 35)         # S4 over baby: golem points
 shot(271, 345, (2.8, 1.0, 1.6), (0.1, 4.5, 2.0),  (2.6, 1.4, 1.5), (0.1, 4.6, 2.0), 30)            # S5a fight side
 shot(346, 420, (-2.2, 1.2, 0.6), (0.1, 4.6, 2.4), (-1.9, 1.6, 0.6), (0.1, 4.6, 2.4), 26)           # S5b fight low reverse
-shot(421, 540, (4.5, -5.5, 6.5), (0.9, -10.5, 0.6), (3.8, -6.5, 5.5), (0.9, -10.8, 0.6), 30)       # S6 high: bell
-shot(541, 690, (4.2, 3.0, 1.4), (0.1, 4.6, 2.0),  (3.6, 3.4, 1.3), (0.1, 5.0, 1.8), 32)            # S7 final punch
+shot(421, 540, (-3.2, -5.0, 6.0), (0.9, -10.5, 0.6), (-2.6, -6.2, 5.2), (0.9, -10.8, 0.6), 30)       # S6 high: bell
+shot(541, 690, (5.8, 2.2, 1.5), (0.1, 4.6, 2.0),  (5.2, 2.8, 1.4), (0.1, 5.2, 1.6), 30)            # S7 final punch
 shot(691, 780, (1.4, 0.6, 0.9), (0.0, 3.0, 0.9),  (1.0, 1.1, 0.7), (0.0, 2.8, 0.5), 40)            # S8 close: falls
-shot(781, 900, (0.8, -0.2, 1.1), (0.0, 3.0, 0.3), (0.35, 1.9, 0.45), (0.1, 3.15, 0.15), 30, 45)    # S9 push to poppy
+shot(781, 900, (0.8, -0.2, 1.1), (0.0, 3.0, 0.3), (0.55, 1.6, 0.5), (0.1, 3.15, 0.15), 30, 45)    # S9 push to poppy
 for fc in getattr(cam.animation_data.action, "fcurves", []):
     for k in fc.keyframe_points:
         if any(int(k.co.x) == f1 for _, f1 in SHOTS):
@@ -317,7 +317,7 @@ sc.view_settings.keyframe_insert("exposure", frame=1)
 sc.view_settings.exposure = 0.0
 sc.view_settings.keyframe_insert("exposure", frame=6)
 sc.render.use_motion_blur = True
-sc.render.motion_blur_shutter = 0.35
+sc.render.motion_blur_shutter = 0.3
 
 # ------------------------------------------------------------------ render range
 sc.frame_start, sc.frame_end = START, END
