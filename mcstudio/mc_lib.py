@@ -19,6 +19,10 @@ def _img(path):
             return im
     return bpy.data.images.load(path)
 
+def srgb(c):
+    """sRGB 0-1 tuple -> linear (Blender color sockets are linear)."""
+    return tuple(((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92 for x in c)
+
 def material(layers, name=None, tint=None, alpha=False, emission=0.0, rough=0.9):
     """layers: list of texture paths (relative to textures/), composited bottom->top by alpha.
     tint: (r,g,b) multiplied onto the result (grass tops, leaves)."""
@@ -45,7 +49,7 @@ def material(layers, name=None, tint=None, alpha=False, emission=0.0, rough=0.9)
             col, alp = mx.outputs[0], mxa.outputs[0]
     if tint:
         mt = N.new("ShaderNodeMixRGB"); mt.blend_type = "MULTIPLY"; mt.inputs[0].default_value = 1
-        mt.inputs[2].default_value = (*tint, 1)
+        mt.inputs[2].default_value = (*srgb(tint), 1)
         L.new(col, mt.inputs[1]); col = mt.outputs[0]
     L.new(col, bsdf.inputs["Base Color"])
     if emission:
@@ -209,7 +213,7 @@ IRON_GOLEM = {
 WARDEN = {
     "body": {"pivot": (0, 3, 0), "boxes": [{"box": (-9, -10, -4, 18, 21, 11), "uv": (0, 0)}]},
     "head": {"pivot": (0, -10, 0), "parent": "body", "boxes": [{"box": (-8, -26, -5, 16, 16, 10), "uv": (0, 32)}]},
-    "tendril_r": {"pivot": (-8, -22, 0), "parent": "head", "boxes": [{"box": (-16, -35, 0, 16, 16, 0), "uv": (52, 32), "size": (16, 0.01, 16)}]},
+    "tendril_r": {"pivot": (-8, -22, 0), "parent": "head", "boxes": [{"box": (-24, -35, 0, 16, 16, 0), "uv": (52, 32), "size": (16, 0.01, 16)}]},
     "tendril_l": {"pivot": (8, -22, 0), "parent": "head", "boxes": [{"box": (8, -35, 0, 16, 16, 0), "uv": (58, 0), "size": (16, 0.01, 16)}]},
     "arm_r": {"pivot": (-13, -10, 1), "parent": "body", "boxes": [{"box": (-17, -10, -3, 8, 28, 8), "uv": (44, 50)}]},
     "arm_l": {"pivot": (13, -10, 1), "parent": "body", "boxes": [{"box": (9, -10, -3, 8, 28, 8), "uv": (0, 58)}]},
@@ -347,21 +351,19 @@ def setup_render(preview=False, samples=48, fps=30):
     except Exception:
         pass
     sc.cycles.max_bounces = 4
-    sc.view_settings.view_transform = "AgX" if "AgX" in [v for v in ("AgX",)] else "Filmic"
-    try:
-        sc.view_settings.look = "AgX - Medium High Contrast"
-    except Exception:
-        pass
+    # Standard keeps Minecraft's saturated palette; AgX/Filmic wash it out
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.look = "None"
     r.image_settings.file_format = "PNG"
     r.filepath = os.path.abspath("frames/f_")
 
 def sky(color=(0.47, 0.65, 1.0), strength=1.0):
     w = bpy.data.worlds.new("Sky"); bpy.context.scene.world = w; w.use_nodes = True
-    bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (*color, 1); bg.inputs[1].default_value = strength
+    bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (*srgb(color), 1); bg.inputs[1].default_value = strength
     return w
 
 def sun(rot=(50, 0, 30), energy=3.5, color=(1, 0.95, 0.85), name="Sun"):
-    l = bpy.data.lights.new(name, "SUN"); l.energy = energy; l.color = color; l.angle = math.radians(3)
+    l = bpy.data.lights.new(name, "SUN"); l.energy = energy; l.color = srgb(color); l.angle = math.radians(3)
     o = bpy.data.objects.new(name, l); bpy.context.scene.collection.objects.link(o)
     o.rotation_euler = [math.radians(a) for a in rot]
     return o
