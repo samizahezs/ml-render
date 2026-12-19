@@ -206,7 +206,7 @@ warden.key(600, loc=(0.2, 5.6, 0), body=(-4, 0, 0), head=(0, 0, 0))
 warden.key(620, loc=(0.2, 7.0, 0), body=(25, 0, 0), head=(20, 0, 0), arm_r=(20, 0, 25), arm_l=(20, 0, -25))
 warden.key(640, loc=(0.2, 7.2, 0), body=(5, 0, 0), arm_r=(-20, 0, 0), arm_l=(-20, 0, 0))
 warden.key(690, loc=(0.2, 7.2, -3.4), body=(-20, 0, 0))
-hide(warden, 691, True)
+hide(warden, 1, False); hide(warden, 691, True)
 
 # Golem: walks in, plants himself, points "go", takes hits, final punch, kneels, falls
 golem.key(1, loc=(-6, 3.0, 0), rot=90)
@@ -236,7 +236,7 @@ golem.key(700, loc=(0.0, 3.0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0), body=(5, 0, 
 golem.key(725, loc=(0.0, 3.0, -0.55), leg_r=(-85, 0, 0), leg_l=(-85, 0, 0), body=(15, 0, 0), arm_r=(-10, 0, 0), arm_l=(-10, 0, 0), head=(15, 0, 0))
 golem.key(745, loc=(0.0, 3.0, -0.55), body=(25, 0, 0), head=(30, 0, 0))
 golem.key(768, loc=(0.0, 3.2, -0.6), body=(80, 0, 0))
-hide(golem, 772, True)
+hide(golem, 1, False); hide(golem, 772, True)
 burst(772, (0.0, 3.6, 0.5), 40, "particle/generic_0.png" if os.path.exists(os.path.join(mc.TEX, "particle/generic_0.png")) else "block/white_wool.png", spread=0.8, up=1.5, size=0.12, life=30, emission=0.8)
 # drops appear where he fell
 poppy.location = (0.15, 3.15, 0); poppy.rotation_euler = (0, 0, math.radians(15))
@@ -254,14 +254,17 @@ steve.key(875, arm_l=(-55, 0, -15), head=(20, 0, 0))   # hand toward the baby
 mc.ease_all()
 
 # ------------------------------------------------------------------ lighting & grade
-mc.sky(color=(0.05, 0.08, 0.16), strength=0.5)
-mc.sun(rot=(62, 0, -35), energy=0.9, color=(0.55, 0.68, 1.0), name="Moon")
-rim = mc.sun(rot=(110, 0, 160), energy=1.6, color=(0.45, 0.75, 1.0), name="Rim")     # cold back light
+mc.sky(color=(0.10, 0.16, 0.32), strength=1.6)
+mc.sun(rot=(55, 0, -35), energy=3.2, color=(0.62, 0.74, 1.0), name="Moon")
+rim = mc.sun(rot=(115, 0, 170), energy=4.0, color=(0.45, 0.75, 1.0), name="Rim")     # cold back light
 # sculk glow from the deep dark
 for gx in (-3, 2, 5):
-    mc.point_light((gx, 9.0, 0.4), energy=60, color=(0.1, 0.8, 0.9), size=1.5)
+    mc.point_light((gx, 9.0, 0.6), energy=350, color=(0.1, 0.8, 0.9), size=1.5)
 # warm key on the heroes (lantern light), animated as story moves
-key = mc.point_light((-1.6, 0.2, 2.5), energy=180, color=(1.0, 0.7, 0.4), name="HeroKey", size=0.6)
+key = mc.point_light((-1.8, 0.4, 3.0), energy=900, color=(1.0, 0.7, 0.4), name="HeroKey", size=0.6)
+
+mc.point_light((2.0, 1.0, 2.2), energy=500, color=(0.75, 0.85, 1.0), name="Fill", size=1.5)
+mc.point_light((0.0, -9.0, 3.0), energy=700, color=(1.0, 0.75, 0.45), name="VillageKey", size=1.0)
 
 # ------------------------------------------------------------------ cameras (cuts = constant interpolation)
 cam = mc.camera(lens=35)
