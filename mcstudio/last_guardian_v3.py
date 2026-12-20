@@ -647,7 +647,7 @@ root(golem, 880, loc=(0.3, 2.5, KNEEL_Z), roll=0)
 root(golem, 891, loc=(0.5, 2.7, KNEEL_Z + 0.2), roll=90)
 root(golem, 894, loc=(0.5, 2.7, KNEEL_Z + 0.16), roll=86)
 hide(golem, 1, False); hide(golem, 902, True)
-burst(902, (0.95, 3.15, 0.5), 46, "block/white_wool.png", spread=1.2, up=1.6, size=0.13, life=30, emission=0.6, gravity=0.8)
+burst(902, (0.95, 3.15, 0.5), 40, "block/white_wool.png", spread=0.9, up=1.3, size=0.12, life=20, emission=0.6, gravity=0.8)
 DROP = [(0.6, 3.3), (1.35, 3.1), (1.15, 3.6)]
 for i, ig in enumerate(ingots):
     x, y = DROP[i]
@@ -656,14 +656,16 @@ for i, ig in enumerate(ingots):
         ig.location = (x, y, z); ig.keyframe_insert("location", frame=f)
     hide(ig, 1051, True)
 hide(poppy, 1, True); hide(poppy, 214, False); hide(poppy, 1051, True)
-poppy.rotation_euler = (0, 0, 0); poppy.scale = (0.75, 0.75, 0.75)
+poppy.rotation_euler = (0, 0, 0)
+for f, sc_ in [(1, 0.45), (1010, 0.45), (1017, 0.75)]:
+    poppy.scale = (sc_, sc_, sc_); poppy.keyframe_insert("scale", frame=f)
 
 # ---------------- ELDER (the village woke up)
 root(elder, 1, loc=(1.8, -2.5, 0), yaw=180)
 hide(elder, 1, True); hide(elder, 984, False); hide(elder, 1051, True)
 elder.key(1, head=(0, 0, 0), body=(0, 0, 0))
-walk(elder, 986, 1028, (1.8, -2.5, 0), (0.35, 1.4, 0), 202, period=16, amp=30, bob=0.03, lean=4, arms=False)
-root(elder, 1028, loc=(0.35, 1.4, 0), yaw=202); root(elder, 1038, yaw=160)
+walk(elder, 986, 1028, (1.8, -2.5, 0), (-0.2, 1.7, 0), 205, period=16, amp=30, bob=0.03, lean=4, arms=False)
+root(elder, 1028, loc=(-0.2, 1.7, 0), yaw=205); root(elder, 1038, yaw=128)
 elder.key(1028, leg_r=(0, 0, 0), leg_l=(0, 0, 0), body=(0, 0, 0)); elder.key(1040, head=(22, 0, 0))
 
 # ---------------- TWIST: under the ground, the warden kneels before Herobrine
@@ -716,6 +718,9 @@ for gx in (-4, 0, 4):
 mc.point_light((-1.8, 0.8, 3.2), energy=850, color=(1.0, 0.7, 0.4), name="HeroKey", size=0.6)
 mc.point_light((2.4, 2.0, 2.4), energy=450, color=(0.75, 0.85, 1.0), name="Fill", size=1.5)
 mc.point_light((1.6, 0.9, 1.4), energy=160, color=(1.0, 0.75, 0.5), name="BabyFaceKey", size=0.5)
+end_key = mc.point_light((1.7, 4.0, 1.3), energy=0, color=(1.0, 0.78, 0.55), name="EndKey", size=0.6)
+for f, e in [(1, 0), (955, 0), (966, 260), (1050, 260), (1051, 0)]:
+    end_key.data.energy = e; end_key.data.keyframe_insert("energy", frame=f)
 bell_light = mc.point_light(BELL + Vector((0, 0.7, 1.6)), energy=0, color=(1, 0.85, 0.4), name="BellFlash", size=0.4)
 for f, e in [(1, 0), (536, 0), (538, 700), (547, 120), (556, 650), (570, 80), (595, 0)]:
     bell_light.data.energy = e; bell_light.data.keyframe_insert("energy", frame=f)
@@ -746,11 +751,11 @@ shot(640, 710, (6.6, 4.5, 1.6), (0.3, 4.5, 1.6), (6.4, 5.6, 1.55), (0.6, 5.7, 1.
 shot(711, 769, (-1.0, 1.5, 3.0), (1.2, 7.5, 1.4), (-0.85, 2.0, 2.85), (1.2, 7.5, 1.6), 32, 36)          # S7c warden rises, charges
 shot(770, 786, (-1.7, 0.4, 2.5), (0.9, 6.2, 1.7), (-1.9, 0.2, 2.4), (0.8, 5.8, 1.6), 26)                  # S7d the boom flies at us
 shot(787, 812, (6.8, 5.2, 1.9), (0.6, 5.0, 1.1), (6.6, 5.0, 1.8), (0.5, 4.8, 1.0), 20)                    # S7e warden digs away, golem drops
-shot(813, 905, (4.2, 1.2, 1.15), (0.45, 2.4, 0.95), (3.6, 1.5, 1.0), (0.5, 2.35, 0.9), 30, 34)            # S8 hug, he falls
-shot(906, 965, (0.75, 3.15, 0.8), (0.6, 1.9, 0.92), (0.72, 3.05, 0.82), (0.6, 1.9, 0.92), 40, 44)         # S9a baby crying
+shot(813, 918, (4.2, 1.2, 1.15), (0.45, 2.4, 0.95), (3.6, 1.5, 1.0), (0.5, 2.35, 0.9), 30, 34)            # S8 hug, he falls
+shot(919, 965, (1.45, 2.38, 0.76), (0.6, 1.9, 0.9), (1.4, 2.32, 0.78), (0.6, 1.9, 0.9), 38, 42)         # S9a baby crying
 shot(966, 1035, (1.9, 4.6, 0.62), (0.9, 2.6, 0.5), (1.6, 4.2, 0.56), (0.9, 2.6, 0.48), 30, 34)            # S9b plants his poppy
 shot(1036, 1050, (1.25, 3.45, 0.5), (0.98, 2.9, 0.08), (1.04, 3.0, 0.22), (0.98, 2.88, -0.3), 40, 55)     # S9c down into the ground
-shot(1051, 1095, (1.3, 0.4, C + 2.4), (0.5, 3.0, C + 5.5), (1.15, 0.7, C + 0.95), (0.5, 7.6, C + 1.45), 28, 30)   # S10a cave reveal
+shot(1051, 1095, (1.3, 0.4, C + 2.2), (0.5, 4.5, C + 3.4), (1.15, 0.7, C + 0.95), (0.5, 7.6, C + 1.45), 28, 30)   # S10a cave reveal
 shot(1096, 1170, (0.5, 5.7, C + 1.65), (0.5, 7.6, C + 1.72), (0.5, 6.15, C + 1.7), (0.5, 7.6, C + 1.74), 38, 48)  # S10b Herobrine
 
 for fc in getattr(cam.animation_data.action, "fcurves", []):
