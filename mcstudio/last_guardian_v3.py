@@ -293,8 +293,9 @@ for (x, y, h) in [(-4, 8, 3), (4, 9, 4), (-3, 2, 2), (5, 4, 2), (3, 10, 5)]:   #
 mc.voxels(CV, name="Cave")
 CAVE_Z = CZ + 1.0
 for gx, gy in [(-3, 1), (3, 2), (-2, 9), (2, 9)]:
-    mc.point_light((gx, gy, CAVE_Z + 0.3), energy=60, color=(0.1, 0.8, 0.9), size=0.8)
-mc.point_light((0.5, 10.2, CAVE_Z + 2.6), energy=45, color=(0.5, 0.65, 1.0), name="HeroRim", size=0.4)
+    mc.point_light((gx, gy, CAVE_Z + 0.3), energy=220, color=(0.1, 0.8, 0.9), size=0.8)
+mc.point_light((0.5, 10.2, CAVE_Z + 2.6), energy=160, color=(0.5, 0.65, 1.0), name="HeroRim", size=0.4)
+mc.point_light((2.2, 1.0, CAVE_Z + 2.4), energy=120, color=(0.3, 0.75, 0.9), name="WardenRim", size=0.6)
 
 # ================================================================== Herobrine: Steve skin with white glowing eyes
 _steve = bpy.data.images.load(os.path.join(mc.TEX, "entity/player/wide/steve.png"))
@@ -666,8 +667,8 @@ for ig in ingots:
 root(elder, 1, loc=(1.8, -2.5, 0), yaw=180)
 hide(elder, 1, True); hide(elder, 984, False); hide(elder, 1051, True)
 elder.key(1, head=(0, 0, 0), body=(0, 0, 0))
-walk(elder, 986, 1030, (1.8, -2.5, 0), (1.25, 1.6, 0), 188, period=16, amp=30, bob=0.03, lean=4, arms=False)
-root(elder, 1030, loc=(1.25, 1.6, 0), yaw=188); root(elder, 1040, yaw=235)
+walk(elder, 986, 1030, (1.8, -2.5, 0), (1.2, 3.2, 0), 186, period=16, amp=30, bob=0.03, lean=4, arms=False)
+root(elder, 1030, loc=(1.2, 3.2, 0), yaw=186); root(elder, 1042, yaw=305)
 elder.key(1030, leg_r=(0, 0, 0), leg_l=(0, 0, 0), body=(0, 0, 0)); elder.key(1044, head=(22, 0, 0))
 
 # ---------------- TWIST: under the ground, the warden kneels before Herobrine
