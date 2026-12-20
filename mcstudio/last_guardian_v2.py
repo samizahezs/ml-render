@@ -435,21 +435,21 @@ root(warden, 604, loc=(1.0, 5.35, 0), yaw=28, pitch=0)
 warden.key(604, body=(0, 0, 0), head=(-10, 0, 20), arm_r=(0, 0, -5), arm_l=(0, 0, 5), leg_r=(0, 0, 0), leg_l=(0, 0, 0))
 warden.key(610, body=(-25, 0, 0), head=(-35, 0, 10), arm_r=(40, 0, -60), arm_l=(40, 0, 60), leg_r=(-30, 0, 0), leg_l=(-20, 0, 0))
 root(warden, 610, loc=(1.15, 6.0, 0.3), pitch=-18)
-root(warden, 620, loc=(1.4, 7.9, 1.05), pitch=-48)
-root(warden, 630, loc=(1.55, 9.4, 0.35), pitch=-80)
-root(warden, 634, loc=(1.6, 9.7, 0.22), pitch=-86)
-root(warden, 640, loc=(1.6, 9.8, 0.25), pitch=-82)
+root(warden, 620, loc=(1.3, 7.3, 0.9), pitch=-48)
+root(warden, 630, loc=(1.4, 8.2, 0.35), pitch=-80)
+root(warden, 634, loc=(1.4, 8.35, 0.22), pitch=-86)
+root(warden, 640, loc=(1.4, 8.4, 0.25), pitch=-82)
 warden.key(634, arm_r=(10, 0, -70), arm_l=(10, 0, 70), leg_r=(-10, 0, 0), leg_l=(5, 0, 0), head=(-10, 0, 0))
-burst(631, (1.6, 9.9, 0.2), 30, "block/deepslate.png", spread=1.6, up=2.2, size=0.11, life=26)
+burst(631, (1.4, 8.5, 0.2), 30, "block/deepslate.png", spread=1.6, up=2.2, size=0.11, life=26)
 # gets up slowly, stares at the golem, then digs away into the ground
-root(warden, 650, pitch=-82); root(warden, 668, loc=(1.6, 9.6, 0.0), pitch=0, yaw=-8)
+root(warden, 650, pitch=-82); root(warden, 668, loc=(1.4, 8.2, 0.0), pitch=0, yaw=-8)
 warden.key(668, arm_r=(0, 0, -5), arm_l=(0, 0, 5), leg_r=(0, 0, 0), leg_l=(0, 0, 0), body=(6, 0, 0), head=(14, 0, 0))
 tendrils(650, 700, speed=0.25, amp=6)
 warden.key(676, head=(4, 0, 0), body=(10, 0, 0))
-root(warden, 676, loc=(1.6, 9.6, 0.0)); root(warden, 699, loc=(1.6, 9.6, -3.2))   # sinks (Minecraft dig)
+root(warden, 676, loc=(1.4, 8.2, 0.0)); root(warden, 699, loc=(1.4, 8.2, -3.2))   # sinks (Minecraft dig)
 warden.key(699, body=(25, 0, 0), arm_r=(-30, 0, -10), arm_l=(-30, 0, 10))
 for f in range(676, 700, 5):
-    burst(f, (1.6, 9.6, 0.05), 8, "block/sculk.png", spread=1.0, up=1.8, size=0.08, life=18)
+    burst(f, (1.4, 8.2, 0.05), 8, "block/sculk.png", spread=1.0, up=1.8, size=0.08, life=18)
 hide(warden, 1, False); hide(warden, 700, True)
 
 # ---------------- GOLEM
@@ -504,8 +504,8 @@ for f, loc, rot in [(782, (-0.7, 2.45, 0.6), (R(90), 0, 0)), (790, (-0.7, 2.45, 
 root(elder, 1, loc=(-3.6, -1.0, 0), yaw=180)
 hide(elder, 1, True); hide(elder, 834, False)
 elder.key(1, head=(0, 0, 0), body=(0, 0, 0))
-walk(elder, 836, 884, (-3.6, -1.0, 0), (-2.9, 1.6, 0), 165, period=16, amp=30, bob=0.03, lean=4, arms=False)
-root(elder, 884, loc=(-2.9, 1.6, 0), yaw=150)
+walk(elder, 836, 884, (-3.6, -1.0, 0), (-3.3, 2.9, 0), 175, period=16, amp=30, bob=0.03, lean=4, arms=False)
+root(elder, 884, loc=(-3.3, 2.9, 0), yaw=110)
 elder.key(884, leg_r=(0, 0, 0), leg_l=(0, 0, 0), body=(0, 0, 0)); elder.key(896, head=(22, 0, 0))
 
 mc.ease_all()
@@ -538,23 +538,23 @@ shot(55, 129, (2.4, 16.0, 5.2), (0.2, 1.0, 0.2), (2.1, 14.6, 4.6), (0.3, 0.5, 0.
 # S3 low behind the fallen baby: warden comes, roars; golem steps in from the left
 shot(130, 219, (1.5, -1.3, 0.45), (0.1, 5.0, 1.5), (1.2, -0.9, 0.5), (0.0, 4.6, 1.6), 24)
 # S4 side: golem looks back and points "go"; baby nods and runs (warden right, village left)
-shot(220, 299, (6.4, 2.7, 1.45), (0.0, 2.9, 1.25), (6.0, 2.9, 1.4), (0.0, 3.0, 1.3), 30)
+shot(220, 299, (4.4, 2.0, 1.35), (0.0, 2.15, 1.4), (4.1, 2.2, 1.35), (0.0, 2.25, 1.4), 35)
 # S5a fight wide side
-shot(300, 381, (8.2, 4.1, 1.7), (0.0, 4.1, 1.5), (7.8, 4.0, 1.65), (0.0, 4.0, 1.5), 28)
+shot(300, 381, (5.2, 6.2, 1.7), (0.0, 3.9, 1.6), (4.9, 6.0, 1.65), (0.0, 3.8, 1.6), 28)
 # S5b close 3/4 on the golem's face: last hit, cracks high
-shot(382, 425, (2.3, 4.3, 2.0), (0.0, 2.5, 2.15), (2.0, 4.0, 1.95), (0.0, 2.5, 2.2), 34)
+shot(382, 425, (3.0, 3.9, 2.2), (0.0, 2.55, 2.2), (2.8, 3.8, 2.15), (0.0, 2.5, 2.2), 38)
 # S5c wide: hurt but standing
-shot(426, 455, (8.0, 4.2, 1.7), (0.0, 4.1, 1.5), (7.6, 4.1, 1.7), (0.0, 4.1, 1.5), 28)
+shot(426, 455, (4.9, 6.0, 1.65), (0.0, 3.6, 1.6), (4.7, 5.9, 1.6), (0.0, 3.5, 1.6), 28)
 # S6 the bell: baby jumps and rings it; house windows light up behind
 shot(456, 535, (4.6, -5.4, 1.15), (1.3, -8.3, 1.05), (4.2, -5.8, 1.1), (1.2, -8.5, 1.05), 30)
 # S7a warden hears the bell
 shot(536, 574, (2.7, 3.6, 2.6), (0.1, 5.8, 2.6), (2.5, 3.8, 2.55), (0.1, 5.8, 2.6), 34)
 # S7b THE punch, wide, warden launched (pan follows)
-shot(575, 659, (8.6, 4.4, 1.6), (0.2, 4.6, 1.5), (8.4, 6.0, 1.7), (0.6, 6.8, 1.2), 26)
+shot(575, 645, (6.6, 4.5, 1.6), (0.3, 4.5, 1.6), (6.4, 5.6, 1.55), (0.6, 5.7, 1.2), 26, 22)
 # S7c over the golem's shoulder: warden gets up and digs away
-shot(660, 699, (-1.0, 1.5, 3.0), (1.4, 9.6, 1.0), (-0.9, 1.8, 2.9), (1.5, 9.6, 0.7), 30)
+shot(646, 699, (-1.0, 1.5, 3.0), (1.3, 8.2, 1.0), (-0.9, 1.8, 2.9), (1.4, 8.2, 0.7), 32)
 # S8 the golem falls (full body, side)
-shot(700, 789, (5.4, 1.4, 1.4), (-0.2, 3.1, 1.2), (4.8, 1.7, 1.1), (-0.4, 3.1, 0.8), 30)
+shot(700, 789, (4.4, 1.7, 1.4), (-0.2, 3.1, 1.25), (4.0, 2.0, 1.1), (-0.4, 3.1, 0.8), 30)
 # S9 the baby plants the poppy (low side, drops in front, nothing blocking)
 shot(790, 900, (2.5, 0.9, 0.55), (-1.0, 2.45, 0.5), (1.6, 1.6, 0.48), (-1.1, 2.45, 0.45), 30, 36)
 
