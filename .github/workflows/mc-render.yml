@@ -86,7 +86,7 @@ jobs:
             cp ../all/*.png $NAME/
           else
             sudo apt-get install -y -qq ffmpeg >/dev/null
-            ffmpeg -loglevel error -y -framerate 30 -pattern_type glob -i '../all/*.png' -c:v libx264 -pix_fmt yuv420p -crf 18 $NAME/video.mp4
+            ffmpeg -loglevel error -y -framerate 30 -pattern_type glob -i '../all/*.png' -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -c:v libx264 -pix_fmt yuv420p -crf 18 $NAME/video.mp4
             i=0; for f in $(ls ../all/*.png); do if [ $((i % 30)) -eq 0 ]; then cp $f $NAME/; fi; i=$((i+1)); done
           fi
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
