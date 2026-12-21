@@ -1,0 +1,22 @@
+name: ref-dl
+# Private study copies of reference shorts. Output is a 1-day artifact only, never committed.
+on:
+  push:
+    branches: [mc-studio]
+    paths: [mcstudio/refs.txt]
+jobs:
+  dl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -U yt-dlp
+          mkdir -p refs
+          while read id; do
+            [ -z "$id" ] && continue
+            yt-dlp -f "bv*[height<=1920]+ba/b" --merge-output-format mp4 -o "refs/$id.%(ext)s" "https://www.youtube.com/shorts/$id" || echo "FAILED $id"
+          done < mcstudio/refs.txt
+          ls -la refs
+      - uses: actions/upload-artifact@v4
+        with: {name: refs, path: refs/, retention-days: 1}
