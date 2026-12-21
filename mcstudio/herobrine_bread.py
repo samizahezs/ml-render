@@ -485,9 +485,10 @@ shot(47, 120, (1.4, -2.2, 0.75), (1.1, -9.0, 1.55), (1.3, -2.6, 0.72), (1.05, -6
 eyes(100, 6); eyes(112, 9)
 
 # ---- S2 (121-240) the village sees him: screams, doors slam, the emeralds fall
-shot(121, 150, (-3.0, -0.5, 1.4), (-1.0, 3.0, 1.4), (-2.9, -0.3, 1.4), (-1.0, 3.0, 1.4), 26)        # trader sees him
-trader.key(121, head=(0, 0, 0)); trader.key(126, head=(-8, 0, 25))
-walk(trader, 128, 150, (-1.0, 3.0, 0), (-4.5, 6.3, 0), 40, period=8, amp=40, arms=False)
+shot(121, 150, (-1.35, 0.9, 1.35), (-1.0, 3.0, 1.55), (-1.33, 1.0, 1.35), (-1.0, 3.0, 1.55), 26)        # trader's face: he sees him
+trader.key(121, head=(0, 0, 0)); trader.key(125, head=(-12, 0, 0)); trader.key(129, head=(-12, 0, 18)); trader.key(132, head=(-12, 0, -18))
+okey(trader["arms"], 122, rot=(-43, 0, 0)); okey(trader["arms"], 127, rot=(-115, 0, 0))              # arms fly up in fright
+walk(trader, 134, 150, (-1.0, 3.0, 0), (-4.5, 6.3, 0), 40, period=8, amp=40, arms=False)
 hide(trader, 151, True)
 shot(151, 176, (-4.4, 2.4, 1.2), (-4.5, 5.0, 1.0), (-4.4, 2.5, 1.2), (-4.5, 5.0, 1.0), 26)          # SLAM: trader's door
 door("trader", 158, False, dur=3); shake(161, 4, 0.02)
@@ -517,7 +518,7 @@ shot(241, 262, (4.55, 3.5, 1.45), (4.5, 5.1, 1.45), (4.55, 3.65, 1.45), (4.5, 5.
 hide(baby, 241, False); root(baby, 241, loc=(4.5, 5.55, 0.7), yaw=0); rest_pose(baby, 241)
 baby.key(250, head=(0, 0, -12)); baby.key(258, head=(0, 0, 8))
 door("mother", 262, True, dur=5)
-shot(263, 318, (0.15, -3.3, 1.55), (3.0, 3.0, 0.5), (0.2, -3.0, 1.5), (2.4, 1.6, 0.4), 22)           # she walks to him (from behind him)
+shot(263, 318, (1.2, -3.2, 1.6), (1.9, 2.0, 0.4), (1.25, -2.9, 1.55), (1.6, 1.0, 0.4), 20)           # she walks to him (from behind him)
 root(hero, 263, loc=(0.8, -1.2, 0), yaw=200); rest_pose(hero, 263, head=(14, 0, 0))
 b_bread_hold = item_obj("BabyBread1", "item/bread.png", px_size=0.026)
 hand_item(baby, "arms", b_bread_hold, 263, 318, loc=(0, -6.5, -3.0), rot=(0, 0, 0))
@@ -525,12 +526,14 @@ walk(baby, 266, 304, (5.5, 5.4, 0), (1.25, -0.55, 0), 200, period=8, amp=34)
 baby.key(306, head=(-22, 0, 0)); baby["arms"].rotation_euler.x = R(-43)
 okey(baby["arms"], 300, rot=(-43, 0, 0)); okey(baby["arms"], 310, rot=(-95, 0, 0))            # lifts the bread up to him
 hero.key(296, head=(14, 0, 0)); hero.key(306, head=(34, 0, 0))                               # looks down at her
-shot(319, 360, (-0.9, -0.1, 0.65), (1.1, -0.9, 1.0), (-0.8, -0.15, 0.65), (1.1, -0.9, 1.0), 24)     # close: he takes the bread
+shot(319, 360, (-0.9, -0.1, 0.65), (1.35, -0.55, 0.95), (-0.8, -0.15, 0.65), (1.35, -0.55, 0.95), 20)     # close: he takes the bread
 hero.key(319, arm_r=(-10, 0, 0)); hero.key(328, arm_r=(-62, 0, -12), body=(10, 0, 0))
 okey(baby["arms"], 332, rot=(-95, 0, 0)); okey(baby["arms"], 336, rot=(-43, 0, 0))
-hide(mom, 336, False); walk(mom, 336, 352, (4.4, 4.6, 0), (2.0, 0.0, 0), 210, period=6, amp=42, arms=False)
-root(baby, 352, loc=(1.25, -0.55, 0), yaw=-35); root(baby, 358, loc=(2.2, 0.6, 0.2), yaw=160)   # snatched back
-root(mom, 358, loc=(2.6, 1.0, 0), yaw=160)
+hide(mom, 336, False); walk(mom, 336, 350, (4.0, 3.6, 0), (1.85, -0.15, 0), 210, period=6, amp=42, arms=False)
+okey(mom["arms"], 346, rot=(-43, 0, 0)); okey(mom["arms"], 351, rot=(-85, 0, 0))                 # reaches for her
+root(baby, 351, loc=(1.25, -0.55, 0), yaw=-35); root(baby, 355, loc=(1.75, -0.4, 0.55), yaw=160)   # snatched up
+walk(mom, 355, 360, (1.85, -0.15, 0), (2.4, 0.7, 0), 20, period=6, amp=42, arms=False)
+root(baby, 360, loc=(2.3, 0.45, 0.55), yaw=20)
 hero.key(352, head=(20, 0, 0), arm_r=(-45, 0, -6), body=(0, 0, 0))
 hide(baby, 361, True); hide(mom, 361, True); door_state("mother", 361, False)
 
@@ -543,7 +546,7 @@ hero.key(420, head=(30, 0, 0))
 hide(baby, 421, False); root(baby, 421, loc=(1.5, -5.0, 0), yaw=0); rest_pose(baby, 421)
 hand_item(baby, "arms", BREAD2, 421, 536, loc=(0, -6.5, -3.0))
 walk(baby, 421, 480, (1.5, -5.0, 0), (2.0, -11.5, 0), 180, period=8, amp=34)
-shot(421, 480, (5.5, -16.0, 1.4), (1.8, -8.0, 0.6), (5.2, -15.6, 1.35), (1.9, -9.5, 0.5), 24)      # dusk: tiny figure leaves the village
+shot(421, 480, (2.9, -13.2, 0.55), (1.7, -7.5, 0.7), (2.85, -13.3, 0.55), (1.9, -10.0, 0.5), 26)      # dusk: she walks toward us with the bread
 
 # ---- S5 (481-600) the path at dusk: torches crest the rise; the patrol grabs her; the bread falls
 root(baby, 481, loc=(2.0, -11.5, 0), yaw=0)
@@ -555,7 +558,7 @@ for i, p in enumerate(PIL):
     walk(p, 481, 528, (0.8 + i * 1.1, -19.5 - (i % 2) * 0.6, 0), (1.2 + i * 0.6, -14.2 - (i % 2) * 0.5, 0), 0, period=12, amp=26)
 shot(481, 530, (2.3, -10.2, 0.45), (2.0, -16.0, 1.2), (2.3, -10.4, 0.45), (2.0, -16.0, 1.2), 22)    # over her shoulder (low): torches approach
 # grab: pillager 0 lifts her under his arm and they leave east
-shot(531, 580, (-1.6, -11.6, 1.25), (2.0, -13.6, 0.8), (-1.5, -11.8, 1.25), (2.6, -13.4, 0.8), 24)
+shot(531, 580, (0.0, -11.0, 1.8), (2.2, -13.8, 0.7), (0.1, -11.1, 1.8), (3.2, -13.5, 0.7), 24)
 PIL[0].key(531, arm_l=(0, 0, 0)); PIL[0].key(538, arm_l=(-70, 0, -20))
 BREAD_DROP = Vector((2.05, -13.25, 0.02))
 hide(BREAD2, 536, True)
@@ -576,22 +579,23 @@ shot(601, 628, (1.4, -26.2, 3.4), (0.5, -28.6, 3.75), (1.35, -26.4, 3.4), (0.5, 
 hero.key(601, head=(26, 0, 0)); hero.key(612, head=(0, 0, -55)); hero.key(620, head=(-4, 0, -60))   # turns toward the sound
 teleport(626, HILL + Vector((0, 0, 0.6)))
 hide(hero, 627, True); hide(hero, 629, False)
-root(hero, 629, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=0); rest_pose(hero, 629, head=(30, 0, 0))
+root(hero, 629, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=180); rest_pose(hero, 629, head=(30, 0, 0))
 teleport(629, BREAD_DROP + Vector((0.2, -0.9, 0.6)))
 shot(629, 665, (2.6, -12.2, 0.6), (2.1, -14.2, 1.0), (2.5, -12.35, 0.58), (2.1, -14.2, 0.95), 24)   # kneels, picks up the bread
-hero.key(640, body=(30, 0, 0), arm_r=(-60, 0, 0), head=(40, 0, 0), leg_r=(-30, 0, 0), leg_l=(10, 0, 0))
-root(hero, 640, loc=BREAD_DROP + Vector((0.2, -0.9, -0.15)))
+hero.key(640, body=(32, 0, 0), arm_r=(-75, 0, 0), head=(30, 0, 0))
+root(hero, 640, loc=BREAD_DROP + Vector((0.2, -0.75, 0.0)))
 hide(drop, 650, True)
 bread_h = item_obj("HeroBreadPick", "item/bread.png", px_size=0.026)
 hand_item(hero, "arm_r", bread_h, 650, 1060, loc=(-1, -2.5, -10.5), rot=(0, 0, 20))
-hero.key(660, body=(0, 0, 0), arm_r=(-30, 0, 0), head=(-6, 0, -70), leg_r=(0, 0, 0), leg_l=(0, 0, 0))
-root(hero, 660, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=0)
+hero.key(656, body=(0, 0, 0), arm_r=(-30, 0, 0), head=(10, 0, 0))
+root(hero, 656, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=180)
+root(hero, 664, yaw=90); hero.key(664, head=(-6, 0, 0))                     # turns toward their torches (east)
 for i, p in enumerate(PIL):                                              # far: their torches moving east
     for o in (p, XBOWS[i], PTORCH_IT[i]):
         hide(o, 666, False)
     root(p, 666, loc=(15 + i * 0.8, -12.5 - i * 0.5, 0), yaw=270)
     walk(p, 666, 690, (15 + i * 0.8, -12.5 - i * 0.5, 0), (18 + i * 0.8, -12.3 - i * 0.5, 0), 270, period=12, amp=26)
-shot(666, 690, (0.6, -14.6, 1.7), (16.5, -12.6, 1.0), (0.7, -14.5, 1.7), (16.8, -12.6, 1.0), 30)   # his POV over the shoulder
+shot(666, 690, (0.9, -14.95, 1.9), (16.5, -12.6, 1.2), (1.0, -14.9, 1.9), (16.8, -12.6, 1.2), 30)   # his POV over the shoulder
 for i, p in enumerate(PIL):
     for o in (p, XBOWS[i], PTORCH_IT[i]):
         hide(o, 691, True)
@@ -658,8 +662,7 @@ root(hero, 1021, loc=CAGE_C + Vector((0.0, -1.6, 0)), yaw=180); rest_pose(hero, 
 root(baby, 1021, loc=CAGE_C + Vector((0.0, -1.05, 0)), yaw=0)
 okey(baby["arms"], 1022, rot=(-43, 0, 0)); okey(baby["arms"], 1030, rot=(-80, 0, 0))   # hugs his legs
 root(hero, 1040, loc=CAGE_C + Vector((0.0, -1.6, 0)))
-hero.key(1044, body=(18, 0, 0), leg_r=(-60, 0, 0), leg_l=(10, 0, 0), head=(26, 0, 0), arm_r=(-60, 0, 0), arm_l=(-60, 0, 0))
-root(hero, 1044, loc=CAGE_C + Vector((0.0, -1.6, -0.25)))
+hero.key(1044, body=(30, 0, 0), head=(20, 0, 0), arm_r=(-70, 0, -10), arm_l=(-70, 0, 10))
 hide(bread_h, 1060, True)
 hand_item(hero, "arm_r", HALF_A, 1060, None, loc=(-1, -2.5, -10.5), rot=(0, 0, 20))
 hand_item(hero, "arm_l", HALF_B, 1060, 1086, loc=(1, -2.5, -10.5), rot=(0, 0, -20))
@@ -687,8 +690,8 @@ shot(1141, 1200, (1.4, -2.2, 0.75), (1.1, -9.0, 1.55), (1.3, -2.6, 0.72), (1.05,
 door_state("mother", 1141, False); door_state("trader", 1141, False); door_state("third", 1141, False)
 hide(mom, 1141, False); root(mom, 1141, loc=(5.5, 6.0, 0), yaw=180); rest_pose(mom, 1141)
 door("mother", 1192, True, dur=6)
-shot(1201, 1250, (-2.5, -5.4, 1.1), (2.2, 2.0, 1.0), (-2.3, -5.2, 1.1), (2.2, 2.0, 1.0), 22)          # mother runs out, takes her
-walk(mom, 1198, 1225, (5.5, 5.3, 0), (2.4, -2.6, 0), 200, period=8, amp=42, arms=False)
+shot(1201, 1250, (0.2, -2.5, 1.2), (3.6, 2.6, 0.9), (0.25, -2.45, 1.2), (2.6, 0.0, 0.9), 22)          # mother runs out, takes her
+walk(mom, 1198, 1225, (5.5, 5.3, 0), (2.3, -2.4, 0), 200, period=8, amp=42, arms=False)
 root(baby, 1226, loc=(1.0, -3.18, 0.78), yaw=180); root(baby, 1234, loc=(2.0, -2.9, 0.0), yaw=200)
 okey(mom["arms"], 1228, rot=(-43, 0, 0)); okey(mom["arms"], 1234, rot=(-70, 0, 0))
 hero.key(1226, arm_r=(-62, 0, 12), arm_l=(-62, 0, -12)); hero.key(1236, arm_r=(0, 0, 0), arm_l=(0, 0, 0))
@@ -696,11 +699,12 @@ door("trader", 1232, True, dur=5); door("third", 1240, True, dur=5)
 hide(trader, 1232, False); hide(v3, 1240, False); hide(v4, 1244, False)
 walk(trader, 1236, 1270, (-4.5, 5.6, 0), (-0.3, -2.7, 0), 210, period=10, amp=30, arms=False)
 walk(v3, 1242, 1272, (-4.2, -3.5, 0), (-0.5, -4.1, 0), 250, period=10, amp=30, arms=False)
-walk(v4, 1246, 1276, (5.2, 5.2, 0), (2.7, -4.2, 0), 200, period=10, amp=30, arms=False)
+walk(v4, 1246, 1276, (6.5, 4.0, 0), (2.7, -4.2, 0), 200, period=10, amp=30, arms=False)
 for i, (v, t0) in enumerate([(trader, 1236), (v3, 1242), (v4, 1246), (mom, 1236)]):
     hand_item(v, "arms", VBREAD[i], t0, None, loc=(0, -6.5, -3.0))
     okey(v["arms"], t0 + 34, rot=(-43, 0, 0)); okey(v["arms"], t0 + 42, rot=(-90, 0, 0))   # each holds out bread
-shot(1251, 1320, (1.3, -0.3, 1.05), (1.0, -3.6, 1.55), (1.28, -0.6, 1.05), (1.0, -3.6, 1.6), 22, 25)   # final: he stands among them; sun breaks
+shot(1251, 1278, (1.3, -0.3, 1.05), (1.0, -3.6, 1.3), (1.28, -0.45, 1.05), (1.0, -3.6, 1.3), 28)   # they hold out bread to him
+shot(1279, 1320, (1.12, -2.25, 1.5), (1.0, -3.6, 1.62), (1.11, -2.4, 1.5), (1.0, -3.6, 1.62), 24, 26)   # final: his smile as the sun breaks through
 root(hero, 1251, loc=(1.0, -3.6, 0), yaw=180); rest_pose(hero, 1251, head=(6, 0, 0))
 hero.key(1290, head=(-8, 0, 0))
 eyes(1260, 6); eyes(1300, 5)
