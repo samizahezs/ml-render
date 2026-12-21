@@ -473,7 +473,7 @@ for name in DOOR_OB:
     door_state(name, 1, True)                           # village doors stand open in the sunny morning
 for i, e in enumerate(EMER):
     hand_item(hero, "arm_r", e, 1, loc=(-1 + i * 0.8, -2.2 - i * 0.5, -10.5 + i * 0.6), rot=(0, 0, 25 * i))
-hand_item(hero, "arm_r", BREAD1, 330, 625, loc=(-1, -2.5, -10.5), rot=(0, 0, 20))
+hand_item(hero, "arm_r", BREAD1, 330, 1106, loc=(-1, -2.5, -10.5), rot=(0, 0, 20))
 
 # ---- S1 (1-120) the arrival. sunny, busy village -> everyone freezes and turns -> far down the path a still figure with
 #      glowing eyes -> as he takes his first step, a cloud shadow sweeps from under his feet across the whole village
@@ -561,11 +561,12 @@ root(baby, 360, loc=(2.3, 0.45, 0.55), yaw=20)
 hero.key(352, head=(20, 0, 0), arm_r=(-45, 0, -6), body=(0, 0, 0))
 hide(baby, 361, True); hide(mom, 361, True); door_state("mother", 361, False)
 
-# ---- S4 (361-480) sunset: he sits alone on the knoll with her bread; at dusk she slips out with another
+# ---- S4 (361-480) sunset: he sits alone on the knoll, his back to the village that shut him out, her bread in his hand;
+#      at dusk she slips out with another (he faces away, so he cannot see what happens on the path)
 HILL = Vector((0.5, -28.6, HILL_TOP))
-root(hero, 361, loc=HILL + Vector((0, 0, -0.75)), yaw=180)
+root(hero, 361, loc=HILL + Vector((0, 0, -0.75)), yaw=0)
 hero.key(361, leg_r=(-88, 0, 6), leg_l=(-88, 0, -6), body=(10, 0, 0), arm_r=(-50, 0, 10), arm_l=(-30, 0, 0), head=(26, 0, 0))
-shot(361, 420, (2.4, -25.6, 3.3), (0.5, -28.6, 3.55), (2.25, -25.85, 3.28), (0.5, -28.6, 3.55), 26)   # back-3/4: looking at the bread
+shot(361, 420, (1.9, -31.5, 3.6), (0.5, -28.6, 3.6), (1.8, -31.3, 3.6), (0.5, -28.6, 3.6), 26)   # front-3/4: he looks down at the bread, village behind him
 hero.key(420, head=(30, 0, 0))
 hide(baby, 421, False); root(baby, 421, loc=(1.5, -5.0, 0), yaw=0); rest_pose(baby, 421)
 hand_item(baby, "arms", BREAD2, 421, 536, loc=(0, -6.5, -3.0))
@@ -600,18 +601,19 @@ for i, p in enumerate(PIL):
 
 # ---- S6 (601-690) he hears the horn, comes down, finds the bread; their torches far away
 shot(601, 628, (1.4, -26.2, 3.4), (0.5, -28.6, 3.75), (1.35, -26.4, 3.4), (0.5, -28.6, 3.75), 28)
-hero.key(601, head=(26, 0, 0)); hero.key(612, head=(0, 0, -55)); hero.key(620, head=(-4, 0, -60))   # turns toward the sound
+hero.key(601, head=(26, 0, 0)); hero.key(608, head=(0, 0, 0))                # the horn: he lifts his head...
+root(hero, 608, yaw=0); root(hero, 620, yaw=160); hero.key(620, head=(-4, 0, 0))   # ...and turns back toward the village and the path
 teleport(626, HILL + Vector((0, 0, 0.6)))
 hide(hero, 627, True); hide(hero, 629, False)
 root(hero, 629, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=180); rest_pose(hero, 629, head=(30, 0, 0))
 teleport(629, BREAD_DROP + Vector((0.2, -0.9, 0.6)))
 shot(629, 665, (2.6, -12.2, 0.6), (2.1, -14.2, 1.0), (2.5, -12.35, 0.58), (2.1, -14.2, 0.95), 24)   # kneels, picks up the bread
-hero.key(640, body=(32, 0, 0), arm_r=(-75, 0, 0), head=(30, 0, 0))
+hero.key(640, body=(32, 0, 0), arm_l=(-75, 0, 0), arm_r=(-30, 0, 0), head=(30, 0, 0))   # her first bread stays in his right hand
 root(hero, 640, loc=BREAD_DROP + Vector((0.2, -0.75, 0.0)))
 hide(drop, 650, True)
 bread_h = item_obj("HeroBreadPick", "item/bread.png", px_size=0.026)
-hand_item(hero, "arm_r", bread_h, 650, 1060, loc=(-1, -2.5, -10.5), rot=(0, 0, 20))
-hero.key(656, body=(0, 0, 0), arm_r=(-30, 0, 0), head=(10, 0, 0))
+hand_item(hero, "arm_l", bread_h, 650, 1062, loc=(1, -2.5, -10.5), rot=(0, 0, -20))   # picks up the fallen bread with his left
+hero.key(656, body=(0, 0, 0), arm_l=(-30, 0, 0), arm_r=(-30, 0, 0), head=(10, 0, 0))
 root(hero, 656, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=180)
 root(hero, 664, yaw=90); hero.key(664, head=(-6, 0, 0))                     # turns toward their torches (east)
 for i, p in enumerate(PIL):                                              # far: their torches moving east
@@ -678,7 +680,7 @@ for k, b in enumerate(front):
 root(baby, 975, loc=CAGE_C); walk(baby, 978, 1018, CAGE_C, CAGE_C + Vector((0, -1.1, 0)), 0, period=8, amp=34)
 baby.key(1018, head=(-25, 0, 0))
 
-# ---- S9 (1021-1140) she hugs him; he splits the bread; first smile. the storm calms
+# ---- S9 (1021-1140) she hugs him; he gives back her bread; they eat together; first smile. the storm calms
 shot(1021, 1140, (OX - 3.9, OY - 2.1, 0.8), (OX - 1.0, OY - 1.35, 0.85), (OX - 3.6, OY - 2.0, 0.8), (OX - 1.0, OY - 1.35, 0.85), 26, 28)
 hug_key = mc.point_light((OX - 2.2, OY - 2.8, 2.0), energy=0, color=(0.75, 0.82, 1.0), name="HugKey", size=1.0)
 for ff, e in [(1020, 0), (1021, 180), (1140, 180), (1141, 0)]:
@@ -688,14 +690,20 @@ root(baby, 1021, loc=CAGE_C + Vector((0.0, -1.05, 0)), yaw=0)
 okey(baby["arms"], 1022, rot=(-43, 0, 0)); okey(baby["arms"], 1030, rot=(-80, 0, 0))   # hugs his legs
 root(hero, 1040, loc=CAGE_C + Vector((0.0, -1.6, 0)))
 hero.key(1044, body=(30, 0, 0), head=(20, 0, 0), arm_r=(-70, 0, -10), arm_l=(-70, 0, 10))
-hide(bread_h, 1060, True)
-hand_item(hero, "arm_r", HALF_A, 1060, None, loc=(-1, -2.5, -10.5), rot=(0, 0, 20))
-hand_item(hero, "arm_l", HALF_B, 1060, 1086, loc=(1, -2.5, -10.5), rot=(0, 0, -20))
-burst(1060, CAGE_C + Vector((0, -1.3, 0.75)), 6, "item/bread.png", spread=0.3, up=0.8, size=0.03, life=14)
-b_half = item_obj("BabyHalf", "item/bread.png", px_size=0.018)
-hand_item(baby, "arms", b_half, 1086, None, loc=(0, -6.5, -3.0))
-hero.key(1078, arm_l=(-75, 0, 18)); hero.key(1086, arm_l=(-60, 0, 0))
-okey(baby["arms"], 1080, rot=(-80, 0, 0)); okey(baby["arms"], 1088, rot=(-60, 0, 0))
+hero.key(1052, arm_l=(-82, 0, 10))                                        # gives her back the bread she dropped
+hide(bread_h, 1062, True)
+b_full = item_obj("BabyBreadBack", "item/bread.png", px_size=0.026)
+hand_item(baby, "arms", b_full, 1062, 1108, loc=(0, -6.5, -3.0))
+okey(baby["arms"], 1056, rot=(-80, 0, 0)); okey(baby["arms"], 1064, rot=(-60, 0, 0))
+hero.key(1066, arm_l=(-40, 0, 0), arm_r=(-70, 0, -10))
+hero.key(1078, arm_r=(-118, 0, -28))                                     # they eat together: he lifts her first bread
+MOUTH = CAGE_C + Vector((0.0, -1.42, 1.5))
+for f in (1082, 1090, 1098):
+    burst(f, MOUTH, 5, "item/bread.png", spread=0.25, up=0.6, size=0.03, life=12)
+okey(baby["arms"], 1080, rot=(-60, 0, 0)); okey(baby["arms"], 1086, rot=(-105, 0, 0))
+for f in (1088, 1096):
+    burst(f, CAGE_C + Vector((0.0, -1.15, 0.8)), 4, "item/bread.png", spread=0.2, up=0.5, size=0.025, life=10)
+hero.key(1104, arm_r=(-55, 0, -10)); okey(baby["arms"], 1106, rot=(-60, 0, 0))
 smile(1100, True); eyes(1095, 30); eyes(1110, 7); eyeglow(1110, 4)
 sky_key(1100, NIGHT, 0.7, 1.1); sky_key(1138, (0.16, 0.19, 0.33), 0.8, 1.4)
 
