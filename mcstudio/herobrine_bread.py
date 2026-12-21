@@ -85,25 +85,7 @@ for x in range(-3, 2):
     B[(x, 2, 2)] = "red_wool"
 B[(2, 3, 0)] = "hay"; B[(3, 3, 0)] = "hay"; B[(2, 3, 1)] = "hay"
 
-# pillager outpost far east: dark-oak tower + a cage beside it
-OX, OY = 40, 0
-for x in range(-20, 61):
-    for y in range(-14, 15):
-        if 28 <= x <= 52:
-            B[(x, y, -1)] = "grass"; B[(x, y, -2)] = "dirt"
-for x in range(OX + 3, OX + 8):
-    for y in range(OY + 3, OY + 8):
-        edge = x in (OX + 3, OX + 7) or y in (OY + 3, OY + 7)
-        corner = x in (OX + 3, OX + 7) and y in (OY + 3, OY + 7)
-        for z in range(0, 9):
-            if corner:
-                B[(x, y, z)] = "dark_oak_log"
-            elif edge and z % 4 != 3:
-                B[(x, y, z)] = "cobblestone" if z < 2 else "dark_oak_planks"
-        B[(x, y, 9)] = "dark_oak_planks"
-for x in range(OX - 3, OX + 1):            # cage floor
-    for y in range(OY - 1, OY + 1):
-        B[(x, y, -1)] = "dark_oak_planks"
+mc.tree(B, 5, -15, 0, 5)                   # the lone tree by the path where she gets cornered
 mc.voxels(B)
 
 def cube(name, size, tex, loc, emission=0.0, tint=None, alpha=False):
@@ -169,20 +151,6 @@ def door_state(name, f, open_):
 # mother's house window (glass pane she and the baby look through)
 win = cube("MotherWindow", (1.0, 0.06, 1.0), "block/glass.png", Vector((4.5, 5.03, 1.0)), alpha=True)
 
-# iron-bar cage at the outpost (4 walls of bar panes that Herobrine tears out)
-CAGE_C = Vector((OX - 1.0, OY, 0))
-BARS = []
-for i, (dx, dy, rz) in enumerate([(0, -1.0, 0), (0, 1.0, 0), (-1.0, 0, 90), (1.0, 0, 90)]):
-    for j in (-0.5, 0.5):
-        for z in (0, 1):
-            b = quad(f"Bars{i}{j}{z}", 1.0, 1.0, "block/iron_bars.png", origin=(0.5, 0.0))
-            off = Vector((j, 0, 0)) if rz == 0 else Vector((0, j, 0))
-            b.location = CAGE_C + Vector((dx, dy, z)) + off; b.rotation_euler = (0, 0, R(rz))
-            BARS.append(b)
-for y in (-1, 0):
-    for x in (-1, 0):
-        cube("CageTop", (1, 1, 0.1), "block/dark_oak_planks.png", CAGE_C + Vector((x + 0.5, y + 0.5, 2.0)))
-
 # ================================================================== particles, sprites, items
 def burst(frame, origin, n, tex, spread=1.0, up=2.5, size=0.09, life=24, tint=None, emission=0.0, gravity=4.9, floor=0.0):
     m = mc.material([tex], tint=tint, emission=emission)
@@ -208,12 +176,10 @@ def burst(frame, origin, n, tex, spread=1.0, up=2.5, size=0.09, life=24, tint=No
                 o.keyframe_insert(prop, frame=frame + k)
         o.scale = (0, 0, 0); o.keyframe_insert("scale", frame=frame + life + 1)
 
-def kill(i, frame):
-    """pillager i dies: white poof, body and everything it carried vanish together."""
-    poof(frame, (_root[PIL[i].name]["loc"].x, _root[PIL[i].name]["loc"].y, 0.9))
-    hide(PIL[i], frame, True); hide(XBOWS[i], frame, True); hide(PTORCH_IT[i], frame, True)
-    PTORCH[i].data.energy = 60; PTORCH[i].data.keyframe_insert("energy", frame=frame - 1)
-    PTORCH[i].data.energy = 0; PTORCH[i].data.keyframe_insert("energy", frame=frame)
+def zkill(i, frame):
+    """zombie i is struck: white death poof, gone (no blood)."""
+    l = _root[ZOM[i].name]["loc"]
+    poof(frame, (l.x, l.y, 0.9)); hide(ZOM[i], frame, True)
 
 def poof(frame, origin):
     """Minecraft death poof: soft white puffs rising, no blood."""
@@ -360,20 +326,7 @@ trader = mc.villager("Trader", profession="librarian")
 v3 = mc.villager("Villager3", profession="farmer")
 v4 = mc.villager("Villager4", biome="plains", profession="fisherman")
 
-ILLAGER = {
-    "body": {"pivot": (0, 12, 0), "boxes": [{"box": (-4, 0, -3, 8, 12, 6), "uv": (16, 20)},
-                                             {"box": (-4, 0, -3, 8, 20, 6), "uv": (0, 38), "inflate": 0.5, "overlay": True}]},
-    "head": {"pivot": (0, 0, 0), "parent": "body", "boxes": [{"box": (-4, -10, -4, 8, 10, 8), "uv": (0, 0)},
-                                                             {"box": (-1, -3, -6, 2, 4, 2), "uv": (24, 0)}]},
-    "arm_r": {"pivot": (-5, 2, 0), "parent": "body", "boxes": [{"box": (-8, 0, -2, 4, 12, 4), "uv": (40, 46)}]},
-    "arm_l": {"pivot": (5, 2, 0), "parent": "body", "boxes": [{"box": (4, 0, -2, 4, 12, 4), "uv": (40, 46), "mirror": True}]},
-    "leg_r": {"pivot": (-2, 12, 0), "boxes": [{"box": (-4, 12, -2, 4, 12, 4), "uv": (0, 22)}]},
-    "leg_l": {"pivot": (2, 12, 0), "boxes": [{"box": (0, 12, -2, 4, 12, 4), "uv": (0, 22), "mirror": True}]},
-}
-def pillager(name):
-    m = mc.material(["entity/illager/pillager.png"], alpha=True)
-    return mc.Rig(name, ILLAGER, m, 64, 64, overlay_mat=m)
-PIL = [pillager(f"Pillager{i}") for i in range(3)]
+ZOM = [mc.steve(f"Zombie{i}", skin="entity/zombie/zombie.png") for i in range(4)]
 
 def hand_item(rig, part, item, f_show, f_hide=None, loc=(0, -1.5, -10.5), rot=(0, 0, 0)):
     item.parent = rig[part]; item.location = Vector(loc) * P; item.rotation_euler = [R(a) for a in rot]
@@ -385,21 +338,7 @@ def hand_item(rig, part, item, f_show, f_hide=None, loc=(0, -1.5, -10.5), rot=(0
 EMER = [item_obj(f"Emerald{i}", "item/emerald.png") for i in range(3)]
 BREAD1 = item_obj("Bread1", "item/bread.png", px_size=0.026)       # the bread she gives him
 BREAD2 = item_obj("Bread2", "item/bread.png", px_size=0.026)       # the bread she brings at dusk
-HALF_A = item_obj("HalfA", "item/bread.png", px_size=0.018)
-HALF_B = item_obj("HalfB", "item/bread.png", px_size=0.018)
-XBOWS = [item_obj(f"Xbow{i}", "item/crossbow_standby.png", px_size=0.03) for i in range(3)]
-for i, xb in enumerate(XBOWS):
-    hand_item(PIL[i], "arm_r", xb, 1, loc=(-6, -2, -10.5), rot=(-90, 0, 90))
 VBREAD = [item_obj(f"VBread{i}", "item/bread.png", px_size=0.024) for i in range(4)]
-
-# torches carried by the patrol (lights)
-PTORCH, PTORCH_IT = [], []
-for i in range(3):
-    t = item_obj(f"PTorch{i}", "block/torch.png", px_size=0.03); PTORCH_IT.append(t)
-    hand_item(PIL[i], "arm_l", t, 1, loc=(6, -2, -10.5), rot=(-20, 0, 0))
-    l = mc.point_light((0, 0, 0), energy=60, color=(1.0, 0.6, 0.28), name=f"PTorchL{i}", size=0.1)
-    l.parent = t; l.location = (0, -0.05, 0.3)
-    PTORCH.append(l)
 
 # ================================================================== lighting rig (sky follows his heart)
 world = mc.sky(color=(0.47, 0.65, 1.0), strength=1.0)
@@ -461,9 +400,8 @@ root(mom, 1, loc=(3.0, 1.6, 0), yaw=200)
 root(baby, 1, loc=(2.2, 0.4, 0), yaw=150)
 root(v3, 1, loc=(-2.6, -1.0, 0), yaw=60)
 root(v4, 1, loc=(1.8, -2.4, 0), yaw=-30)
-for i, p in enumerate(PIL):
-    root(p, 1, loc=(30 + i, -30, 0), yaw=0)              # parked out of sight
-    rest_pose(p, 1)
+for i, z in enumerate(ZOM):
+    root(z, 1, loc=(30 + i, -40, 0), yaw=0); rest_pose(z, 1); hide(z, 1, True)   # parked, hidden until night
 for v in (trader, mom, baby, v3, v4):
     rest_pose(v, 1)
 for r_ in (hero, trader, mom, baby, v3, v4):
@@ -569,151 +507,119 @@ hero.key(361, leg_r=(-88, 0, 6), leg_l=(-88, 0, -6), body=(10, 0, 0), arm_r=(-50
 shot(361, 420, (1.9, -31.5, 3.6), (0.5, -28.6, 3.6), (1.8, -31.3, 3.6), (0.5, -28.6, 3.6), 26)   # front-3/4: he looks down at the bread, village behind him
 hero.key(420, head=(30, 0, 0))
 hide(baby, 421, False); root(baby, 421, loc=(1.5, -5.0, 0), yaw=0); rest_pose(baby, 421)
-hand_item(baby, "arms", BREAD2, 421, 536, loc=(0, -6.5, -3.0))
+hand_item(baby, "arms", BREAD2, 421, 552, loc=(0, -6.5, -3.0))
 walk(baby, 421, 480, (1.5, -5.0, 0), (2.0, -11.5, 0), 180, period=8, amp=34)
 shot(421, 480, (2.9, -13.2, 0.55), (1.7, -7.5, 0.7), (2.85, -13.3, 0.55), (1.9, -10.0, 0.5), 26)      # dusk: she walks toward us with the bread
 
-# ---- S5 (481-600) the path at dusk: torches crest the rise; the patrol grabs her; the bread falls
+# ---- S5 (481-600) dusk turns to night on the path: zombies come out of the dark, arms out. she runs, drops the bread,
+#      and is cornered against the lone tree (real Minecraft: zombies hunt villagers at night)
+BC = Vector((4.55, -14.5, 0))          # where she ends up, back against the tree
+HT = Vector((3.85, -14.5, 0))          # where Herobrine lands, between her and them
+BREAD_DROP = Vector((3.9, -14.05, 0.02))
+ZRING = [Vector((3.3, -15.4, 0)), Vector((3.0, -14.9, 0)), Vector((3.2, -13.75, 0)), Vector((2.5, -13.3, 0))]
+def zpose(z, f):
+    z.key(f, arm_r=(-90, 0, 0), arm_l=(-90, 0, 0), head=(0, 0, 0))
 root(baby, 481, loc=(2.0, -11.5, 0), yaw=0)
-walk(baby, 481, 506, (2.0, -11.5, 0), (2.0, -13.0, 0), 180, period=8, amp=34)
-baby.key(508, head=(0, 0, 0)); baby.key(514, head=(-10, 0, 0))                 # freezes, looks up
-for i, p in enumerate(PIL):
-    for o in (p, XBOWS[i], PTORCH_IT[i]):
-        hide(o, 1, True); hide(o, 481, False)
-    walk(p, 481, 528, (0.8 + i * 1.1, -19.5 - (i % 2) * 0.6, 0), (1.2 + i * 0.6, -14.2 - (i % 2) * 0.5, 0), 0, period=12, amp=26)
-shot(481, 530, (2.3, -10.2, 0.45), (2.0, -16.0, 1.2), (2.3, -10.4, 0.45), (2.0, -16.0, 1.2), 22)    # over her shoulder (low): torches approach
-# grab: pillager 0 lifts her under his arm and they leave east
-shot(531, 580, (0.0, -11.0, 1.8), (2.2, -13.8, 0.7), (0.1, -11.1, 1.8), (3.2, -13.5, 0.7), 24)
-PIL[0].key(531, arm_l=(0, 0, 0)); PIL[0].key(538, arm_l=(-70, 0, -20))
-BREAD_DROP = Vector((2.05, -13.25, 0.02))
-hide(BREAD2, 536, True)
-drop = item_obj("BreadDrop", "item/bread.png", px_size=0.026); hide(drop, 1, True); hide(drop, 536, False)
-okey(drop, 536, loc=(2.0, -13.15, 0.35), rot=(0, 0, 10)); okey(drop, 544, loc=BREAD_DROP, rot=(88, 0, 25)); okey(drop, 1320, loc=BREAD_DROP, rot=(88, 0, 25))
-root(baby, 538, loc=(2.0, -13.0, 0)); root(baby, 542, loc=(1.5, -13.7, 0.55), yaw=90, pitch=0)
-for i, p in enumerate(PIL):
-    walk(p, 542, 600, (1.2 + i * 0.6, -14.2 - (i % 2) * 0.5, 0), (9.0 + i * 0.7, -13.0 - (i % 2) * 0.6, 0), 270, period=12, amp=30)
-walk(baby, 542, 600, (1.5, -13.7, 0.55), (8.7, -12.5, 0.55), 270, period=12, amp=40)
-shot(581, 600, (2.6, -12.7, 0.35), BREAD_DROP + Vector((0, 0, 0.05)), (2.45, -12.85, 0.33), BREAD_DROP + Vector((0, 0, 0.05)), 32)   # the bread in the dirt
-hide(baby, 601, True)
-for i, p in enumerate(PIL):
-    for o in (p, XBOWS[i], PTORCH_IT[i]):
-        hide(o, 601, True)
+walk(baby, 481, 505, (2.0, -11.5, 0), (2.0, -12.8, 0), 0, period=8, amp=34)
+baby.key(506, head=(0, 0, 0)); baby.key(512, head=(-12, 0, 0))                 # freezes, looks ahead
+ZSTART = [Vector((1.0, -19.5, 0)), Vector((2.4, -20.0, 0)), Vector((3.6, -19.2, 0))]
+ZMID = [Vector((1.4, -15.9, 0)), Vector((2.3, -16.3, 0)), Vector((3.3, -16.0, 0))]
+for i in range(3):
+    hide(ZOM[i], 481, False); root(ZOM[i], 481, loc=ZSTART[i]); zpose(ZOM[i], 481)
+    walk(ZOM[i], 482, 530, ZSTART[i], ZMID[i], 0, period=20, amp=18, arms=False)
+    walk(ZOM[i], 531, 600, ZMID[i], ZRING[i], 0, period=20, amp=18, arms=False)
+    zpose(ZOM[i], 600)
+shot(481, 530, (2.3, -10.6, 0.55), (2.0, -17.0, 1.1), (2.3, -10.75, 0.55), (2.0, -17.0, 1.1), 22)   # over her shoulder: shapes walk out of the dark
+hide(ZOM[3], 515, False); root(ZOM[3], 515, loc=(0.4, -8.4, 0)); zpose(ZOM[3], 515)
+walk(ZOM[3], 516, 562, (0.4, -8.4, 0), ZRING[3], 0, period=20, amp=18, arms=False); zpose(ZOM[3], 562)
+shot(531, 560, (-2.4, -13.4, 1.4), (3.0, -14.2, 0.8), (-2.3, -13.45, 1.4), (3.0, -14.2, 0.8), 22)   # wide: she turns home, one more blocks the way
+root(baby, 531, loc=(2.0, -12.8, 0), yaw=0); root(baby, 535, yaw=180)              # turns to run home...
+baby.key(536, head=(0, 0, 0)); baby.key(539, head=(-10, 0, 0))                     # ...sees the one coming from the village
+walk(baby, 541, 557, (2.0, -12.8, 0), BC, 0, period=6, amp=44)                    # runs to the tree
+root(baby, 560, loc=BC, yaw=-90)                                                   # backs against it, facing them
+drop = item_obj("BreadDrop", "item/bread.png", px_size=0.026); hide(drop, 1, True); hide(drop, 552, False)
+okey(drop, 552, loc=BREAD_DROP + Vector((0, 0, 0.4)), rot=(0, 0, 10)); okey(drop, 558, loc=BREAD_DROP, rot=(88, 0, 25))
+okey(drop, 1049, loc=BREAD_DROP, rot=(88, 0, 25)); hide(drop, 1050, True)
+shot(561, 600, (4.3, -12.6, 0.7), (4.45, -14.6, 0.65), (4.3, -12.75, 0.68), (4.45, -14.6, 0.65), 26)   # close: cornered, arms reaching in
+for k, f in enumerate(range(562, 600, 3)):                                         # she trembles
+    baby.key(f, head=(-8, 0, 7 if k % 2 else -7))
+for f in range(561, 1141, 40):                                                     # hold everyone in place between shots
+    for z in ZOM:
+        zpose(z, f)
 
-# ---- S6 (601-690) he hears the horn, comes down, finds the bread; their torches far away
-shot(601, 628, (1.4, -26.2, 3.4), (0.5, -28.6, 3.75), (1.35, -26.4, 3.4), (0.5, -28.6, 3.75), 28)
-hero.key(601, head=(26, 0, 0)); hero.key(608, head=(0, 0, 0))                # the horn: he lifts his head...
-root(hero, 608, yaw=0); root(hero, 620, yaw=160); hero.key(620, head=(-4, 0, 0))   # ...and turns back toward the village and the path
-teleport(626, HILL + Vector((0, 0, 0.6)))
-hide(hero, 627, True); hide(hero, 629, False)
-root(hero, 629, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=180); rest_pose(hero, 629, head=(30, 0, 0))
-teleport(629, BREAD_DROP + Vector((0.2, -0.9, 0.6)))
-shot(629, 665, (2.6, -12.2, 0.6), (2.1, -14.2, 1.0), (2.5, -12.35, 0.58), (2.1, -14.2, 0.95), 24)   # kneels, picks up the bread
-hero.key(640, body=(32, 0, 0), arm_l=(-75, 0, 0), arm_r=(-30, 0, 0), head=(30, 0, 0))   # her first bread stays in his right hand
-root(hero, 640, loc=BREAD_DROP + Vector((0.2, -0.75, 0.0)))
-hide(drop, 650, True)
-bread_h = item_obj("HeroBreadPick", "item/bread.png", px_size=0.026)
-hand_item(hero, "arm_l", bread_h, 650, 1062, loc=(1, -2.5, -10.5), rot=(0, 0, -20))   # picks up the fallen bread with his left
-hero.key(656, body=(0, 0, 0), arm_l=(-30, 0, 0), arm_r=(-30, 0, 0), head=(10, 0, 0))
-root(hero, 656, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=180)
-root(hero, 664, yaw=90); hero.key(664, head=(-6, 0, 0))                     # turns toward their torches (east)
-for i, p in enumerate(PIL):                                              # far: their torches moving east
-    for o in (p, XBOWS[i], PTORCH_IT[i]):
-        hide(o, 666, False)
-    root(p, 666, loc=(15 + i * 0.8, -12.5 - i * 0.5, 0), yaw=270)
-    walk(p, 666, 690, (15 + i * 0.8, -12.5 - i * 0.5, 0), (18 + i * 0.8, -12.3 - i * 0.5, 0), 270, period=12, amp=26)
-shot(666, 690, (0.9, -14.95, 1.9), (16.5, -12.6, 1.2), (1.0, -14.9, 1.9), (16.8, -12.6, 1.2), 30)   # his POV over the shoulder
-for i, p in enumerate(PIL):
-    for o in (p, XBOWS[i], PTORCH_IT[i]):
-        hide(o, 691, True)
-FLASH_EXPO = []
+# ---- S6 (601-690) on the hill, back to the village: her cry. he stands, turns, and sees them around her
+shot(601, 640, (1.9, -31.5, 3.6), (0.5, -28.6, 3.65), (1.85, -31.4, 3.6), (0.5, -28.6, 3.75), 26)
+hero.key(601, head=(26, 0, 0)); hero.key(608, head=(0, 0, 0))                    # the cry: his head comes up
+root(hero, 612, loc=HILL + Vector((0, 0, -0.75)), yaw=0)
+hero.key(612, leg_r=(-88, 0, 6), leg_l=(-88, 0, -6), body=(10, 0, 0), arm_l=(-30, 0, 0))
+root(hero, 622, loc=HILL); rest_pose(hero, 622, arm_r=(-30, 0, 0))                # stands
+root(hero, 624, yaw=0); root(hero, 636, yaw=180)                                   # turns toward the village and the path
+shot(641, 690, (0.6, -29.7, 4.75), (4.3, -14.4, 0.9), (0.62, -29.6, 4.75), (4.3, -14.4, 0.9), 35)   # over his shoulder: the ring of zombies around her
+hero.key(660, head=(8, 0, 0))
 
-# ---- S7 (691-780) the twist: eyes flare, the sky breaks, lightning
-shot(691, 780, (3.7, -15.1, 0.5), (2.25, -14.15, 1.62), (3.4, -14.95, 0.55), (2.25, -14.15, 1.62), 20, 26)   # low angle on his face, slow push
-root(hero, 691, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=90); rest_pose(hero, 691, head=(-6, 0, 0), arm_r=(-30, 0, 0))
+# ---- S7 (691-780) the twist: eyes flare, the sky breaks, lightning behind him
+shot(691, 780, (1.1, -26.9, 3.35), (0.5, -28.6, 4.55), (1.05, -27.1, 3.4), (0.5, -28.6, 4.55), 20, 24)   # low angle on his face
 eyes(700, 6); eyes(708, 30); eyeglow(700, 3); eyeglow(708, 4)
 hero.key(706, head=(-6, 0, 0), arm_r=(-30, 0, 0), arm_l=(0, 0, 0)); hero.key(720, head=(-14, 0, 0), arm_r=(-14, 0, -18), arm_l=(-14, 0, 18))
-bolt(716, (-2.0, -10.5, 0.0), seed=1); shake(716, 6, 0.06)
-bolt(748, (-4.0, -16.0, 0.0), seed=2); shake(748, 6, 0.05)
+bolt(716, (-2.0, -37.0, 0.0), seed=1); shake(716, 6, 0.06)
+bolt(748, (4.0, -39.0, 0.0), seed=2); shake(748, 6, 0.05)
 
-# ---- S8 (781-1020) the outpost: teleport in front of the cage; the arrow breaks; lightning; the bars
-for i, p in enumerate(PIL):
-    for o in (p, XBOWS[i], PTORCH_IT[i]):
-        hide(o, 781, False)
-    root(p, 781, loc=(OX + 1.5 + i * 1.3, OY - 2.0 - (i % 2) * 0.8, 0), yaw=210 + i * 25); rest_pose(p, 781)
-hide(baby, 781, False); root(baby, 781, loc=CAGE_C + Vector((0, 0, 0)), yaw=0, pitch=0); rest_pose(baby, 781, head=(0, 0, 0))
-baby.key(781, head=(10, 0, 0))
-shot(781, 820, (OX - 7.5, OY - 9.0, 2.6), (OX + 0.5, OY + 1.0, 2.0), (OX - 7.2, OY - 8.6, 2.5), (OX + 0.5, OY + 1.0, 2.0), 22)   # wide: tower, cage, guards
-bolt(786, (OX - 6, OY + 6, 0), seed=3); shake(786, 5, 0.04)
-teleport(800, CAGE_C + Vector((0.0, -2.4, 0.8)))
-root(hero, 801, loc=CAGE_C + Vector((0.0, -2.4, 0)), yaw=90); rest_pose(hero, 801, head=(0, 0, 0))
-hide(hero, 781, True); hide(hero, 801, False)
-for i, p in enumerate(PIL):
-    p.key(806, head=(0, 0, 0))
-    d = (CAGE_C + Vector((0, -2.4, 0))) - Vector(_root[p.name]["loc"]); root(p, 810, yaw=math.degrees(math.atan2(d.x, -d.y)))
-shot(821, 860, (OX + 2.9, OY - 4.9, 1.0), (OX + 1.5, OY - 2.0, 1.4), (OX + 2.8, OY - 4.7, 1.0), (OX + 1.5, OY - 2.0, 1.4), 26)  # pillager aims
-root(PIL[0], 821, loc=(OX + 1.5, OY - 2.0, 0), yaw=265)
-PIL[0].key(821, arm_r=(0, 0, 0)); PIL[0].key(830, arm_r=(-90, 0, 10), arm_l=(-80, 0, -30))
-arrow = item_obj("Arrow", "item/arrow.png", px_size=0.03)
-hide(arrow, 1, True); hide(arrow, 840, False); hide(arrow, 848, True)
-A0 = Vector((OX + 1.0, OY - 2.2, 1.4)); A1 = CAGE_C + Vector((0.15, -2.25, 1.3))
-okey(arrow, 840, loc=A0, rot=(0, 90, 200)); okey(arrow, 847, loc=A1, rot=(0, 90, 200))
-shot(861, 900, (OX + 0.9, OY - 3.9, 1.3), (OX - 1.0, OY - 2.4, 1.35), (OX + 0.85, OY - 3.8, 1.3), (OX - 1.0, OY - 2.4, 1.35), 26)   # it breaks on him; he does not flinch
-burst(847, CAGE_C + Vector((0.12, -2.3, 1.3)), 10, "block/oak_planks.png", spread=0.6, up=1.2, size=0.04, life=16)
-burst(862, CAGE_C + Vector((0.1, -2.6, 1.3)), 10, "block/oak_planks.png", spread=0.6, up=1.2, size=0.04, life=16)
-hero.key(861, head=(0, 0, 25)); hero.key(870, head=(0, 0, 40)); hero.key(880, arm_r=(-170, 0, 0))
-bolt(884, (OX + 1.5, OY - 2.0, 0), seed=4); shake(884, 6, 0.06)
-kill(0, 886)
-shot(901, 940, (OX + 0.6, OY - 8.2, 1.4), (OX + 2.5, OY - 2.6, 1.1), (OX + 0.7, OY - 8.0, 1.4), (OX + 2.5, OY - 2.6, 1.1), 22)    # the other two
-bolt(906, (OX + 2.8, OY - 2.8, 0), seed=5); shake(906, 5, 0.05)
-kill(1, 908)
-bolt(920, (OX + 4.1, OY - 2.0, 0), seed=6); shake(920, 5, 0.05)
-kill(2, 922)
-hero.key(930, arm_r=(-10, 0, 0))
-shot(941, 1020, (OX - 1.0, OY - 4.6, 0.8), (OX - 1.0, OY - 0.5, 1.2), (OX - 1.0, OY - 4.2, 0.8), (OX - 1.0, OY - 0.5, 1.1), 22)  # tears the bars out
-root(hero, 941, loc=CAGE_C + Vector((0.0, -1.6, 0)), yaw=180)
-hero.key(941, arm_r=(-10, 0, 0), arm_l=(0, 0, 0)); hero.key(952, arm_r=(-90, 0, 0), arm_l=(-90, 0, 0))
-hero.key(964, arm_r=(-60, 0, -30), arm_l=(-60, 0, 30), body=(-8, 0, 0)); shake(964, 5, 0.03)
-front = [b for b in BARS if abs(b.location.y - (CAGE_C.y - 1.0)) < 0.01]
-for k, b in enumerate(front):
-    okey(b, 963, loc=b.location.copy(), rot=(0, 0, 0))
-    okey(b, 978, loc=CAGE_C + Vector((-3.2 - 0.7 * k, -1.6 - 0.5 * k, 0.03 + 0.02 * k)), rot=(90, 0, 40 + 25 * k))
-root(baby, 975, loc=CAGE_C); walk(baby, 978, 1018, CAGE_C, CAGE_C + Vector((0, -1.1, 0)), 0, period=8, amp=34)
-baby.key(1018, head=(-25, 0, 0))
+# ---- S8 (781-1020) he appears between her and them. a zombie hits him: nothing. lightning takes them one by one
+hide(hero, 781, True); hide(hero, 799, False)
+teleport(797, HT + Vector((0, 0, 0.8)))
+root(hero, 799, loc=HT, yaw=-90); rest_pose(hero, 799, arm_r=(-20, 0, 0)); eyes(799, 18)
+shot(781, 800, (4.3, -12.6, 0.7), (4.45, -14.6, 0.65), (4.3, -12.7, 0.7), (4.4, -14.6, 0.7), 30)   # a hand reaches for her... smoke
+ZOM[2].key(784, arm_r=(-90, 0, 0)); ZOM[2].key(794, arm_r=(-105, 0, -20))
+shot(801, 840, (6.6, -11.0, 1.5), (3.4, -14.6, 1.0), (6.5, -11.1, 1.5), (3.4, -14.6, 1.0), 22)    # wide: he stands in front of her
+baby.key(806, head=(-20, 0, 0))
+shot(841, 880, (2.3, -14.0, 0.6), (3.85, -14.5, 1.6), (2.35, -14.02, 0.6), (3.85, -14.5, 1.6), 24)   # a zombie hits him; he doesn't move
+ZOM[1].key(848, arm_r=(-90, 0, 0)); ZOM[1].key(853, arm_r=(-140, 0, 15)); ZOM[1].key(858, arm_r=(-70, 0, 0)); shake(854, 4, 0.025)
+hero.key(841, head=(0, 0, 0)); hero.key(862, head=(0, 0, 0)); hero.key(870, head=(0, 0, 12))   # turns his head to it, slowly
+shot(881, 940, (6.0, -18.6, 1.8), (3.2, -14.4, 1.0), (5.9, -18.45, 1.8), (3.2, -14.4, 1.0), 22)   # wide: lightning
+hero.key(878, arm_r=(-20, 0, 0)); hero.key(884, arm_r=(-170, 0, 0))
+for k, (f, i) in enumerate([(886, 0), (900, 1), (914, 2), (928, 3)]):
+    l = _root[ZOM[i].name]["loc"]
+    bolt(f, (l.x, l.y, 0.0), seed=10 + k); shake(f, 5, 0.05); zkill(i, f + 2)
+hero.key(936, arm_r=(-170, 0, 0)); hero.key(946, arm_r=(-25, 0, 0))
+shot(941, 1020, (5.4, -13.4, 0.55), (3.85, -14.5, 1.5), (5.35, -13.45, 0.55), (3.85, -14.5, 1.45), 24)   # silence. he turns to her
+root(hero, 950, yaw=-90); root(hero, 966, yaw=90); hero.key(966, head=(28, 0, 0))
+eyes(960, 18); eyes(990, 9)
+baby.key(980, head=(-25, 0, 0))
 
-# ---- S9 (1021-1140) she hugs him; he gives back her bread; they eat together; first smile. the storm calms
-shot(1021, 1140, (OX - 3.9, OY - 2.1, 0.8), (OX - 1.0, OY - 1.35, 0.85), (OX - 3.6, OY - 2.0, 0.8), (OX - 1.0, OY - 1.35, 0.85), 26, 28)
-hug_key = mc.point_light((OX - 2.2, OY - 2.8, 2.0), energy=0, color=(0.75, 0.82, 1.0), name="HugKey", size=1.0)
-for ff, e in [(1020, 0), (1021, 180), (1140, 180), (1141, 0)]:
+# ---- S9 (1021-1140) she hugs him; he picks up her fallen bread and gives it back; they eat together; first smile
+shot(1021, 1140, (4.15, -11.9, 0.85), (4.15, -14.5, 0.9), (4.15, -12.15, 0.85), (4.15, -14.5, 0.9), 26)
+hug_key = mc.point_light((2.8, -12.6, 2.2), energy=0, color=(0.75, 0.82, 1.0), name="HugKey", size=1.0)
+for ff, e in [(780, 0), (781, 140), (1140, 140), (1141, 0)]:
     hug_key.data.energy = e; hug_key.data.keyframe_insert("energy", frame=ff)
-root(hero, 1021, loc=CAGE_C + Vector((0.0, -1.6, 0)), yaw=180); rest_pose(hero, 1021, head=(30, 0, 0))
-root(baby, 1021, loc=CAGE_C + Vector((0.0, -1.05, 0)), yaw=0)
-okey(baby["arms"], 1022, rot=(-43, 0, 0)); okey(baby["arms"], 1030, rot=(-80, 0, 0))   # hugs his legs
-root(hero, 1040, loc=CAGE_C + Vector((0.0, -1.6, 0)))
-hero.key(1044, body=(30, 0, 0), head=(20, 0, 0), arm_r=(-70, 0, -10), arm_l=(-70, 0, 10))
-hero.key(1052, arm_l=(-82, 0, 10))                                        # gives her back the bread she dropped
-hide(bread_h, 1062, True)
+root(hero, 1021, loc=HT, yaw=90); rest_pose(hero, 1021, head=(28, 0, 0))
+root(baby, 1021, loc=BC, yaw=-90); rest_pose(baby, 1021, head=(-25, 0, 0))
+walk(baby, 1022, 1032, BC, Vector((4.28, -14.5, 0)), -90, period=6, amp=30)
+okey(baby["arms"], 1030, rot=(-43, 0, 0)); okey(baby["arms"], 1036, rot=(-80, 0, 0))   # hugs his legs
+hero.key(1040, body=(0, 0, 0), arm_l=(0, 0, 0), head=(28, 0, 0))
+hero.key(1048, body=(35, 0, 0), arm_l=(-60, 0, 25), head=(30, 0, 10))                # reaches down for the bread
+bread_h = item_obj("HeroBreadPick", "item/bread.png", px_size=0.026)
+hand_item(hero, "arm_l", bread_h, 1050, 1062, loc=(1, -2.5, -10.5), rot=(0, 0, -20))
+hero.key(1054, body=(18, 0, 0), arm_l=(-82, 0, 0), head=(26, 0, 0))                  # holds it out to her
+okey(baby["arms"], 1050, rot=(-80, 0, 0)); okey(baby["arms"], 1056, rot=(-62, 0, 0))
 b_full = item_obj("BabyBreadBack", "item/bread.png", px_size=0.026)
 hand_item(baby, "arms", b_full, 1062, 1108, loc=(0, -6.5, -3.0))
-okey(baby["arms"], 1056, rot=(-80, 0, 0)); okey(baby["arms"], 1064, rot=(-60, 0, 0))
-hero.key(1066, arm_l=(-40, 0, 0), arm_r=(-70, 0, -10))
-hero.key(1078, arm_r=(-118, 0, -28))                                     # they eat together: he lifts her first bread
-MOUTH = CAGE_C + Vector((0.0, -1.42, 1.5))
+hero.key(1066, body=(10, 0, 0), arm_l=(-30, 0, 0), arm_r=(-70, 0, -10))
+hero.key(1078, arm_r=(-118, 0, -28))                                                # he lifts her first bread: they eat together
+MOUTH = HT + Vector((0.18, 0.0, 1.5))
 for f in (1082, 1090, 1098):
     burst(f, MOUTH, 5, "item/bread.png", spread=0.25, up=0.6, size=0.03, life=12)
-okey(baby["arms"], 1080, rot=(-60, 0, 0)); okey(baby["arms"], 1086, rot=(-105, 0, 0))
+okey(baby["arms"], 1080, rot=(-62, 0, 0)); okey(baby["arms"], 1086, rot=(-105, 0, 0))
 for f in (1088, 1096):
-    burst(f, CAGE_C + Vector((0.0, -1.15, 0.8)), 4, "item/bread.png", spread=0.2, up=0.5, size=0.025, life=10)
+    burst(f, Vector((4.28, -14.5, 0.8)), 4, "item/bread.png", spread=0.2, up=0.5, size=0.025, life=10)
 hero.key(1104, arm_r=(-55, 0, -10)); okey(baby["arms"], 1106, rot=(-60, 0, 0))
 smile(1100, True); eyes(1095, 30); eyes(1110, 7); eyeglow(1110, 4)
 sky_key(1100, NIGHT, 0.7, 1.1); sky_key(1138, (0.16, 0.19, 0.33), 0.8, 1.4)
 
 # ---- S10 (1141-1320) dawn: the same path into the village, now carrying her. doors open, bread for him, the sun
-hide(PIL[0], 1141, True)
 root(hero, 1141, loc=(1.5, -12.0, 0), yaw=180); smile(1141, False); smile(1250, True)
 walk(hero, 1141, 1210, (1.5, -12.0, 0), (1.0, -3.6, 0), 180, period=18, amp=24, carry=True)
 hero.key(1141, arm_r=(-62, 0, 12), arm_l=(-62, 0, -12), head=(8, 0, 0), body=(0, 0, 0))
 hero.key(1210, arm_r=(-62, 0, 12), arm_l=(-62, 0, -12), head=(8, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0))
-hide(HALF_A, 1141, True)
 for f in range(1141, 1212, 6):                           # she rides in his arms
     t = (f - 1141) / 70
     p = Vector((1.5, -12.0, 0)).lerp(Vector((1.0, -3.6, 0)), t * 0.85 + smooth(t) * 0.15)
@@ -749,7 +655,7 @@ for a in (cam.animation_data.action, cam.data.animation_data.action):
         for k in fc.keyframe_points:
             if int(round(k.co.x)) in CUTS:
                 k.interpolation = "CONSTANT"
-for rg in [hero, baby, mom, trader, v3, v4] + PIL:
+for rg in [hero, baby, mom, trader, v3, v4] + ZOM:
     ad = rg.root.animation_data
     if not ad or not ad.action:
         continue
@@ -765,7 +671,7 @@ for rg in [hero, baby, mom, trader, v3, v4] + PIL:
         for k in fc.keyframe_points:
             if int(round(k.co.x)) in snap:
                 k.interpolation = "CONSTANT"
-for rg in [hero, baby, mom, trader, v3, v4] + PIL:
+for rg in [hero, baby, mom, trader, v3, v4] + ZOM:
     for part in rg.parts.values():
         ob = part[0]; ad = ob.animation_data
         if not ad or not ad.action:
