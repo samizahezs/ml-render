@@ -491,10 +491,10 @@ for v in (trader, mom, baby, v3, v4):                    # f28: all at once they
     root(v, 34, yaw=math.degrees(math.atan2(d.x, -d.y))); v.key(34, head=(-6, 0, 0))
 root(hero, 1, loc=HERO_FAR, yaw=180); rest_pose(hero, 1)
 eyes(1, 14); eyeglow(1, 10)
-shot(41, 76, (1.9, 1.2, 1.55), (1.5, -16.0, 1.3), (1.88, 1.05, 1.55), (1.5, -16.0, 1.3), 34)   # over their shoulders: the figure at the end of the path
+shot(41, 90, (3.0, 0.6, 1.6), (1.5, -16.0, 1.3), (2.97, 0.4, 1.6), (1.5, -16.0, 1.3), 40)   # over their shoulders: the figure; the shadow races toward us
 root(hero, 62, loc=HERO_FAR, yaw=180); rest_pose(hero, 62)
 walk(hero, 62, 120, HERO_FAR, (1.0, -6.0, 0), 180, period=18, amp=26)
-shot(77, 120, (1.4, -3.2, 0.7), (1.2, -11.0, 1.55), (1.32, -3.5, 0.68), (1.05, -7.5, 1.62), 22, 26)   # low angle: he walks in under the shadow
+shot(91, 120, (1.4, -3.2, 0.7), (1.2, -10.0, 1.55), (1.32, -3.5, 0.68), (1.05, -7.5, 1.62), 22, 26)   # low angle: he walks in under the shadow
 eyes(100, 9); eyes(118, 9)
 # the cloud: an invisible sky plane whose shadow edge starts at his feet and sweeps north over the village
 from mathutils import Euler
@@ -628,7 +628,7 @@ FLASH_EXPO = []
 # ---- S7 (691-780) the twist: eyes flare, the sky breaks, lightning
 shot(691, 780, (3.7, -15.1, 0.5), (2.25, -14.15, 1.62), (3.4, -14.95, 0.55), (2.25, -14.15, 1.62), 20, 26)   # low angle on his face, slow push
 root(hero, 691, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=90); rest_pose(hero, 691, head=(-6, 0, 0), arm_r=(-30, 0, 0))
-eyes(700, 6); eyes(708, 30); eyeglow(700, 3); eyeglow(708, 60)
+eyes(700, 6); eyes(708, 30); eyeglow(700, 3); eyeglow(708, 9)
 hero.key(706, head=(-6, 0, 0), arm_r=(-30, 0, 0), arm_l=(0, 0, 0)); hero.key(720, head=(-14, 0, 0), arm_r=(-14, 0, -18), arm_l=(-14, 0, 18))
 bolt(716, (-2.0, -10.5, 0.0), seed=1); shake(716, 6, 0.06)
 bolt(748, (-4.0, -16.0, 0.0), seed=2); shake(748, 6, 0.05)
@@ -655,7 +655,8 @@ arrow = item_obj("Arrow", "item/arrow.png", px_size=0.03)
 hide(arrow, 1, True); hide(arrow, 840, False); hide(arrow, 848, True)
 A0 = Vector((OX + 1.0, OY - 2.2, 1.4)); A1 = CAGE_C + Vector((0.15, -2.25, 1.3))
 okey(arrow, 840, loc=A0, rot=(0, 90, 200)); okey(arrow, 847, loc=A1, rot=(0, 90, 200))
-shot(861, 900, (OX - 1.4, OY - 4.0, 1.1), (OX - 1.0, OY - 2.4, 1.3), (OX - 1.4, OY - 3.9, 1.1), (OX - 1.0, OY - 2.4, 1.3), 26)   # it breaks on him; he does not flinch
+shot(861, 900, (OX + 0.9, OY - 3.9, 1.3), (OX - 1.0, OY - 2.4, 1.35), (OX + 0.85, OY - 3.8, 1.3), (OX - 1.0, OY - 2.4, 1.35), 26)   # it breaks on him; he does not flinch
+burst(847, CAGE_C + Vector((0.12, -2.3, 1.3)), 10, "block/oak_planks.png", spread=0.6, up=1.2, size=0.04, life=16)
 burst(862, CAGE_C + Vector((0.1, -2.6, 1.3)), 10, "block/oak_planks.png", spread=0.6, up=1.2, size=0.04, life=16)
 hero.key(861, head=(0, 0, 25)); hero.key(870, head=(0, 0, 40)); hero.key(880, arm_r=(-170, 0, 0))
 bolt(884, (OX + 1.5, OY - 2.0, 0), seed=4); shake(884, 6, 0.06)
@@ -708,7 +709,7 @@ hide(HALF_A, 1141, True)
 for f in range(1141, 1212, 6):                           # she rides in his arms
     t = (f - 1141) / 70
     p = Vector((1.5, -12.0, 0)).lerp(Vector((1.0, -3.6, 0)), t * 0.85 + smooth(t) * 0.15)
-    root(baby, f, loc=p + Vector((0, 0.42, 0.78)), yaw=180)
+    root(baby, f, loc=p + Vector((0, 0.40, 0.38)), yaw=180)
 baby.key(1141, head=(-10, 0, 0))
 shot(1141, 1200, (1.4, -2.2, 0.75), (1.1, -9.0, 1.55), (1.3, -2.6, 0.72), (1.05, -6.0, 1.62), 22, 26)   # mirror of S1b
 door_state("mother", 1141, False); door_state("trader", 1141, False); door_state("third", 1141, False)
@@ -716,7 +717,7 @@ hide(mom, 1141, False); root(mom, 1141, loc=(5.5, 6.0, 0), yaw=180); rest_pose(m
 door("mother", 1192, True, dur=6)
 shot(1201, 1250, (0.2, -2.5, 1.2), (3.6, 2.6, 0.9), (0.25, -2.45, 1.2), (2.6, 0.0, 0.9), 22)          # mother runs out, takes her
 walk(mom, 1198, 1225, (5.5, 5.3, 0), (2.3, -2.4, 0), 200, period=8, amp=42, arms=False)
-root(baby, 1226, loc=(1.0, -3.18, 0.78), yaw=180); root(baby, 1234, loc=(2.0, -2.9, 0.0), yaw=200)
+root(baby, 1226, loc=(1.0, -3.2, 0.38), yaw=180); root(baby, 1234, loc=(2.0, -2.9, 0.0), yaw=200)
 okey(mom["arms"], 1228, rot=(-43, 0, 0)); okey(mom["arms"], 1234, rot=(-70, 0, 0))
 hero.key(1226, arm_r=(-62, 0, 12), arm_l=(-62, 0, -12)); hero.key(1236, arm_r=(0, 0, 0), arm_l=(0, 0, 0))
 door("trader", 1232, True, dur=5); door("third", 1240, True, dur=5)
@@ -728,7 +729,7 @@ for i, (v, t0) in enumerate([(trader, 1236), (v3, 1242), (v4, 1246), (mom, 1236)
     hand_item(v, "arms", VBREAD[i], t0, None, loc=(0, -6.5, -3.0))
     okey(v["arms"], t0 + 34, rot=(-43, 0, 0)); okey(v["arms"], t0 + 42, rot=(-90, 0, 0))   # each holds out bread
 shot(1251, 1278, (1.3, -0.3, 1.05), (1.0, -3.6, 1.3), (1.28, -0.45, 1.05), (1.0, -3.6, 1.3), 28)   # they hold out bread to him
-shot(1279, 1320, (1.12, -2.25, 1.5), (1.0, -3.6, 1.62), (1.11, -2.4, 1.5), (1.0, -3.6, 1.62), 24, 26)   # final: his smile as the sun breaks through
+shot(1279, 1320, (1.15, -1.75, 1.45), (1.0, -3.6, 1.45), (1.14, -1.9, 1.45), (1.0, -3.6, 1.45), 24)   # final: his smile as the sun breaks through
 root(hero, 1251, loc=(1.0, -3.6, 0), yaw=180); rest_pose(hero, 1251, head=(6, 0, 0))
 hero.key(1290, head=(-8, 0, 0))
 eyes(1260, 6); eyes(1300, 5)
