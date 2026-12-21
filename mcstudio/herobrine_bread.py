@@ -598,12 +598,12 @@ for i, p in enumerate(PIL):
 FLASH_EXPO = []
 
 # ---- S7 (691-780) the twist: eyes flare, the sky breaks, lightning
-shot(691, 780, (1.9, -15.4, 0.55), (2.25, -14.1, 1.62), (1.95, -15.0, 0.6), (2.25, -14.1, 1.62), 20, 26)   # low angle, slow push
-root(hero, 691, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=200); rest_pose(hero, 691, head=(-6, 0, 0), arm_r=(-30, 0, 0))
+shot(691, 780, (3.7, -15.1, 0.5), (2.25, -14.15, 1.62), (3.4, -14.95, 0.55), (2.25, -14.15, 1.62), 20, 26)   # low angle on his face, slow push
+root(hero, 691, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=90); rest_pose(hero, 691, head=(-6, 0, 0), arm_r=(-30, 0, 0))
 eyes(700, 6); eyes(708, 30); eyeglow(700, 3); eyeglow(708, 60)
 hero.key(706, head=(-6, 0, 0), arm_r=(-30, 0, 0), arm_l=(0, 0, 0)); hero.key(720, head=(-14, 0, 0), arm_r=(-14, 0, -18), arm_l=(-14, 0, 18))
-bolt(716, (5.0, -8.0, 0.0), seed=1); shake(716, 6, 0.06)
-bolt(748, (-3.0, -9.0, 0.0), seed=2); shake(748, 6, 0.05)
+bolt(716, (-2.0, -10.5, 0.0), seed=1); shake(716, 6, 0.06)
+bolt(748, (-4.0, -16.0, 0.0), seed=2); shake(748, 6, 0.05)
 
 # ---- S8 (781-1020) the outpost: teleport in front of the cage; the arrow breaks; lightning; the bars
 for i, p in enumerate(PIL):
@@ -650,7 +650,10 @@ root(baby, 975, loc=CAGE_C); walk(baby, 978, 1018, CAGE_C, CAGE_C + Vector((0, -
 baby.key(1018, head=(-25, 0, 0))
 
 # ---- S9 (1021-1140) she hugs him; he splits the bread; first smile. the storm calms
-shot(1021, 1140, (OX + 0.8, OY - 0.6, 0.62), (OX - 1.0, OY - 1.45, 0.95), (OX + 0.62, OY - 0.75, 0.62), (OX - 1.0, OY - 1.45, 0.95), 24, 28)
+shot(1021, 1140, (OX - 2.8, OY - 1.75, 0.7), (OX - 1.0, OY - 1.35, 0.95), (OX - 2.55, OY - 1.7, 0.7), (OX - 1.0, OY - 1.35, 0.95), 24, 28)
+hug_key = mc.point_light((OX - 2.2, OY - 2.8, 2.0), energy=0, color=(0.75, 0.82, 1.0), name="HugKey", size=1.0)
+for ff, e in [(1020, 0), (1021, 180), (1140, 180), (1141, 0)]:
+    hug_key.data.energy = e; hug_key.data.keyframe_insert("energy", frame=ff)
 root(hero, 1021, loc=CAGE_C + Vector((0.0, -1.6, 0)), yaw=180); rest_pose(hero, 1021, head=(30, 0, 0))
 root(baby, 1021, loc=CAGE_C + Vector((0.0, -1.05, 0)), yaw=0)
 okey(baby["arms"], 1022, rot=(-43, 0, 0)); okey(baby["arms"], 1030, rot=(-80, 0, 0))   # hugs his legs
@@ -725,6 +728,22 @@ for rg in [hero, baby, mom, trader, v3, v4] + PIL:
         for k in fc.keyframe_points:
             if int(round(k.co.x)) in snap:
                 k.interpolation = "CONSTANT"
+for rg in [hero, baby, mom, trader, v3, v4] + PIL:
+    for part in rg.parts.values():
+        ob = part[0]; ad = ob.animation_data
+        if not ad or not ad.action:
+            continue
+        fcs = [fc for fc in ad.action.fcurves if fc.data_path == "rotation_euler"]
+        snap = set()
+        for fc in fcs:
+            kps = fc.keyframe_points
+            for a_, b_ in zip(kps[:-1], kps[1:]):
+                if b_.co.x - a_.co.x > 30 and abs(b_.co.y - a_.co.y) > R(20):
+                    snap.add(int(round(a_.co.x)))
+        for fc in fcs:
+            for k in fc.keyframe_points:
+                if int(round(k.co.x)) in snap:
+                    k.interpolation = "CONSTANT"
 # sky/sun keys at cut frames jump (no fades across cuts)
 for a in bpy.data.actions:
     if a.name.startswith(("Sky", "Sun", "Background", "World", "Shader")) or "Sky" in a.name or "Sun" in a.name:
