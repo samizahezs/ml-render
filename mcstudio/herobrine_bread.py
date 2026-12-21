@@ -650,7 +650,7 @@ root(baby, 975, loc=CAGE_C); walk(baby, 978, 1018, CAGE_C, CAGE_C + Vector((0, -
 baby.key(1018, head=(-25, 0, 0))
 
 # ---- S9 (1021-1140) she hugs him; he splits the bread; first smile. the storm calms
-shot(1021, 1140, (OX - 2.8, OY - 1.75, 0.7), (OX - 1.0, OY - 1.35, 0.95), (OX - 2.55, OY - 1.7, 0.7), (OX - 1.0, OY - 1.35, 0.95), 24, 28)
+shot(1021, 1140, (OX - 3.9, OY - 2.1, 0.8), (OX - 1.0, OY - 1.35, 0.85), (OX - 3.6, OY - 2.0, 0.8), (OX - 1.0, OY - 1.35, 0.85), 26, 28)
 hug_key = mc.point_light((OX - 2.2, OY - 2.8, 2.0), energy=0, color=(0.75, 0.82, 1.0), name="HugKey", size=1.0)
 for ff, e in [(1020, 0), (1021, 180), (1140, 180), (1141, 0)]:
     hug_key.data.energy = e; hug_key.data.keyframe_insert("energy", frame=ff)
