@@ -408,19 +408,19 @@ def sky_key(f, col, strength, sun_e, sun_col=None, sun_rot=None, interp_const=Fa
         sun.data.color = mc.srgb(sun_col); sun.data.keyframe_insert("color", frame=f)
     if sun_rot:
         sun.rotation_euler = [R(a) for a in sun_rot]; sun.keyframe_insert("rotation_euler", frame=f)
-CLEAR, GREY, DUSK, NIGHT, DAWN = (0.47, 0.65, 1.0), (0.50, 0.54, 0.60), (0.26, 0.24, 0.38), (0.05, 0.06, 0.11), (0.62, 0.66, 0.74)
+CLEAR, GREY, DUSK, NIGHT, DAWN = (0.47, 0.65, 1.0), (0.56, 0.60, 0.68), (0.36, 0.32, 0.50), (0.11, 0.14, 0.27), (0.66, 0.70, 0.80)
 sky_key(1, CLEAR, 1.0, 4.5, (1.0, 0.94, 0.82), (48, 0, 150))
 sky_key(72, CLEAR, 1.0, 4.5)
-sky_key(100, GREY, 0.55, 0.7, (0.85, 0.88, 0.95))          # clouds roll over the sun as he steps in
-sky_key(360, GREY, 0.55, 0.7, (0.85, 0.88, 0.95), (48, 0, 150))
-sky_key(361, (0.55, 0.42, 0.40), 0.5, 1.4, (1.0, 0.55, 0.32), (80, 0, 170))   # sunset, still overcast
-sky_key(480, (0.50, 0.38, 0.40), 0.45, 1.0, (1.0, 0.5, 0.3), (82, 0, 170))
-sky_key(481, DUSK, 0.45, 0.35, (0.55, 0.6, 1.0), (60, 0, 200))
-sky_key(690, DUSK, 0.40, 0.3)
-sky_key(691, NIGHT, 0.30, 0.12, (0.6, 0.7, 1.0), (55, 0, 120))   # rage: storm night
-sky_key(1140, NIGHT, 0.30, 0.12)
-sky_key(1141, DAWN, 0.5, 0.9, (0.9, 0.9, 1.0), (62, 0, 150))     # dawn under clouds
-sky_key(1262, DAWN, 0.5, 0.9, (0.9, 0.9, 1.0), (62, 0, 150))
+sky_key(100, GREY, 0.8, 1.3, (0.85, 0.88, 0.95))          # clouds roll over the sun as he steps in
+sky_key(360, GREY, 0.8, 1.3, (0.85, 0.88, 0.95), (48, 0, 150))
+sky_key(361, (0.62, 0.46, 0.44), 0.8, 2.2, (1.0, 0.55, 0.32), (78, 0, 170))   # sunset, still overcast
+sky_key(480, (0.56, 0.42, 0.44), 0.75, 1.8, (1.0, 0.5, 0.3), (80, 0, 170))
+sky_key(481, DUSK, 0.75, 1.1, (0.6, 0.65, 1.0), (60, 0, 200))
+sky_key(690, DUSK, 0.7, 1.0)
+sky_key(691, NIGHT, 0.7, 1.1, (0.6, 0.7, 1.0), (55, 0, 120))   # rage: storm night (moonlit, readable)
+sky_key(1140, NIGHT, 0.7, 1.1)
+sky_key(1141, DAWN, 0.8, 1.5, (0.9, 0.9, 1.0), (62, 0, 150))     # dawn under clouds
+sky_key(1262, DAWN, 0.8, 1.5, (0.9, 0.9, 1.0), (62, 0, 150))
 sky_key(1292, CLEAR, 1.05, 4.6, (1.0, 0.9, 0.72), (52, 0, 150))  # he smiles: the sun comes out
 sky_key(1320, CLEAR, 1.05, 4.6)
 
@@ -451,6 +451,9 @@ for i, p in enumerate(PIL):
     rest_pose(p, 1)
 for v in (trader, mom, baby, v3, v4):
     rest_pose(v, 1)
+for r_ in (hero, trader, mom, baby, v3, v4):
+    hide(r_, 1, False)                                  # visible unless a later key hides them
+mc.point_light((5.0, 7.0, 2.2), energy=90, color=(1.0, 0.7, 0.4), name="MomInterior", size=0.5)
 for name in DOOR_OB:
     door_state(name, 1, True)                           # village doors stand open in the sunny morning
 for i, e in enumerate(EMER):
@@ -485,7 +488,7 @@ shot(177, 200, (3.2, 2.6, 1.2), (5.2, 5.0, 1.0), (3.2, 2.7, 1.2), (5.2, 5.0, 1.0
 door("mother", 182, False, dur=3); door("third", 192, False, dur=3); shake(185, 4, 0.02)
 root(hero, 121, loc=(1.0, -4.6, 0)); walk(hero, 122, 160, (1.0, -4.6, 0), (0.8, -1.2, 0), 180, period=18, amp=22)
 rest_pose(hero, 162, arm_r=(-40, 0, 0))                                 # still holding the emeralds out
-shot(201, 240, (0.3, 2.6, 1.0), (0.8, -1.2, 1.4), (0.35, 2.3, 1.0), (0.8, -1.2, 1.45), 24, 27)       # alone in the square
+shot(201, 240, (1.7, 3.5, 1.1), (0.8, -1.2, 1.45), (1.65, 3.2, 1.1), (0.8, -1.2, 1.5), 24, 28)       # alone in the square
 hero.key(205, arm_r=(-40, 0, 0), head=(0, 0, 0)); hero.key(222, arm_r=(-8, 0, 0), head=(18, 0, 0))   # arm lowers, head drops
 for i, e in enumerate(EMER):                                             # emeralds slip from his hand
     hide(e, 214 + i * 2, True)
@@ -497,7 +500,7 @@ for i, e in enumerate(EMER):                                             # emera
 eyes(222, 4); eyeglow(222, 2)
 
 # ---- S3 (241-360) a little face at the window; she comes out with bread; her mother pulls her back
-shot(241, 262, (4.6, 3.6, 1.1), (4.5, 5.1, 1.0), (4.6, 3.75, 1.1), (4.5, 5.1, 1.0), 30)            # baby peeks through glass
+shot(241, 262, (4.55, 3.5, 1.45), (4.5, 5.1, 1.45), (4.55, 3.65, 1.45), (4.5, 5.1, 1.45), 30)            # baby peeks through glass
 hide(baby, 241, False); root(baby, 241, loc=(4.5, 5.55, 0.7), yaw=0); rest_pose(baby, 241)
 baby.key(250, head=(0, 0, -12)); baby.key(258, head=(0, 0, 8))
 door("mother", 262, True, dur=5)
@@ -538,7 +541,7 @@ for i, p in enumerate(PIL):
     walk(p, 481, 528, (0.8 + i * 1.1, -19.5 - (i % 2) * 0.6, 0), (1.2 + i * 0.6, -14.2 - (i % 2) * 0.5, 0), 0, period=12, amp=26)
 shot(481, 530, (2.3, -10.2, 0.45), (2.0, -16.0, 1.2), (2.3, -10.4, 0.45), (2.0, -16.0, 1.2), 22)    # over her shoulder (low): torches approach
 # grab: pillager 0 lifts her under his arm and they leave east
-shot(531, 580, (5.0, -12.6, 1.3), (1.8, -13.6, 0.8), (4.8, -12.8, 1.3), (1.8, -13.8, 0.8), 24)
+shot(531, 580, (-1.6, -11.6, 1.25), (2.0, -13.6, 0.8), (-1.5, -11.8, 1.25), (2.6, -13.4, 0.8), 24)
 PIL[0].key(531, arm_l=(0, 0, 0)); PIL[0].key(538, arm_l=(-70, 0, -20))
 BREAD_DROP = Vector((2.05, -13.25, 0.02))
 hide(BREAD2, 536, True)
@@ -622,7 +625,7 @@ hero.key(964, arm_r=(-60, 0, -30), arm_l=(-60, 0, 30), body=(-8, 0, 0)); shake(9
 front = [b for b in BARS if abs(b.location.y - (CAGE_C.y - 1.0)) < 0.01]
 for k, b in enumerate(front):
     okey(b, 963, loc=b.location.copy(), rot=(0, 0, 0))
-    okey(b, 980, loc=b.location + Vector((-1.5 + k, -2.5, -0.2 * k)), rot=(70 + 20 * k, 30 * k, 40))
+    okey(b, 978, loc=CAGE_C + Vector((-3.2 - 0.7 * k, -1.6 - 0.5 * k, 0.03 + 0.02 * k)), rot=(90, 0, 40 + 25 * k))
 root(baby, 975, loc=CAGE_C); walk(baby, 978, 1018, CAGE_C, CAGE_C + Vector((0, -1.1, 0)), 0, period=8, amp=34)
 baby.key(1018, head=(-25, 0, 0))
 
@@ -643,7 +646,7 @@ hand_item(baby, "arms", b_half, 1086, None, loc=(0, -6.5, -3.0))
 hero.key(1078, arm_l=(-75, 0, 18)); hero.key(1086, arm_l=(-60, 0, 0))
 okey(baby["arms"], 1080, rot=(-80, 0, 0)); okey(baby["arms"], 1088, rot=(-60, 0, 0))
 smile(1100, True); eyes(1095, 30); eyes(1110, 7); eyeglow(1110, 4)
-sky_key(1100, NIGHT, 0.30, 0.12); sky_key(1138, (0.09, 0.10, 0.17), 0.35, 0.2)
+sky_key(1100, NIGHT, 0.7, 1.1); sky_key(1138, (0.16, 0.19, 0.33), 0.8, 1.4)
 
 # ---- S10 (1141-1320) dawn: the same path into the village, now carrying her. doors open, bread for him, the sun
 hide(PIL[0], 1141, True)
@@ -662,20 +665,20 @@ door_state("mother", 1141, False); door_state("trader", 1141, False); door_state
 hide(mom, 1141, False); root(mom, 1141, loc=(5.5, 6.0, 0), yaw=180); rest_pose(mom, 1141)
 door("mother", 1192, True, dur=6)
 shot(1201, 1250, (-2.5, -5.4, 1.1), (2.2, 2.0, 1.0), (-2.3, -5.2, 1.1), (2.2, 2.0, 1.0), 22)          # mother runs out, takes her
-walk(mom, 1198, 1225, (5.5, 5.3, 0), (1.5, -2.6, 0), 200, period=8, amp=42, arms=False)
-root(baby, 1226, loc=(1.0, -3.18, 0.78), yaw=180); root(baby, 1234, loc=(1.3, -2.9, 0.0), yaw=20)
+walk(mom, 1198, 1225, (5.5, 5.3, 0), (2.4, -2.6, 0), 200, period=8, amp=42, arms=False)
+root(baby, 1226, loc=(1.0, -3.18, 0.78), yaw=180); root(baby, 1234, loc=(2.0, -2.9, 0.0), yaw=200)
 okey(mom["arms"], 1228, rot=(-43, 0, 0)); okey(mom["arms"], 1234, rot=(-70, 0, 0))
 hero.key(1226, arm_r=(-62, 0, 12), arm_l=(-62, 0, -12)); hero.key(1236, arm_r=(0, 0, 0), arm_l=(0, 0, 0))
 door("trader", 1232, True, dur=5); door("third", 1240, True, dur=5)
 hide(trader, 1232, False); hide(v3, 1240, False); hide(v4, 1244, False)
-walk(trader, 1236, 1270, (-4.5, 5.6, 0), (-0.2, -1.5, 0), 210, period=10, amp=30, arms=False)
-walk(v3, 1242, 1272, (-4.2, -3.5, 0), (-0.6, -2.9, 0), 250, period=10, amp=30, arms=False)
-walk(v4, 1246, 1276, (5.2, 5.2, 0), (2.4, -1.8, 0), 200, period=10, amp=30, arms=False)
+walk(trader, 1236, 1270, (-4.5, 5.6, 0), (-0.3, -2.7, 0), 210, period=10, amp=30, arms=False)
+walk(v3, 1242, 1272, (-4.2, -3.5, 0), (-0.5, -4.1, 0), 250, period=10, amp=30, arms=False)
+walk(v4, 1246, 1276, (5.2, 5.2, 0), (2.7, -4.2, 0), 200, period=10, amp=30, arms=False)
 for i, (v, t0) in enumerate([(trader, 1236), (v3, 1242), (v4, 1246), (mom, 1236)]):
     hand_item(v, "arms", VBREAD[i], t0, None, loc=(0, -6.5, -3.0))
     okey(v["arms"], t0 + 34, rot=(-43, 0, 0)); okey(v["arms"], t0 + 42, rot=(-90, 0, 0))   # each holds out bread
-shot(1251, 1320, (3.0, 0.4, 0.8), (1.0, -3.6, 1.45), (2.85, 0.1, 0.8), (1.0, -3.6, 1.5), 20, 22)   # final: he stands among them; sun breaks
-root(hero, 1251, loc=(1.0, -3.6, 0), yaw=200); rest_pose(hero, 1251, head=(6, 0, 0))
+shot(1251, 1320, (1.3, -0.3, 1.05), (1.0, -3.6, 1.55), (1.28, -0.6, 1.05), (1.0, -3.6, 1.6), 22, 25)   # final: he stands among them; sun breaks
+root(hero, 1251, loc=(1.0, -3.6, 0), yaw=180); rest_pose(hero, 1251, head=(6, 0, 0))
 hero.key(1290, head=(-8, 0, 0))
 eyes(1260, 6); eyes(1300, 5)
 
@@ -700,14 +703,9 @@ for fc in cam.animation_data.action.fcurves:
             n.frame_start, n.frame_end, n.blend_in, n.blend_out = fs, fe, 0, 3
 
 mc.setup_render(preview=PREVIEW, samples=40)
-sc.view_settings.view_transform = "AgX"
-try:
-    sc.view_settings.look = "AgX - Punchy"
-except Exception:
-    sc.view_settings.look = "None"
-sc.view_settings.exposure = 0.3
+sc.view_settings.exposure = 0.0
 for f in FLASHES:
-    for ff, e in [(f - 1, 0.3), (f, 1.6), (f + 3, 0.3)]:
+    for ff, e in [(f - 1, 0.0), (f, 1.2), (f + 3, 0.0)]:
         sc.view_settings.exposure = e; sc.view_settings.keyframe_insert("exposure", frame=ff)
 sc.render.use_motion_blur = not PREVIEW
 sc.render.motion_blur_shutter = 0.3
