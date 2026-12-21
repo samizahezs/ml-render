@@ -540,7 +540,7 @@ root(baby, 560, loc=BC, yaw=-90)                                                
 drop = item_obj("BreadDrop", "item/bread.png", px_size=0.026); hide(drop, 1, True); hide(drop, 552, False)
 okey(drop, 552, loc=BREAD_DROP + Vector((0, 0, 0.4)), rot=(0, 0, 10)); okey(drop, 558, loc=BREAD_DROP, rot=(88, 0, 25))
 okey(drop, 1049, loc=BREAD_DROP, rot=(88, 0, 25)); hide(drop, 1050, True)
-shot(561, 600, (4.3, -12.6, 0.7), (4.45, -14.6, 0.65), (4.3, -12.75, 0.68), (4.45, -14.6, 0.65), 26)   # close: cornered, arms reaching in
+shot(561, 600, (2.15, -14.25, 1.35), (4.55, -14.5, 0.7), (2.3, -14.27, 1.3), (4.55, -14.5, 0.7), 26)   # close: cornered, arms reaching in
 for k, f in enumerate(range(562, 600, 3)):                                         # she trembles
     baby.key(f, head=(-8, 0, 7 if k % 2 else -7))
 for f in range(561, 1141, 40):                                                     # hold everyone in place between shots
@@ -554,7 +554,7 @@ root(hero, 612, loc=HILL + Vector((0, 0, -0.75)), yaw=0)
 hero.key(612, leg_r=(-88, 0, 6), leg_l=(-88, 0, -6), body=(10, 0, 0), arm_l=(-30, 0, 0))
 root(hero, 622, loc=HILL); rest_pose(hero, 622, arm_r=(-30, 0, 0))                # stands
 root(hero, 624, yaw=0); root(hero, 636, yaw=180)                                   # turns toward the village and the path
-shot(641, 690, (0.6, -29.7, 4.75), (4.3, -14.4, 0.9), (0.62, -29.6, 4.75), (4.3, -14.4, 0.9), 35)   # over his shoulder: the ring of zombies around her
+shot(641, 690, (1.0, -30.2, 5.3), (4.3, -14.4, 0.9), (1.0, -30.1, 5.3), (4.3, -14.4, 0.9), 28)   # over his shoulder: the ring of zombies around her
 hero.key(660, head=(8, 0, 0))
 
 # ---- S7 (691-780) the twist: eyes flare, the sky breaks, lightning behind him
@@ -568,7 +568,7 @@ bolt(748, (4.0, -39.0, 0.0), seed=2); shake(748, 6, 0.05)
 hide(hero, 781, True); hide(hero, 799, False)
 teleport(797, HT + Vector((0, 0, 0.8)))
 root(hero, 799, loc=HT, yaw=-90); rest_pose(hero, 799, arm_r=(-20, 0, 0)); eyes(799, 18)
-shot(781, 800, (4.3, -12.6, 0.7), (4.45, -14.6, 0.65), (4.3, -12.7, 0.7), (4.4, -14.6, 0.7), 30)   # a hand reaches for her... smoke
+shot(781, 800, (2.3, -14.27, 1.3), (4.55, -14.5, 0.7), (2.4, -14.3, 1.28), (4.55, -14.5, 0.7), 30)   # a hand reaches for her... smoke
 ZOM[2].key(784, arm_r=(-90, 0, 0)); ZOM[2].key(794, arm_r=(-105, 0, -20))
 shot(801, 840, (6.6, -11.0, 1.5), (3.4, -14.6, 1.0), (6.5, -11.1, 1.5), (3.4, -14.6, 1.0), 22)    # wide: he stands in front of her
 baby.key(806, head=(-20, 0, 0))
