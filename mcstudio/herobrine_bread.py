@@ -406,6 +406,8 @@ world = mc.sky(color=(0.47, 0.65, 1.0), strength=1.0)
 bg = world.node_tree.nodes["Background"]
 sun = mc.sun(rot=(48, 0, 150), energy=4.5, color=(1.0, 0.94, 0.82), name="Sun")
 fill = mc.sun(rot=(70, 0, -30), energy=0.6, color=(0.7, 0.8, 1.0), name="SkyFill")
+fill.data.use_shadow = False
+sun.data.angle = R(5)
 def sky_key(f, col, strength, sun_e, sun_col=None, sun_rot=None, interp_const=False):
     bg.inputs[0].default_value = (*mc.srgb(col), 1); bg.inputs[0].keyframe_insert("default_value", frame=f)
     bg.inputs[1].default_value = strength; bg.inputs[1].keyframe_insert("default_value", frame=f)
@@ -417,8 +419,8 @@ def sky_key(f, col, strength, sun_e, sun_col=None, sun_rot=None, interp_const=Fa
         sun.rotation_euler = [R(a) for a in sun_rot]; sun.keyframe_insert("rotation_euler", frame=f)
 CLEAR, GREY, DUSK, NIGHT, DAWN = (0.47, 0.65, 1.0), (0.56, 0.60, 0.68), (0.36, 0.32, 0.50), (0.11, 0.14, 0.27), (0.66, 0.70, 0.80)
 sky_key(1, CLEAR, 1.0, 4.5, (1.0, 0.94, 0.82), (48, 0, 150))
-sky_key(72, CLEAR, 1.0, 4.5)
-sky_key(100, GREY, 0.8, 1.3, (0.85, 0.88, 0.95))          # clouds roll over the sun as he steps in
+sky_key(92, CLEAR, 1.0, 4.5)
+sky_key(104, GREY, 0.8, 1.3, (0.85, 0.88, 0.95))          # the cloud has covered the whole sky
 sky_key(360, GREY, 0.8, 1.3, (0.85, 0.88, 0.95), (48, 0, 150))
 sky_key(361, (0.62, 0.46, 0.44), 0.8, 2.2, (1.0, 0.55, 0.32), (78, 0, 170))   # sunset, still overcast
 sky_key(480, (0.56, 0.42, 0.44), 0.75, 1.8, (1.0, 0.5, 0.3), (80, 0, 170))
@@ -473,17 +475,39 @@ for i, e in enumerate(EMER):
     hand_item(hero, "arm_r", e, 1, loc=(-1 + i * 0.8, -2.2 - i * 0.5, -10.5 + i * 0.6), rot=(0, 0, 25 * i))
 hand_item(hero, "arm_r", BREAD1, 330, 625, loc=(-1, -2.5, -10.5), rot=(0, 0, 20))
 
-# ---- S1 (1-120) sunny village, villagers at work; Herobrine walks in holding emeralds; clouds swallow the sun
-shot(1, 46, (6.5, -7.5, 3.2), (0.2, 2.0, 0.8), (6.0, -7.0, 3.0), (0.2, 2.0, 0.8), 24)       # establishing, steady drift
-for v, a, b in [(v3, (-2.6, -1.0, 0), (-1.4, 0.2, 0)), (v4, (1.8, -2.4, 0), (2.4, -1.0, 0))]:
-    walk(v, 1, 60, a, b, 20 if v is v3 else -30, period=18, amp=22, arms=False)
-baby.key(1, head=(0, 0, 0)); hop_f = [10, 22, 34]
-for f in hop_f:                                          # the baby hops around her mother
+# ---- S1 (1-120) the arrival. sunny, busy village -> everyone freezes and turns -> far down the path a still figure with
+#      glowing eyes -> as he takes his first step, a cloud shadow sweeps from under his feet across the whole village
+HERO_FAR = Vector((1.5, -16.0, 0))
+shot(1, 40, (6.5, -7.5, 3.2), (0.2, 2.0, 0.8), (6.2, -7.2, 3.1), (0.2, 2.0, 0.8), 24)       # establishing, steady drift
+for v, a, b in [(v3, (-2.6, -1.0, 0), (-1.7, -0.1, 0)), (v4, (1.8, -2.4, 0), (2.2, -1.4, 0))]:
+    walk(v, 1, 26, a, b, 0, period=18, amp=22, arms=False)
+baby.key(1, head=(0, 0, 0))
+for f in (6, 16):                                        # the baby hops around her mother
     root(baby, f, loc=(2.2, 0.4, 0)); root(baby, f + 5, loc=(2.2, 0.4, 0.25)); root(baby, f + 10, loc=(2.2, 0.4, 0))
-walk(hero, 30, 120, (1.5, -14, 0), (1.0, -4.6, 0), 180, period=18, amp=26)
-shot(47, 120, (1.4, -2.2, 0.75), (1.1, -9.0, 1.55), (1.3, -2.6, 0.72), (1.05, -6.0, 1.62), 22, 26)   # low angle on the path: he walks in
-eyes(100, 6); eyes(112, 9)
-
+okey(trader["arms"], 4, rot=(-43, 0, 0)); okey(trader["arms"], 12, rot=(-70, 0, 0)); okey(trader["arms"], 20, rot=(-43, 0, 0))   # busy at the stall
+for v in (trader, mom, baby, v3, v4):                    # f28: all at once they stop and turn to the path
+    st = _root[v.name]; d = HERO_FAR - Vector(st["loc"])
+    root(v, 28, yaw=st["yaw"]); v.key(28, head=(0, 0, 0))
+    root(v, 34, yaw=math.degrees(math.atan2(d.x, -d.y))); v.key(34, head=(-6, 0, 0))
+root(hero, 1, loc=HERO_FAR, yaw=180); rest_pose(hero, 1)
+eyes(1, 14); eyeglow(1, 10)
+shot(41, 76, (1.9, 1.2, 1.55), (1.5, -16.0, 1.3), (1.88, 1.05, 1.55), (1.5, -16.0, 1.3), 34)   # over their shoulders: the figure at the end of the path
+root(hero, 62, loc=HERO_FAR, yaw=180); rest_pose(hero, 62)
+walk(hero, 62, 120, HERO_FAR, (1.0, -6.0, 0), 180, period=18, amp=26)
+shot(77, 120, (1.4, -3.2, 0.7), (1.2, -11.0, 1.55), (1.32, -3.5, 0.68), (1.05, -7.5, 1.62), 22, 26)   # low angle: he walks in under the shadow
+eyes(100, 9); eyes(118, 9)
+# the cloud: an invisible sky plane whose shadow edge starts at his feet and sweeps north over the village
+from mathutils import Euler
+sd = Euler((R(48), 0, R(150))).to_matrix() @ Vector((0, 0, -1)); sd.normalize()   # the sun's direction during S1
+CH = 28.0
+cloud = link(bpy.data.objects.new("Cloud", bpy.data.meshes.new("CloudMesh")))
+cloud.data.from_pydata([(-80, -140, 0), (80, -140, 0), (80, 0, 0), (-80, 0, 0)], [], [[0, 1, 2, 3]])
+cloud.visible_camera = False; cloud.visible_glossy = False; cloud.visible_diffuse = False; cloud.visible_transmission = False
+def cloud_edge(f, y_edge):
+    cloud.location = Vector((0, y_edge, 0)) - sd * (CH / -sd.z)      # plane edge at height CH whose shadow lands on y_edge
+    cloud.keyframe_insert("location", frame=f)
+cloud_edge(1, -16.3); cloud_edge(62, -16.3); cloud_edge(98, 14.0)     # he stands in shade while the village is in sun
+hide(cloud, 1, False); hide(cloud, 361, True)
 # ---- S2 (121-240) the village sees him: screams, doors slam, the emeralds fall
 shot(121, 150, (-1.35, 0.9, 1.35), (-1.0, 3.0, 1.55), (-1.33, 1.0, 1.35), (-1.0, 3.0, 1.55), 26)        # trader's face: he sees him
 trader.key(121, head=(0, 0, 0)); trader.key(125, head=(-12, 0, 0)); trader.key(129, head=(-12, 0, 18)); trader.key(132, head=(-12, 0, -18))
@@ -500,8 +524,8 @@ walk(v4, 121, 175, (2.4, -1.0, 0), (5.4, 6.4, 0), 30, period=8, amp=40, arms=Fal
 hide(v3, 181, True); hide(v4, 176, True)
 shot(177, 200, (4.4, 1.6, 1.2), (5.5, 5.0, 1.0), (4.4, 1.7, 1.2), (5.5, 5.0, 1.0), 26)              # mother's door slams
 door("mother", 182, False, dur=3); door("third", 192, False, dur=3); shake(185, 4, 0.02)
-root(hero, 121, loc=(1.0, -4.6, 0)); walk(hero, 122, 160, (1.0, -4.6, 0), (0.8, -1.2, 0), 180, period=18, amp=22)
-rest_pose(hero, 162, arm_r=(-40, 0, 0))                                 # still holding the emeralds out
+root(hero, 121, loc=(1.0, -6.0, 0)); walk(hero, 122, 166, (1.0, -6.0, 0), (0.8, -1.2, 0), 180, period=18, amp=22)
+rest_pose(hero, 168, arm_r=(-40, 0, 0))                                 # still holding the emeralds out
 shot(201, 240, (2.6, 1.3, 1.15), (0.8, -1.2, 1.45), (2.5, 1.1, 1.15), (0.8, -1.2, 1.5), 24, 28)       # alone in the square
 hero.key(205, arm_r=(-40, 0, 0), head=(0, 0, 0)); hero.key(222, arm_r=(-8, 0, 0), head=(18, 0, 0))   # arm lowers, head drops
 for i, e in enumerate(EMER):                                             # emeralds slip from his hand
