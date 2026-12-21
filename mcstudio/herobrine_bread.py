@@ -628,7 +628,7 @@ FLASH_EXPO = []
 # ---- S7 (691-780) the twist: eyes flare, the sky breaks, lightning
 shot(691, 780, (3.7, -15.1, 0.5), (2.25, -14.15, 1.62), (3.4, -14.95, 0.55), (2.25, -14.15, 1.62), 20, 26)   # low angle on his face, slow push
 root(hero, 691, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=90); rest_pose(hero, 691, head=(-6, 0, 0), arm_r=(-30, 0, 0))
-eyes(700, 6); eyes(708, 30); eyeglow(700, 3); eyeglow(708, 9)
+eyes(700, 6); eyes(708, 30); eyeglow(700, 3); eyeglow(708, 4)
 hero.key(706, head=(-6, 0, 0), arm_r=(-30, 0, 0), arm_l=(0, 0, 0)); hero.key(720, head=(-14, 0, 0), arm_r=(-14, 0, -18), arm_l=(-14, 0, 18))
 bolt(716, (-2.0, -10.5, 0.0), seed=1); shake(716, 6, 0.06)
 bolt(748, (-4.0, -16.0, 0.0), seed=2); shake(748, 6, 0.05)
