@@ -86,6 +86,12 @@ for k, (x, y, z) in MINE.items():
     c = Vector((x + 0.5, y + 0.5, z + 0.5))
     MINE_OB[k] = cube("Mine_" + k, "block/stone.png", c)
     CRACKS[k] = [cube(f"Crack_{k}_{i}", f"block/destroy_stage_{i}.png", c, 1.004, alpha=True) for i in range(10)]
+    for o in CRACKS[k]:                                    # cracks read as dark lines, like the game
+        mt = o.data.materials[0].copy(); o.data.materials[0] = mt
+        mt.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.02, 0.02, 0.02, 1)
+        for l in list(mt.node_tree.links):
+            if l.to_socket.name == "Base Color":
+                mt.node_tree.links.remove(l)
     for o in CRACKS[k]:
         hide(o, 1, True)
     hide(MINE_OB[k], 1, False)
@@ -373,6 +379,7 @@ def arm_obj(name, uv, toward):
     o = link(bpy.data.objects.new(name, me))
     o.rotation_mode = "QUATERNION"
     o.rotation_quaternion = Vector(toward).normalized().to_track_quat("Z", "Y")
+    o.scale = (0.55, 0.55, 0.55)                       # first-person arms are drawn smaller than world scale
     return o
 
 def item_obj(name, tex, px_size=0.034, grip=None):
@@ -429,12 +436,12 @@ TORCH = item_obj("Torch", "block/torch.png", px_size=0.032)
 for it in (PICK, AXE):
     it.parent = HR; it.location = (0.018, -0.04, 0.079); it.rotation_euler = orient((-0.30, 0.72, -0.55), (0.62, 0.05, 0.78))
 TORCH.parent = HL; TORCH.location = (0.0, 0.0, -0.02); TORCH.rotation_euler = orient((0.06, 0.95, -0.25), (0.0, 0.25, 0.97))
-flame = mc.point_light((0, 0, 0), energy=55, color=(1.0, 0.68, 0.36), name="TorchLight", size=0.06)
+flame = mc.point_light((0, 0, 0), energy=16, color=(1.0, 0.68, 0.36), name="TorchLight", size=0.06)
 flame.parent = TORCH; flame.location = Vector(TORCH["top_local"]) + Vector((0, -0.06, 0.0))
 fcv = flame.data.animation_data_create()
 flame.data.keyframe_insert("energy", frame=1)
 for fc_ in flame.data.animation_data.action.fcurves:
-    nm = fc_.modifiers.new("NOISE"); nm.scale = 6; nm.strength = 9
+    nm = fc_.modifiers.new("NOISE"); nm.scale = 6; nm.strength = 2.5
 glow = mc.point_light((0, 0, 0), energy=4, color=(0.75, 0.8, 1.0), name="ArmFill", size=0.4); glow.parent = cam; glow.location = (0.0, 0.05, 0.1)
 
 REST_R, REST_L = Vector((0.25, -0.33, -0.78)), Vector((-0.27, -0.36, -0.74))
@@ -496,16 +503,16 @@ for f in (64, 75):
 mine("bot", 64, 86)
 for i, f in enumerate(range(92, 131, 8)):                                  # walk in through the hole
     t = (f - 92) / 38
-    y = -0.66 + (0.78 + 0.66) * smooth(min(1, t))
+    y = -0.66 + (0.45 + 0.66) * smooth(min(1, t))
     ck(f, (0.5, y, 1.60 + (0.03 if i % 2 else -0.01)), (0.5, 2.2, 0.62))
-ck(131, (0.5, 0.78, 1.60), (0.5, 2.2, 0.62), 22)
-ck(180, (0.5, 0.96, 1.52), (0.5, 2.2, 0.66), 24)
+ck(131, (0.5, 0.45, 1.60), (0.5, 2.2, 0.62), 22)
+ck(180, (0.5, 0.55, 1.50), (0.5, 2.2, 0.62), 22)
 hk(HL, 92, REST_L + Vector((0.05, 0.08, -0.05)))
 hk(HL, 140, REST_L + Vector((0.12, 0.10, -0.16)))                            # torch reaches toward the statue
 hk(HL, 178, REST_L + Vector((0.12, 0.10, -0.16)))
 
 # -- S3 (181-330) the axe: scrape the green off, layer by layer
-ck(181, (0.5, 1.0, 1.46), (0.5, 2.2, 0.56), 24); ck(330, (0.5, 1.07, 1.42), (0.5, 2.2, 0.58), 24)
+ck(181, (0.5, 0.56, 1.46), (0.5, 2.2, 0.58), 22); ck(330, (0.5, 0.64, 1.42), (0.5, 2.2, 0.60), 22)
 hk(HL, 186, REST_L + Vector((-0.04, -0.02, 0.02)))
 swap(182, AXE)
 for i, f in enumerate((205, 245, 285)):
@@ -520,7 +527,7 @@ for f, loc, s in [(214, (0.03, 0, 10 * P), 1.0), (222, (0.03, -0.2, 0.0), 0.8), 
 
 # -- S4 (331-420) it wakes: eyes light, double blink, looks up at you, finishes the wave
 CUTS.append(330)
-ck(331, (0.5, 1.22, 1.17), (0.5, 2.2, 0.80), 28); ck(420, (0.5, 1.33, 1.13), (0.5, 2.2, 0.82), 28)
+ck(331, (0.5, 0.92, 1.12), (0.5, 2.2, 0.80), 26); ck(420, (0.5, 1.02, 1.10), (0.5, 2.2, 0.82), 26)
 hk(HR, 331, REST_R + Vector((0.04, -0.10, 0.0)), (10, 0, 0))                 # axe resting low at the edge of frame
 hk(HL, 331, REST_L + Vector((0.02, 0.0, 0.0)))
 G1.eyes_on(338)
@@ -532,8 +539,8 @@ G1.key(420, arm_r=(-10, 150, 0))
 
 # -- S5 (421-540) a huge hand holding an axe: it panics and hides; you put the axe away and offer an open hand
 CUTS.append(420)
-ck(421, (0.5, 0.95, 1.50), (0.5, 2.2, 0.62), 22); ck(452, (0.5, 0.95, 1.50), (0.5, 2.2, 0.62), 22)
-ck(488, (0.5, 1.0, 1.28), (0.5, 2.08, 0.42), 22); ck(540, (0.5, 1.02, 1.27), (0.5, 2.08, 0.42), 22)
+ck(421, (0.5, 0.50, 1.48), (0.5, 2.2, 0.62), 22); ck(452, (0.5, 0.50, 1.48), (0.5, 2.2, 0.62), 22)
+ck(488, (0.5, 0.60, 1.24), (0.5, 2.08, 0.45), 22); ck(540, (0.5, 0.62, 1.23), (0.5, 2.08, 0.45), 22)
 hk(HR, 421, REST_R + Vector((0.04, -0.10, 0.0)), (10, 0, 0))
 hk(HR, 427, REST_R + Vector((0.0, 0.02, -0.02)), (-8, 0, 0))                # the axe comes up into view...
 root(G1, 428, loc=(0.5, 2.2, 0.0))
@@ -549,7 +556,7 @@ hk(HL, 470, REST_L + Vector((-0.04, -0.02, 0.03)))
 
 # -- S6 (541-630) it peeks, blinks, steps closer, and hugs your finger
 hearts(618, (0.5, 1.72, 1.02))
-ck(541, (0.5, 1.02, 1.27), (0.5, 2.06, 0.42), 22); ck(630, (0.5, 1.08, 1.25), (0.5, 2.0, 0.42), 23)
+ck(541, (0.5, 0.62, 1.23), (0.5, 2.06, 0.45), 22); ck(630, (0.5, 0.70, 1.21), (0.5, 2.0, 0.48), 23)
 G1.key(541, head=(8, 0, 0), body=(-8, 0, 0), arm_r=(-150, 0, -24), arm_l=(-150, 0, 24))
 G1.key(556, arm_l=(-40, 0, 10), head=(0, 0, -6), body=(-3, 0, 0))          # one arm lowers: a peek
 G1.setlid(552, 0.0)
@@ -562,12 +569,12 @@ G1.setlid(616, 0.0); G1.setlid(622, 0.75)                                    # h
 G1.key(630, arm_r=(-74, 0, 40), arm_l=(-74, 0, -40), body=(8, 0, 0), head=(-4, 0, 3))
 
 # -- S7 (631-760) it remembers something, turns, leads you to the back wall; you dig
-ck(631, (0.5, 1.08, 1.25), (0.5, 2.0, 0.42), 23)
-ck(652, (0.5, 1.08, 1.26), (0.5, 2.2, 0.5), 23)
-ck(664, (0.5, 1.02, 1.60), (0.5, 4.6, 0.75), 22)
+ck(631, (0.5, 0.70, 1.21), (0.5, 2.0, 0.48), 23)
+ck(652, (0.5, 0.70, 1.22), (0.5, 2.2, 0.5), 23)
+ck(664, (0.5, 0.75, 1.60), (0.5, 4.6, 0.75), 22)
 for i, f in enumerate(range(670, 711, 8)):
     t = (f - 670) / 40
-    ck(f, (0.5, 1.02 + (3.05 - 1.02) * smooth(t), 1.60 + (0.03 if i % 2 else -0.01)), (0.5, 4.7, 0.7))
+    ck(f, (0.5, 0.75 + (3.05 - 0.75) * smooth(t), 1.60 + (0.03 if i % 2 else -0.01)), (0.5, 4.7, 0.7))
 ck(712, (0.5, 3.05, 1.60), (0.5, 4.7, 0.55))
 ck(726, (0.5, 3.05, 1.62), (0.5, 5.4, 0.95))
 ck(760, (0.5, 3.1, 1.62), (0.5, 5.4, 0.9))
@@ -707,7 +714,7 @@ for fc in cam.animation_data.action.fcurves:
 
 # ================================================================== lighting & grade
 mc.sky(color=(0.05, 0.07, 0.13), strength=0.6)
-mc.point_light((0.5, 3.0, 2.6), energy=14, color=(0.55, 0.7, 1.0), name="Room1Fill", size=1.5)
+mc.point_light((0.5, 3.0, 2.6), energy=24, color=(0.55, 0.7, 1.0), name="Room1Fill", size=1.5)
 mc.point_light((0.5, 7.6, 1.6), energy=10, color=(0.55, 0.85, 0.9), name="NicheFill", size=0.8)
 end_light = mc.point_light((0.6, 1.8, 2.4), energy=0, color=(1.0, 0.75, 0.45), name="EndWarm", size=1.0)
 for f, e in [(1, 0), (990, 0), (991, 90), (1080, 90)]:
@@ -719,7 +726,7 @@ try:
     sc.view_settings.look = "AgX - Punchy"
 except Exception:
     sc.view_settings.look = "None"
-sc.view_settings.exposure = 0.9
+sc.view_settings.exposure = 0.45
 sc.render.use_motion_blur = not PREVIEW
 sc.render.motion_blur_shutter = 0.3
 try:
