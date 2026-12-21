@@ -301,18 +301,29 @@ hmat.node_tree.links.new(gt.outputs["Color"], hb.inputs["Emission Color"])
 def eyes(f, v):
     hb.inputs["Emission Strength"].default_value = v; hb.inputs["Emission Strength"].keyframe_insert("default_value", frame=f)
 eyes(1, 6.0)
-smile_mat = bpy.data.materials.new("Smile"); smile_mat.use_nodes = True
-smile_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*mc.srgb((0.30, 0.18, 0.12)), 1)
-SMILE = []
-for x0 in (-2, 1):                                     # mouth corners lift one pixel: a Minecraft smile
-    me = bpy.data.meshes.new("SmileQ")
-    me.from_pydata([(x0 * P, 0, 2 * P), ((x0 + 1) * P, 0, 2 * P), ((x0 + 1) * P, 0, 3 * P), (x0 * P, 0, 3 * P)], [], [[0, 1, 2, 3]])
-    me.materials.append(smile_mat)
-    o = link(bpy.data.objects.new("SmileQ", me)); o.parent = hero["head"]; o.location = (0, -4.53 * P, 0)
-    SMILE.append(o)
+# smile = a second skin with the mouth corners lifted one pixel (Minecraft-flat, painted on the face, nothing sticking out)
+spx = list(px)
+for (x, y) in [(10, 13), (13, 13)]:                      # corners up
+    i = ((H_ - 1 - y) * W_ + x) * 4; spx[i:i + 4] = [66 / 255, 29 / 255, 10 / 255, 1.0]
+for (x, y) in [(11, 14), (12, 14)]:                      # the open middle of the smile
+    i = ((H_ - 1 - y) * W_ + x) * 4; spx[i:i + 4] = [66 / 255, 29 / 255, 10 / 255, 1.0]
+im = bpy.data.images.new("herobrine_smile.png", W_, H_, alpha=True); im.pixels = spx
+im.filepath_raw = os.path.join(mc.TEX, "entity/player", "herobrine_smile.png"); im.file_format = "PNG"; im.save()
+nt = hmat.node_tree
+base_link = [l for l in nt.links if l.to_socket == hb.inputs["Base Color"]][0]
+base_out = base_link.from_socket
+st = nt.nodes.new("ShaderNodeTexImage"); st.image = mc._img("entity/player/herobrine_smile.png"); st.interpolation = "Closest"
+try:
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
+    fac_in, a_in, b_in, out = mix.inputs[0], mix.inputs[6], mix.inputs[7], mix.outputs[2]
+except Exception:
+    mix = nt.nodes.new("ShaderNodeMixRGB"); fac_in, a_in, b_in, out = mix.inputs[0], mix.inputs[1], mix.inputs[2], mix.outputs[0]
+uv_src = [l.from_socket for l in nt.links if l.to_node == base_out.node and l.to_socket.name == "Vector"]
+if uv_src:
+    nt.links.new(uv_src[0], st.inputs["Vector"])
+nt.links.new(base_out, a_in); nt.links.new(st.outputs["Color"], b_in); nt.links.new(out, hb.inputs["Base Color"])
 def smile(f, on):
-    for o in SMILE:
-        o.scale = (1, 1, 1) if on else (0, 0, 0); o.keyframe_insert("scale", frame=f)
+    fac_in.default_value = 1.0 if on else 0.0; fac_in.keyframe_insert("default_value", frame=f)
 smile(1, False)
 eye_light = mc.point_light((0, 0, 0), energy=4, color=(0.92, 0.96, 1.0), name="EyeGlow", size=0.05)
 eye_light.parent = hero["head"]; eye_light.location = (0, -0.42, 0.28)
