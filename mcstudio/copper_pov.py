@@ -160,7 +160,7 @@ def cross_sprite(tex, size_px, name):
 
 def hearts(f, origin, n=3):
     for i in range(n):
-        h = sprite("particle/heart.png", 5, "heart")
+        h = sprite("particle/heart.png", 2.2, "heart")
         o0 = Vector(origin) + Vector((random.uniform(-0.18, 0.18), -0.05, random.uniform(0, 0.1)))
         fs = f + i * 4
         h.scale = (0, 0, 0); h.keyframe_insert("scale", frame=fs - 1)
@@ -555,8 +555,8 @@ hk(HR, 476, REST_R + DOWN + Vector((-0.1, 0, 0)), (20, 0, 0))
 hk(HL, 470, REST_L + Vector((-0.04, -0.02, 0.03)))
 
 # -- S6 (541-630) it peeks, blinks, steps closer, and hugs your finger
-hearts(618, (0.5, 1.72, 1.02))
-ck(541, (0.5, 0.62, 1.23), (0.5, 2.06, 0.45), 22); ck(630, (0.5, 0.70, 1.21), (0.5, 2.0, 0.48), 23)
+hearts(618, (0.5, 1.70, 1.12))
+ck(541, (0.5, 0.58, 1.26), (0.5, 2.06, 0.42), 22); ck(630, (0.5, 0.60, 1.28), (0.5, 1.95, 0.40), 22)
 G1.key(541, head=(8, 0, 0), body=(-8, 0, 0), arm_r=(-150, 0, -24), arm_l=(-150, 0, 24))
 G1.key(556, arm_l=(-40, 0, 10), head=(0, 0, -6), body=(-3, 0, 0))          # one arm lowers: a peek
 G1.setlid(552, 0.0)
@@ -569,8 +569,8 @@ G1.setlid(616, 0.0); G1.setlid(622, 0.75)                                    # h
 G1.key(630, arm_r=(-74, 0, 40), arm_l=(-74, 0, -40), body=(8, 0, 0), head=(-4, 0, 3))
 
 # -- S7 (631-760) it remembers something, turns, leads you to the back wall; you dig
-ck(631, (0.5, 0.70, 1.21), (0.5, 2.0, 0.48), 23)
-ck(652, (0.5, 0.70, 1.22), (0.5, 2.2, 0.5), 23)
+ck(631, (0.5, 0.60, 1.28), (0.5, 1.95, 0.40), 22)
+ck(652, (0.5, 0.62, 1.28), (0.5, 2.2, 0.5), 22)
 ck(664, (0.5, 0.75, 1.60), (0.5, 4.6, 0.75), 22)
 for i, f in enumerate(range(670, 711, 8)):
     t = (f - 670) / 40
@@ -662,10 +662,10 @@ for g, sg in ((G2, 1), (G3, -1)):                                          # the
     g.key(988, head=(-12, 0, 0))
 
 # -- S10 (991-1080) all four together in the copper room, waving at you, the same wave as the first frame
-ck(991, (0.5, 1.30, 1.34), (0.55, 3.1, 0.62), 20); ck(1080, (0.5, 1.46, 1.31), (0.55, 3.1, 0.64), 20)
+ck(991, (0.55, 0.80, 1.36), (0.55, 3.1, 0.62), 20); ck(1080, (0.55, 0.95, 1.33), (0.55, 3.1, 0.64), 20)
 hk(HR, 991, REST_R + DOWN, (25, 0, 0)); held(991, None)
 hk(HL, 991, REST_L)
-LINE = [(G2, (-0.05, 3.1)), (G1, (0.55, 3.35)), (G4, (0.55, 2.85)), (G3, (1.15, 3.1))]
+LINE = [(G2, (-0.32, 3.1)), (G4, (0.27, 2.85)), (G1, (0.86, 3.2)), (G3, (1.45, 3.1))]
 def hold(g, f):
     sc.frame_set(f)
     for o in [p_[0] for p_ in g.rig.parts.values()]:
