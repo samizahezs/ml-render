@@ -208,6 +208,13 @@ def burst(frame, origin, n, tex, spread=1.0, up=2.5, size=0.09, life=24, tint=No
                 o.keyframe_insert(prop, frame=frame + k)
         o.scale = (0, 0, 0); o.keyframe_insert("scale", frame=frame + life + 1)
 
+def kill(i, frame):
+    """pillager i dies: white poof, body and everything it carried vanish together."""
+    poof(frame, (_root[PIL[i].name]["loc"].x, _root[PIL[i].name]["loc"].y, 0.9))
+    hide(PIL[i], frame, True); hide(XBOWS[i], frame, True); hide(PTORCH_IT[i], frame, True)
+    PTORCH[i].data.energy = 60; PTORCH[i].data.keyframe_insert("energy", frame=frame - 1)
+    PTORCH[i].data.energy = 0; PTORCH[i].data.keyframe_insert("energy", frame=frame)
+
 def poof(frame, origin):
     """Minecraft death poof: soft white puffs rising, no blood."""
     burst(frame, origin, 16, "block/white_wool.png", spread=0.7, up=1.2, size=0.16, life=22, gravity=-0.6, emission=0.3)
@@ -386,9 +393,9 @@ for i, xb in enumerate(XBOWS):
 VBREAD = [item_obj(f"VBread{i}", "item/bread.png", px_size=0.024) for i in range(4)]
 
 # torches carried by the patrol (lights)
-PTORCH = []
+PTORCH, PTORCH_IT = [], []
 for i in range(3):
-    t = item_obj(f"PTorch{i}", "block/torch.png", px_size=0.03)
+    t = item_obj(f"PTorch{i}", "block/torch.png", px_size=0.03); PTORCH_IT.append(t)
     hand_item(PIL[i], "arm_l", t, 1, loc=(6, -2, -10.5), rot=(-20, 0, 0))
     l = mc.point_light((0, 0, 0), energy=60, color=(1.0, 0.6, 0.28), name=f"PTorchL{i}", size=0.1)
     l.parent = t; l.location = (0, -0.05, 0.3)
@@ -429,7 +436,13 @@ cam = mc.camera(lens=24)
 cam.data.clip_start = 0.05
 CUTS = []
 def ck(f, loc, look, lens=None):
-    mc.cam_key(cam, f, loc, look, lens)
+    prev = cam.rotation_euler.copy()
+    cam.location = loc
+    q = (Vector(look) - Vector(loc)).to_track_quat("-Z", "Y")
+    cam.rotation_euler = q.to_euler("XYZ", prev)          # euler-compatible: no 360-degree spins
+    cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
+    if lens:
+        cam.data.lens = lens; cam.data.keyframe_insert("lens", frame=f)
 def shot(f0, f1, a, la, b, lb, lens0=24, lens1=None):
     ck(f0, a, la, lens0); ck(f1, b, lb, lens1 or lens0); CUTS.append(f1)
 SHAKES = []
@@ -484,11 +497,11 @@ root(baby, 151, loc=(4.8, 6.0, 0)); hide(baby, 152, True); hide(mom, 171, True)
 walk(v3, 121, 180, (-1.4, 0.2, 0), (-4.5, -3.5, 0), 120, period=8, amp=40, arms=False)
 walk(v4, 121, 175, (2.4, -1.0, 0), (5.4, 6.4, 0), 30, period=8, amp=40, arms=False)
 hide(v3, 181, True); hide(v4, 176, True)
-shot(177, 200, (3.2, 2.6, 1.2), (5.2, 5.0, 1.0), (3.2, 2.7, 1.2), (5.2, 5.0, 1.0), 26)              # mother's door slams
+shot(177, 200, (4.4, 1.6, 1.2), (5.5, 5.0, 1.0), (4.4, 1.7, 1.2), (5.5, 5.0, 1.0), 26)              # mother's door slams
 door("mother", 182, False, dur=3); door("third", 192, False, dur=3); shake(185, 4, 0.02)
 root(hero, 121, loc=(1.0, -4.6, 0)); walk(hero, 122, 160, (1.0, -4.6, 0), (0.8, -1.2, 0), 180, period=18, amp=22)
 rest_pose(hero, 162, arm_r=(-40, 0, 0))                                 # still holding the emeralds out
-shot(201, 240, (1.7, 3.5, 1.1), (0.8, -1.2, 1.45), (1.65, 3.2, 1.1), (0.8, -1.2, 1.5), 24, 28)       # alone in the square
+shot(201, 240, (2.6, 1.3, 1.15), (0.8, -1.2, 1.45), (2.5, 1.1, 1.15), (0.8, -1.2, 1.5), 24, 28)       # alone in the square
 hero.key(205, arm_r=(-40, 0, 0), head=(0, 0, 0)); hero.key(222, arm_r=(-8, 0, 0), head=(18, 0, 0))   # arm lowers, head drops
 for i, e in enumerate(EMER):                                             # emeralds slip from his hand
     hide(e, 214 + i * 2, True)
@@ -504,7 +517,7 @@ shot(241, 262, (4.55, 3.5, 1.45), (4.5, 5.1, 1.45), (4.55, 3.65, 1.45), (4.5, 5.
 hide(baby, 241, False); root(baby, 241, loc=(4.5, 5.55, 0.7), yaw=0); rest_pose(baby, 241)
 baby.key(250, head=(0, 0, -12)); baby.key(258, head=(0, 0, 8))
 door("mother", 262, True, dur=5)
-shot(263, 318, (1.9, -3.4, 0.55), (2.8, 3.0, 0.9), (1.8, -3.0, 0.55), (2.6, 2.0, 0.6), 22)           # she walks to him (from behind him)
+shot(263, 318, (0.15, -3.3, 1.55), (3.0, 3.0, 0.5), (0.2, -3.0, 1.5), (2.4, 1.6, 0.4), 22)           # she walks to him (from behind him)
 root(hero, 263, loc=(0.8, -1.2, 0), yaw=200); rest_pose(hero, 263, head=(14, 0, 0))
 b_bread_hold = item_obj("BabyBread1", "item/bread.png", px_size=0.026)
 hand_item(baby, "arms", b_bread_hold, 263, 318, loc=(0, -6.5, -3.0), rot=(0, 0, 0))
@@ -512,7 +525,7 @@ walk(baby, 266, 304, (5.5, 5.4, 0), (1.25, -0.55, 0), 200, period=8, amp=34)
 baby.key(306, head=(-22, 0, 0)); baby["arms"].rotation_euler.x = R(-43)
 okey(baby["arms"], 300, rot=(-43, 0, 0)); okey(baby["arms"], 310, rot=(-95, 0, 0))            # lifts the bread up to him
 hero.key(296, head=(14, 0, 0)); hero.key(306, head=(34, 0, 0))                               # looks down at her
-shot(319, 360, (2.5, -0.4, 0.55), (1.1, -0.9, 1.0), (2.4, -0.3, 0.55), (1.1, -0.9, 1.0), 24)     # close: he takes the bread
+shot(319, 360, (-0.9, -0.1, 0.65), (1.1, -0.9, 1.0), (-0.8, -0.15, 0.65), (1.1, -0.9, 1.0), 24)     # close: he takes the bread
 hero.key(319, arm_r=(-10, 0, 0)); hero.key(328, arm_r=(-62, 0, -12), body=(10, 0, 0))
 okey(baby["arms"], 332, rot=(-95, 0, 0)); okey(baby["arms"], 336, rot=(-43, 0, 0))
 hide(mom, 336, False); walk(mom, 336, 352, (4.4, 4.6, 0), (2.0, 0.0, 0), 210, period=6, amp=42, arms=False)
@@ -525,7 +538,7 @@ hide(baby, 361, True); hide(mom, 361, True); door_state("mother", 361, False)
 HILL = Vector((0.5, -28.6, HILL_TOP))
 root(hero, 361, loc=HILL + Vector((0, 0, -0.75)), yaw=180)
 hero.key(361, leg_r=(-88, 0, 6), leg_l=(-88, 0, -6), body=(10, 0, 0), arm_r=(-50, 0, 10), arm_l=(-30, 0, 0), head=(26, 0, 0))
-shot(361, 420, (2.4, -25.6, 3.3), (0.5, -28.6, 3.55), (2.2, -25.9, 3.25), (0.5, -28.6, 3.55), 24, 28)   # back-3/4: looking at the bread
+shot(361, 420, (2.4, -25.6, 3.3), (0.5, -28.6, 3.55), (2.25, -25.85, 3.28), (0.5, -28.6, 3.55), 26)   # back-3/4: looking at the bread
 hero.key(420, head=(30, 0, 0))
 hide(baby, 421, False); root(baby, 421, loc=(1.5, -5.0, 0), yaw=0); rest_pose(baby, 421)
 hand_item(baby, "arms", BREAD2, 421, 536, loc=(0, -6.5, -3.0))
@@ -537,7 +550,8 @@ root(baby, 481, loc=(2.0, -11.5, 0), yaw=0)
 walk(baby, 481, 506, (2.0, -11.5, 0), (2.0, -13.0, 0), 180, period=8, amp=34)
 baby.key(508, head=(0, 0, 0)); baby.key(514, head=(-10, 0, 0))                 # freezes, looks up
 for i, p in enumerate(PIL):
-    hide(p, 1, True); hide(p, 481, False)
+    for o in (p, XBOWS[i], PTORCH_IT[i]):
+        hide(o, 1, True); hide(o, 481, False)
     walk(p, 481, 528, (0.8 + i * 1.1, -19.5 - (i % 2) * 0.6, 0), (1.2 + i * 0.6, -14.2 - (i % 2) * 0.5, 0), 0, period=12, amp=26)
 shot(481, 530, (2.3, -10.2, 0.45), (2.0, -16.0, 1.2), (2.3, -10.4, 0.45), (2.0, -16.0, 1.2), 22)    # over her shoulder (low): torches approach
 # grab: pillager 0 lifts her under his arm and they leave east
@@ -553,8 +567,9 @@ for i, p in enumerate(PIL):
 walk(baby, 542, 600, (1.5, -13.7, 0.55), (8.7, -12.5, 0.55), 270, period=12, amp=40)
 shot(581, 600, (2.6, -12.7, 0.35), BREAD_DROP + Vector((0, 0, 0.05)), (2.45, -12.85, 0.33), BREAD_DROP + Vector((0, 0, 0.05)), 32)   # the bread in the dirt
 hide(baby, 601, True)
-for p in PIL:
-    hide(p, 601, True)
+for i, p in enumerate(PIL):
+    for o in (p, XBOWS[i], PTORCH_IT[i]):
+        hide(o, 601, True)
 
 # ---- S6 (601-690) he hears the horn, comes down, finds the bread; their torches far away
 shot(601, 628, (1.4, -26.2, 3.4), (0.5, -28.6, 3.75), (1.35, -26.4, 3.4), (0.5, -28.6, 3.75), 28)
@@ -572,11 +587,14 @@ hand_item(hero, "arm_r", bread_h, 650, 1060, loc=(-1, -2.5, -10.5), rot=(0, 0, 2
 hero.key(660, body=(0, 0, 0), arm_r=(-30, 0, 0), head=(-6, 0, -70), leg_r=(0, 0, 0), leg_l=(0, 0, 0))
 root(hero, 660, loc=BREAD_DROP + Vector((0.2, -0.9, -0.02)), yaw=0)
 for i, p in enumerate(PIL):                                              # far: their torches moving east
-    hide(p, 666, False); root(p, 666, loc=(15 + i * 0.8, -12.5 - i * 0.5, 0), yaw=270)
+    for o in (p, XBOWS[i], PTORCH_IT[i]):
+        hide(o, 666, False)
+    root(p, 666, loc=(15 + i * 0.8, -12.5 - i * 0.5, 0), yaw=270)
     walk(p, 666, 690, (15 + i * 0.8, -12.5 - i * 0.5, 0), (18 + i * 0.8, -12.3 - i * 0.5, 0), 270, period=12, amp=26)
 shot(666, 690, (0.6, -14.6, 1.7), (16.5, -12.6, 1.0), (0.7, -14.5, 1.7), (16.8, -12.6, 1.0), 30)   # his POV over the shoulder
-for p in PIL:
-    hide(p, 691, True)
+for i, p in enumerate(PIL):
+    for o in (p, XBOWS[i], PTORCH_IT[i]):
+        hide(o, 691, True)
 FLASH_EXPO = []
 
 # ---- S7 (691-780) the twist: eyes flare, the sky breaks, lightning
@@ -589,7 +607,9 @@ bolt(748, (-3.0, -9.0, 0.0), seed=2); shake(748, 6, 0.05)
 
 # ---- S8 (781-1020) the outpost: teleport in front of the cage; the arrow breaks; lightning; the bars
 for i, p in enumerate(PIL):
-    hide(p, 781, False); root(p, 781, loc=(OX + 1.5 + i * 1.3, OY - 2.0 - (i % 2) * 0.8, 0), yaw=210 + i * 25); rest_pose(p, 781)
+    for o in (p, XBOWS[i], PTORCH_IT[i]):
+        hide(o, 781, False)
+    root(p, 781, loc=(OX + 1.5 + i * 1.3, OY - 2.0 - (i % 2) * 0.8, 0), yaw=210 + i * 25); rest_pose(p, 781)
 hide(baby, 781, False); root(baby, 781, loc=CAGE_C + Vector((0, 0, 0)), yaw=0, pitch=0); rest_pose(baby, 781, head=(0, 0, 0))
 baby.key(781, head=(10, 0, 0))
 shot(781, 820, (OX - 7.5, OY - 9.0, 2.6), (OX + 0.5, OY + 1.0, 2.0), (OX - 7.2, OY - 8.6, 2.5), (OX + 0.5, OY + 1.0, 2.0), 22)   # wide: tower, cage, guards
@@ -611,12 +631,12 @@ shot(861, 900, (OX - 1.4, OY - 4.0, 1.1), (OX - 1.0, OY - 2.4, 1.3), (OX - 1.4, 
 burst(862, CAGE_C + Vector((0.1, -2.6, 1.3)), 10, "block/oak_planks.png", spread=0.6, up=1.2, size=0.04, life=16)
 hero.key(861, head=(0, 0, 25)); hero.key(870, head=(0, 0, 40)); hero.key(880, arm_r=(-170, 0, 0))
 bolt(884, (OX + 1.5, OY - 2.0, 0), seed=4); shake(884, 6, 0.06)
-poof(886, (OX + 1.5, OY - 2.0, 0.9)); hide(PIL[0], 886, True)
+kill(0, 886)
 shot(901, 940, (OX + 0.6, OY - 8.2, 1.4), (OX + 2.5, OY - 2.6, 1.1), (OX + 0.7, OY - 8.0, 1.4), (OX + 2.5, OY - 2.6, 1.1), 22)    # the other two
-bolt(906, (OX + 2.8, OY - 2.0, 0), seed=5); shake(906, 5, 0.05)
-poof(908, (OX + 2.8, OY - 2.0, 0.9)); hide(PIL[1], 908, True)
-bolt(920, (OX + 4.1, OY - 2.8, 0), seed=6); shake(920, 5, 0.05)
-poof(922, (OX + 4.1, OY - 2.8, 0.9)); hide(PIL[2], 922, True)
+bolt(906, (OX + 2.8, OY - 2.8, 0), seed=5); shake(906, 5, 0.05)
+kill(1, 908)
+bolt(920, (OX + 4.1, OY - 2.0, 0), seed=6); shake(920, 5, 0.05)
+kill(2, 922)
 hero.key(930, arm_r=(-10, 0, 0))
 shot(941, 1020, (OX - 1.0, OY - 4.6, 0.8), (OX - 1.0, OY - 0.5, 1.2), (OX - 1.0, OY - 4.2, 0.8), (OX - 1.0, OY - 0.5, 1.1), 22)  # tears the bars out
 root(hero, 941, loc=CAGE_C + Vector((0.0, -1.6, 0)), yaw=180)
@@ -688,6 +708,22 @@ for a in (cam.animation_data.action, cam.data.animation_data.action):
     for fc in a.fcurves:
         for k in fc.keyframe_points:
             if int(round(k.co.x)) in CUTS:
+                k.interpolation = "CONSTANT"
+for rg in [hero, baby, mom, trader, v3, v4] + PIL:
+    ad = rg.root.animation_data
+    if not ad or not ad.action:
+        continue
+    fcs = [fc for fc in ad.action.fcurves if fc.data_path in ("location", "rotation_euler")]
+    snap = set()
+    for fc in fcs:
+        kps = fc.keyframe_points
+        for a_, b_ in zip(kps[:-1], kps[1:]):
+            dv = abs(b_.co.y - a_.co.y); gap = b_.co.x - a_.co.x
+            if (fc.data_path == "location" and dv > 1.0 and gap > 8) or (fc.data_path == "rotation_euler" and dv > R(50) and gap > 12):
+                snap.add(int(round(a_.co.x)))
+    for fc in fcs:
+        for k in fc.keyframe_points:
+            if int(round(k.co.x)) in snap:
                 k.interpolation = "CONSTANT"
 # sky/sun keys at cut frames jump (no fades across cuts)
 for a in bpy.data.actions:
