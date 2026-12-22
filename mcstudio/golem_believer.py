@@ -369,7 +369,7 @@ def chest(name, tex, loc, yaw):
 def lid(c, f, open_amt):
     c.key(f, lid=(-95 * open_amt, 0, 0))
 
-WS_CHEST = chest("WSChest", "entity/chest/normal.png", (12.5, 7.5, 0), 0)     # on the north wall, front faces south into the room
+WS_CHEST = chest("WSChest", "entity/chest/normal.png", (12.5, 7.5, 0), 180)     # on the north wall, front faces south into the room
 lid(WS_CHEST, 0, 0)
 EC_POS = V((2.5, -2.6, 0))
 ENDER = chest("EnderChest", "entity/chest/ender.png", EC_POS, 0)              # front faces north (toward Alex)
@@ -713,7 +713,7 @@ def golem_swing(gr, f, double=True, splay=8):
     gr.key(f + 8, arm_r=(-100, 0, -splay), arm_l=(-100, 0, splay) if double else (0, 0, 0), body=(5, 0, 0))
     gr.key(f + 17, arm_r=(0, 0, 0), arm_l=(0, 0, 0), body=(0, 0, 0))
 
-def fling(rig, f, p0, p1, height, dur=16, spin=200, hurt=None, land_dz=0.32):
+def fling(rig, f, p0, p1, height, dur=16, spin=450, hurt=None, land_dz=0.32):   # final: one tumble, lands on its back (pitch -90) without a snap
     """launched by a golem: big upward arc, tumbling."""
     p0, p1 = V(p0), V(p1)
     if hurt is not None:
@@ -723,7 +723,7 @@ def fling(rig, f, p0, p1, height, dur=16, spin=200, hurt=None, land_dz=0.32):
         t = k / dur
         p = p0.lerp(p1, 1 - (1 - t) ** 2); p.z = p0.z * (1 - t) + p1.z * t + 4 * height * t * (1 - t) + land_dz * t
         root(rig, f + k, loc=p, pitch=-spin * t)
-    root(rig, f + dur, loc=p1 + V((0, 0, land_dz)), pitch=-90)
+    root(rig, f + dur, loc=p1 + V((0, 0, land_dz)), pitch=-90 - 360 * round((spin - 90) / 360))
 
 def die(rig, f, roll=90, big=False, hide_at=None, poof_at=None):
     """Java death: red tint, tips over sideways, then the white poof."""
@@ -873,7 +873,7 @@ shot(4, (6.35, -1.7, 0.6), (7.9, 1.5, 1.8), (6.32, -1.72, 0.6), (7.9, 1.5, 1.85)
 # ---------------- S5 (130-173) wide geography: villagers flee indoors, doors shut on the beat, golem steps west,
 #                  Alex in the middle, one baby villager left outside
 face(101, None)
-walk_path(farmer, 130, 150, [g(7.6, 0.05), g(6.0, 0.6), g(6.0, 2.6), g(5.5, 3.3), g(5.5, 3.95)], period=8, amp=40, arms=False); hide(farmer, 151, True)
+walk_path(farmer, 130, 150, [g(7.6, 0.05), g(6.0, 1.0), g(5.9, 2.6), g(5.5, 3.3), g(5.5, 3.95)], period=8, amp=40, arms=False); hide(farmer, 151, True)
 door("H3", 154, False, dur=4)                                             # final: the farmer slams the baby's door on the beat: the baby is locked out
 snap(smith, 130, loc=g(11.4, 1.6)); walk_path(smith, 130, 137, [g(11.4, 1.6), g(11.5, 3.05)], period=8, amp=40, arms=False)
 door("WS", 140, False, dur=4); hide(smith, 138, True)                     # final: WS door shuts on the first beat
@@ -881,7 +881,7 @@ snap(libr, 130, loc=g(16.5, 0.5)); walk_path(libr, 130, 139, [g(16.5, 0.5), g(18
 door("H5", 140, False, dur=4); hide(libr, 140, True)
 snap(fisher, 130, loc=g(16.7, -1.5)); walk(fisher, 130, 156, g(16.7, -1.5), g(21.4, -1.5), period=8, amp=40, arms=False)
 door("H6", 156, False, dur=3); hide(fisher, 157, True)
-BABY_SPOT = g(5.2, 3.3)                                                   # final: right outside the baby's (shut) door
+BABY_SPOT = g(4.7, 3.2)                                                   # final: right outside the baby's (shut) door
 snap(baby, 130, loc=BABY_SPOT, yaw=-40)
 for f in (134, 146, 158, 170):                                            # turning this way and that, lost
     root(baby, f, yaw=-40 if (f // 12) % 2 else 40)
@@ -930,12 +930,12 @@ walk(alex, 216, 222, g(5.0, 1.65), SHIELD, period=8, amp=40, bob=0.05)        # 
 root(alex, 222, yaw=-90)
 arrow_fly(218, 223, (-2.0, 2.3, 1.8), (3.55, 2.35, 0.12), stick=1022)          # the arrow sticks in the ground by them
 snap(baby, 216, loc=BABY_SPOT, yaw=-60)
-for f in (216, 219):
+for f in (216, 218):
     root(baby, f, loc=BABY_SPOT, yaw=-60 if f == 216 else 30)
-root(baby, 222, loc=BABY_SPOT, pitch=0); root(baby, 223, loc=BABY_SPOT + V((0, 0, 0.16)))   # the baby jumps in fright
-door("H3", 223, True, dur=2)                                                   # ...and opens its own door
+root(baby, 220, loc=BABY_SPOT, pitch=0); root(baby, 221, loc=BABY_SPOT + V((0, 0, 0.16))); root(baby, 222, loc=BABY_SPOT)   # the baby jumps in fright
+door("H3", 222, True, dur=2)                                                   # ...and opens its own door
 DOORWAY = g(5.5, 4.65)
-walk(baby, 224, 229, BABY_SPOT, DOORWAY, period=6, amp=44)
+walk(baby, 223, 229, BABY_SPOT, DOORWAY, period=6, amp=44)
 hide(baby, 230, True)
 alex.key(224, arm_l=(0, 0, 0))
 root(alex, 225, yaw=-90); root(alex, 228, yaw=yaw_to(SHIELD, g(5.5, 4.0)))
@@ -955,12 +955,12 @@ flash(G0.hurt, 248, hold=3); G0.crack("high", 248)
 g0.key(248, body=(-9, 0, 0), head=(-8, 0, 0)); g0.key(251, body=(0, 0, 0), head=(0, 0, 0))
 shake(248, 3, 0.05)
 golem_swing(g0, 254)
-fling(W1[1], 254, P2_AT, g(-1.6, -1.9), 3.4, dur=12, hurt=W1[1].hurt)
+fling(W1[1], 254, P2_AT, g(-1.8, -2.3), 3.4, dur=12, hurt=W1[1].hurt)
 fling(W1[2], 254, P3_AT, g(-2.2, 1.4), 3.0, dur=12, hurt=W1[2].hurt)
 shot(10, (3.0, -3.7, 1.5), (3.5, -0.2, 1.7), (2.98, -3.68, 1.5), (3.5, -0.2, 1.75), 20)          # final: golem + both pillagers in frame
 
 # ---------------- S11 (259-274) they land, flash red, tip over and puff away; the cracked golem staggers alone
-LAND = [g(-1.2, -0.9), g(-1.6, -1.9), g(-2.2, 1.4)]
+LAND = [g(-1.2, -0.9), g(-1.8, -2.3), g(-2.2, 1.4)]
 snap(W1[0], 259, loc=LAND[0] + V((0, 0, 0.32)), yaw=90, pitch=-90)
 die(W1[0], 259, roll=None); die(W1[1], 266, roll=None, poof_at=270); die(W1[2], 267, roll=None, poof_at=271)
 snap(g0, 259, loc=G0_POS, yaw=-90)
@@ -1082,6 +1082,7 @@ HAND_BLOCK = cube("HandIron", (0.24, 0.24, 0.24), "block/iron_block.png", (0, 0,
 HAND_PUMP = block("HandPumpkin", PUMPKIN, (0, 0, 0), size=0.26)
 hand_item(alex, "arm_r", HAND_BLOCK, 518, 563, loc=(-1, -3, -13))
 hand_item(alex, "arm_r", HAND_PUMP, 570, 577, loc=(-1, -3, -13))
+alex.key(575, arm_r=(-80, 0, 0))
 alex.key(568, arm_r=(-80, 0, 0))
 def place(f, ob):
     alex.key(f - 4, arm_r=(-20, 0, 0)); alex.key(f, arm_r=(-95, 0, 0)); alex.key(f + 5, arm_r=(-25, 0, 0))
@@ -1282,6 +1283,7 @@ ck(892, (-0.4, -2.6, 0.7), (-6.9, -0.4, 1.3), 20)
 
 # ---------------- S33 (893-907) Alex jumps and lands a critical hit: crit stars, poof
 snap(alex, 893, loc=AX, yaw=-110)
+snap(g0, 893, loc=GBLOCK + V((-0.3, 0.3, 0)), yaw=-90); rest(g0, 893)       # final: a step clear of her overhead swing
 P7_AT = AX + V((-0.7, -1.5, 0))
 snap(P7, 893, loc=P7_AT, yaw=60); aim(P7, 893)
 root(alex, 895, loc=AX); root(alex, 898, loc=AX + V((-0.2, -0.25, 0.65))); root(alex, 903, loc=AX + V((-0.3, -0.4, 0)))
@@ -1350,7 +1352,7 @@ for gr, k in ((g0, "g0"), (ga, "ga"), (gb, "gb")):
     snap(gr, 979, loc=ENDP[k], yaw=-40); rest(gr, 979)                     # v2: back to the shot-37 layout
 alex.key(979, arm_r=(-40, 0, 0), head=(-4, 0, 0), body=(0, 0, 0))
 alex.key(990, body=(-5, 0, 0), head=(-10, 0, 0)); alex.key(1002, body=(2, 0, 0), head=(4, 0, 0))   # breath in... out
-alex.key(1006, arm_r=(-40, 0, 0)); alex.key(1016, arm_r=(-30, 0, 14))
+alex.key(1006, arm_r=(-40, 0, 0)); alex.key(1016, arm_r=(-36, 0, 18))
 shot(37, (-1.25, -1.55, 1.6), (-0.3, -0.4, 1.68), (-1.0, -1.25, 1.62), (-0.3, -0.4, 1.68), 28, 30)
 HERO_GREEN = (0.27, 1.0, 0.27)
 def green_swirl(f0, f1, n):
@@ -1417,7 +1419,7 @@ alex.key(1146, head=(-6, 0, -20)); alex.key(1199, head=(-6, 0, -20))
 snap(g0, 1066, loc=G0_MORN, yaw=100)
 g0.key(1066, body=(22, 0, 0), head=(20, 0, 0), arm_r=(-45, 0, 0))
 g0.key(1080, body=(4, 0, 0), head=(6, 0, 0), arm_r=(-45, 0, 0))             # straightens, keeps his poppy up
-root(g0, 1136, yaw=100); root(g0, 1148, yaw=yaw_to(G0_MORN, ALEX_MORN))
+root(g0, 1136, yaw=100); root(g0, 1148, yaw=60)                         # final: turns toward Alex, poppy arm clear of the baby
 g0.key(1150, head=(4, 0, 0))
 snap(ga, 1066, loc=g(1.3, 3.5), yaw=40); snap(gb, 1066, loc=g(1.9, 5.4), yaw=20)
 snap(farmer, 1066, loc=g(6.6, 2.6), yaw=-60); snap(smith, 1066, loc=g(9.3, 1.0), yaw=-40)
