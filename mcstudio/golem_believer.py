@@ -1248,10 +1248,10 @@ for p in W2:
     hide(p, 950, True)
 
 # ---------------- S36 (950-979) the smoke clears: Alex and three golems hold the square; first light on the horizon
-END = {"alex": g(0.3, 0.0), "g0": g(-0.7, -1.1), "ga": g(-0.4, 1.3), "gb": g(0.4, 2.8)}
+ENDP = {"alex": g(0.3, 0.0), "g0": g(-0.7, -1.1), "ga": g(-0.4, 1.3), "gb": g(0.4, 2.8)}
 for gr, k in ((g0, "g0"), (ga, "ga"), (gb, "gb")):
-    snap(gr, 950, loc=END[k], yaw=-90); rest(gr, 950)
-snap(alex, 950, loc=END["alex"], yaw=-90); rest(alex, 950, arm_r=(-40, 0, 0))
+    snap(gr, 950, loc=ENDP[k], yaw=-90); rest(gr, 950)
+snap(alex, 950, loc=ENDP["alex"], yaw=-90); rest(alex, 950, arm_r=(-40, 0, 0))
 for i in range(14):
     o = sprite("Smoke", "block/white_wool.png", 0.5 + random.random() * 0.4, emission=0.4)
     s0 = V((random.uniform(-3.5, -1.0), random.uniform(-1.5, 3.0), random.uniform(0.3, 1.8)))
@@ -1259,7 +1259,7 @@ for i in range(14):
 shot(36, (-3.0, -4.9, 1.4), (-0.1, 0.8, 1.35), (-3.0, -4.85, 1.4), (-0.1, 0.8, 1.35), 20)
 
 # ---------------- S37 (979-1022) close-up push-in: a deep breath, the sword lowers, Hero of the Village swirls green
-snap(alex, 979, loc=END["alex"], yaw=-80)
+snap(alex, 979, loc=ENDP["alex"], yaw=-80)
 alex.key(979, arm_r=(-40, 0, 0), head=(-4, 0, 0), body=(0, 0, 0))
 alex.key(990, body=(-5, 0, 0), head=(-10, 0, 0)); alex.key(1002, body=(2, 0, 0), head=(4, 0, 0))   # breath in... out
 alex.key(1006, arm_r=(-40, 0, 0)); alex.key(1016, arm_r=(-6, 0, 0))
