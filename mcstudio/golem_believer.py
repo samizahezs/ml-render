@@ -316,7 +316,7 @@ bell = boxobj("Bell", [(-3, -3, -9, 6, 6, 7, 0, 0), (-4, -4, -11, 8, 8, 2, 0, 13
               BELL + V((0, 0, BEAM_Z)), scale=1.35)
 
 # ---- torches on log posts (warm practical lights for the night)
-TORCHES = [(5.2, -2.8), (9.6, -2.6), (2.2, 4.6), (13.0, 1.9), (16.0, -2.0), (-0.8, 5.2)]
+TORCHES = [(5.2, -2.8), (9.6, -2.6), (2.4, 6.2), (13.0, 1.9), (16.0, -2.0), (-0.8, 5.2)]
 TORCH_LIGHTS = []
 for tx, ty in TORCHES:
     cube("TorchPost", (0.25, 0.25, 1.0), "block/oak_log.png", V((tx, ty, 0)))
@@ -1125,7 +1125,7 @@ shake(720, 4, 0.08); shake(734, 3, 0.04)
 for p, l in zip(W2, W2_TOP):
     snap(p, 720, loc=l + V((9.5, 0, 0)), yaw=90)
 snap(rav, 720, loc=RAV_TOP + V((9.5, 0, 0)), yaw=90)
-shot(25, (-2.6, -2.2, 0.25), (0.4, 0.4, 1.9), (-2.57, -2.17, 0.25), (0.4, 0.4, 1.9), 16)
+shot(25, (-2.5, -2.1, 0.25), (0.4, 0.4, 1.6), (-2.47, -2.07, 0.25), (0.4, 0.4, 1.6), 16)
 
 # ---------------- S26 (763-778) wave 2 charges in from the left
 F2 = {g0.name: FORM["g0"] + V((-0.7, 0, 0)), ga.name: FORM["ga"] + V((-0.7, 0, 0)), gb.name: FORM["gb"] + V((-0.7, 0, 0))}
@@ -1346,7 +1346,7 @@ root(g0, 1136, yaw=95); root(g0, 1148, yaw=170)
 g0.key(1150, head=(4, 0, 0))
 snap(ga, 1066, loc=g(1.3, 3.5), yaw=40); snap(gb, 1066, loc=g(1.9, 5.4), yaw=20)
 snap(farmer, 1066, loc=g(6.6, 2.6), yaw=-60); snap(smith, 1066, loc=g(9.0, 1.6), yaw=-40)
-shot(39, (4.8, -1.6, 1.1), (3.0, 1.9, 1.25), None, None, 20)
+shot(39, (4.8, -1.6, 1.1), (3.0, 1.9, 1.95), None, None, 20)
 
 # ================================================================== per-frame followers (particles that ride a moving rig)
 OMEN = []
