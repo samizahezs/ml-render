@@ -1268,17 +1268,20 @@ ENDP = {"alex": g(-0.3, -0.4), "g0": g(-1.7, 0.3), "ga": g(1.0, 0.5), "gb": g(2.
 for gr, k in ((g0, "g0"), (ga, "ga"), (gb, "gb")):
     snap(gr, 950, loc=ENDP[k], yaw=-40); rest(gr, 950)
 snap(alex, 950, loc=ENDP["alex"], yaw=-40); rest(alex, 950, arm_r=(-40, 0, 0))
-for gr in (g0, ga, gb, alex):
-    root(gr, 950, yaw=-90)                                                   # v2: all face the (now empty) battlefield
+AFTER = {"alex": g(-3.06, -2.53), "g0": g(-2.83, -0.61), "ga": g(-3.9, 1.6), "gb": g(-5.04, -1.82)}   # v2: heroes frame the ravager
+for gr, k in ((g0, "g0"), (ga, "ga"), (gb, "gb"), (alex, "alex")):
+    snap(gr, 950, loc=AFTER[k], yaw=yaw_to(AFTER[k], RAV_FALL)); rest(gr, 950, **({"arm_r": (-40, 0, 0)} if k == "alex" else {}))
 for i in range(10):                                                          # last wisps where the raiders fell, gone by 976
     o = sprite("Smoke", f"particle/big_smoke_{i % 12}.png", 0.6 + random.random() * 0.4, tint=(0.8, 0.8, 0.82), emission=0.25)
     s0 = V((random.uniform(-9.0, -3.5), random.uniform(-1.5, 2.5), random.uniform(0.3, 1.2)))
     sprite_path(o, [(949, s0, 0.0), (950, s0, 1.0), (962, s0 + V((0.3, 0.2, 0.8)), 0.6), (972, s0 + V((0.5, 0.3, 1.3)), 0.0)])
 # v2 aftermath wide (high, from behind the heroes): the ravager's big poof on beat 66, then an empty field at dawn
-shot(36, (4.0, -3.4, 6.0), (-5.6, 0.9, 0.4), (3.9, -3.35, 5.9), (-5.6, 0.9, 0.5), 20)
+shot(36, (-0.6, -3.6, 1.9), (-6.4, 0.9, 1.5), (-0.75, -3.45, 1.9), (-6.4, 0.9, 1.6), 22)
 
 # ---------------- S37 (979-1022) close-up push-in: a deep breath, the sword lowers, Hero of the Village swirls green
 snap(alex, 979, loc=ENDP["alex"], yaw=-40)
+for gr, k in ((g0, "g0"), (ga, "ga"), (gb, "gb")):
+    snap(gr, 979, loc=ENDP[k], yaw=-40); rest(gr, 979)                     # v2: back to the shot-37 layout
 alex.key(979, arm_r=(-40, 0, 0), head=(-4, 0, 0), body=(0, 0, 0))
 alex.key(990, body=(-5, 0, 0), head=(-10, 0, 0)); alex.key(1002, body=(2, 0, 0), head=(4, 0, 0))   # breath in... out
 alex.key(1006, arm_r=(-40, 0, 0)); alex.key(1016, arm_r=(-6, 0, 0))
