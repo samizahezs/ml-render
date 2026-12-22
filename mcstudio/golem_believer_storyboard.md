@@ -58,7 +58,12 @@
 
 Key in-shot beat events: horn f29 and f274; bell f101/f115; doors f144/f158/f230; ingots f374/389/403/418; golem A blocks f518/533/547/562, pumpkin f576, shears f590; golem B blocks f605/612/619/626 (8th notes), pumpkin f634, shears f648; sword draw ~f677 (song gap); drop stomp f720; ravager head-butt f850.
 
-## Song sync
+## Song sync (v2, 2026-12-22, replaces the 31.00 s offset below)
+- Verified against the reference short: it uses Believer from its very start, so reference t=0 is mp3 0.205 s (onset-flux plus chroma correlation; no speed change). Song beat n = 0.274 + 0.48 n s.
+- v2 animatic: the song starts at 0.205 s, and 2 lead frames are padded at the head (video = blender frame + 2), so every beat-grid event lands within ±0.6 frame. The "Pain!" drop is no longer in range: this section is intro stomp-clap (beats 0-15), verse 1 (16-47) and verse 2 (48-83).
+- v2 changes: impacts snapped to beats/8ths (head-butt 857, throw 871, crit 900, triple fling 914, ravager strike 936/slam 944, gift 1123). Shot 36 is now a close aftermath on the ravager's BIG poof (beat 66, frame 951), ending on an empty field at dawn.
+
+## Song sync (v1, superseded)
 - Measured with ffmpeg (20 ms RMS + 120 Hz low-pass onset detection) on `/workspace/files/uploads/4_6048872403126195521-d2c743bebad6.mp3` (204.38 s): after the "...it came from" break (song 53.30–53.58 s near-silence) a 3-beat 16th-note fill runs 53.58–55.00 s, and the sustained loud "PAIN!" hit starts at **song 55.00 s (±0.03 s)**. The low-end onsets at 48.30, 49.73, 50.23, 51.65, 52.14 s all sit exactly on a 0.48 s grid through 55.00 s, which confirms 125 BPM and the phase.
 - **Offset: start the song at 31.00 s** (`ffmpeg -ss 31.00 -i believer.mp3 ...`) so "Pain!" lands on video 24.00 s / frame 720. The song break falls at video ~22.3–22.6 s (inside shot 23), used for the silent sword draw.
 - Verify by ear on the first animatic; if it feels early or late, nudge in 1-frame (0.033 s) steps.
