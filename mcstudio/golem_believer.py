@@ -868,12 +868,12 @@ okey(bell, 129, rot=(0, 0, 0))
 bell_light = mc.point_light(BELL + V((0, -0.6, 1.6)), energy=0, color=(1, 0.85, 0.45), name="BellFlash", size=0.4)
 for f, e in [(0, 0), (100, 0), (101, 500), (106, 60), (114, 0), (115, 500), (120, 60), (128, 0)]:
     bell_light.data.energy = e; bell_light.data.keyframe_insert("energy", frame=f)
-shot(4, (6.35, -1.7, 0.6), (7.9, 1.5, 1.8), (6.32, -1.72, 0.6), (7.9, 1.5, 1.85), 20)
+shot(4, (6.9, -1.6, 0.6), (7.7, 1.5, 1.9), (6.88, -1.62, 0.6), (7.7, 1.5, 1.95), 20)        # final: golem out of frame, bell above the farmer
 
 # ---------------- S5 (130-173) wide geography: villagers flee indoors, doors shut on the beat, golem steps west,
 #                  Alex in the middle, one baby villager left outside
 face(101, None)
-walk_path(farmer, 130, 150, [g(7.6, 0.05), g(6.0, 1.0), g(5.9, 2.6), g(5.5, 3.3), g(5.5, 3.95)], period=8, amp=40, arms=False); hide(farmer, 151, True)
+walk_path(farmer, 130, 150, [g(7.6, 0.05), g(6.9, 0.9), g(6.0, 1.15), g(5.9, 2.6), g(5.5, 3.3), g(5.5, 3.95)], period=8, amp=40, arms=False); hide(farmer, 151, True)
 door("H3", 154, False, dur=4)                                             # final: the farmer slams the baby's door on the beat: the baby is locked out
 snap(smith, 130, loc=g(11.4, 1.6)); walk_path(smith, 130, 137, [g(11.4, 1.6), g(11.5, 3.05)], period=8, amp=40, arms=False)
 door("WS", 140, False, dur=4); hide(smith, 138, True)                     # final: WS door shuts on the first beat
@@ -924,7 +924,7 @@ ck(215, (4.9, -3.6, 1.2), (2.1, -0.65, 5.6), 22)
 
 # ---------------- S9 (216-245) Alex shields the locked-out baby from a stray arrow; the baby opens its door (Java villagers
 #                  open wooden doors) and darts in; Alex shuts the door behind it on the beat
-SHIELD = g(4.2, 2.6)
+SHIELD = g(4.0, 2.3)
 snap(alex, 216, loc=g(5.0, 1.65), yaw=-50)
 walk(alex, 216, 222, g(5.0, 1.65), SHIELD, period=8, amp=40, bob=0.05)        # leaps between the baby and the hill
 root(alex, 222, yaw=-90)
@@ -935,7 +935,7 @@ for f in (216, 218):
 root(baby, 220, loc=BABY_SPOT, pitch=0); root(baby, 221, loc=BABY_SPOT + V((0, 0, 0.16))); root(baby, 222, loc=BABY_SPOT)   # the baby jumps in fright
 door("H3", 222, True, dur=2)                                                   # ...and opens its own door
 DOORWAY = g(5.5, 4.65)
-walk(baby, 223, 229, BABY_SPOT, DOORWAY, period=6, amp=44)
+walk_path(baby, 222, 229, [BABY_SPOT, g(5.5, 3.6), DOORWAY], period=6, amp=44)   # final: straight through the middle of the doorway
 hide(baby, 230, True)
 alex.key(224, arm_l=(0, 0, 0))
 root(alex, 225, yaw=-90); root(alex, 228, yaw=yaw_to(SHIELD, g(5.5, 4.0)))
@@ -1195,6 +1195,7 @@ for p_, f_ in ((P5, 792), (P6, 806), (P7, 893), (P8, 907), (P9, 907), (P10, 907)
 snap(rav, 763, loc=g(-10.5, -0.3), yaw=90)
 rav_walk(763, 777, g(-10.5, -0.3), g(-7.4, -0.3), period=8, amp=34)
 roar(763, n=10)
+hide(rav, 778, True); hide(rav, 835, False)                                # final: off stage until its charge (no idle body in the fallen raiders)
 shot(26, (-7.8, -5.6, 0.75), (-8.6, 0.0, 1.35), (-7.7, -5.55, 0.75), (-8.2, 0.0, 1.35), 22)
 
 # ---------------- S27 (778-792) new golem A flings a pillager (whip pan up)
@@ -1352,7 +1353,7 @@ for gr, k in ((g0, "g0"), (ga, "ga"), (gb, "gb")):
     snap(gr, 979, loc=ENDP[k], yaw=-40); rest(gr, 979)                     # v2: back to the shot-37 layout
 alex.key(979, arm_r=(-40, 0, 0), head=(-4, 0, 0), body=(0, 0, 0))
 alex.key(990, body=(-5, 0, 0), head=(-10, 0, 0)); alex.key(1002, body=(2, 0, 0), head=(4, 0, 0))   # breath in... out
-alex.key(1006, arm_r=(-40, 0, 0)); alex.key(1016, arm_r=(-36, 0, 18))
+alex.key(1006, arm_r=(-40, 0, 0)); alex.key(1016, arm_r=(-40, 0, 6))
 shot(37, (-1.25, -1.55, 1.6), (-0.3, -0.4, 1.68), (-1.0, -1.25, 1.62), (-0.3, -0.4, 1.68), 28, 30)
 HERO_GREEN = (0.27, 1.0, 0.27)
 def green_swirl(f0, f1, n):
