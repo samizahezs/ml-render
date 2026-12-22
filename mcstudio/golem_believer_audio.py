@@ -50,7 +50,7 @@ for i, f in enumerate((518, 533, 547, 562, 605, 612, 619, 626)): s(f, f"dig/ston
 # S20 / S22 pumpkin, shears, golem stands up
 s(576, "dig/wood1", 0.9); s(590, "block/pumpkin/carve1", 1.0); s(593, "dig/stone2", 0.7, 1.2); s(598, "mob/irongolem/walk1", 0.9)
 s(634, "dig/wood2", 0.9); s(648, "block/pumpkin/carve2", 1.0); s(651, "dig/stone3", 0.7, 1.2); s(656, "mob/irongolem/walk3", 0.9)
-# S23 sword draw in the song gap
+# S23 sword draw
 s(677, "item/armor/equip_iron1", 1.0)
 # S25 the drop: three golems stomp as one
 for f in (720, 734):
@@ -65,24 +65,26 @@ s(796, "mob/irongolem/throw", 1.0); s(796, "mob/irongolem/throw", 0.8, 0.92); s(
 s(816, "entity/player/attack/sweep1", 1.0); s(817, "mob/pillager/hurt2", 0.8); s(823, "mob/pillager/death2", 0.8)
 # S30-31 ravager charge and head-butt
 for f in range(836, 850, 4): s(f, f"mob/ravager/step{1 + f % 5}", 1.0)
-s(856, "mob/ravager/bite1", 1.0); s(858, "mob/irongolem/hit4", 1.0); s(859, "mob/irongolem/damage2", 0.8)
+s(855, "mob/ravager/bite1", 1.0); s(857, "mob/irongolem/hit4", 1.0); s(858, "mob/irongolem/damage2", 0.8)
 # S32 the throw
-s(870, "mob/irongolem/throw", 1.0); s(871, "mob/ravager/hurt1", 1.0); s(888, "mob/ravager/hurt2", 0.8); s(888, "dig/stone4", 0.9, 0.7)
+s(871, "mob/irongolem/throw", 1.0); s(872, "mob/ravager/hurt1", 1.0); s(889, "mob/ravager/hurt2", 0.8); s(889, "dig/stone4", 0.9, 0.7)
 # S33 crit
-s(897, "step/grass4", 0.4); s(902, "entity/player/attack/crit1", 1.0); s(902, "entity/player/attack/strong1", 0.7); s(905, "mob/pillager/death1", 0.8)
+s(895, "step/grass4", 0.4); s(900, "entity/player/attack/crit1", 1.0); s(900, "entity/player/attack/strong1", 0.7); s(903, "mob/pillager/death1", 0.8)
 # S34 triple fling
-s(910, "mob/irongolem/throw", 1.0); s(910, "mob/irongolem/throw", 0.8, 0.93); s(911, "mob/irongolem/throw", 0.8, 1.07)
-s(911, "mob/pillager/hurt1", 0.7); s(912, "mob/pillager/hurt2", 0.7, 1.08); s(913, "mob/pillager/hurt3", 0.7, 0.94)
+s(914, "mob/irongolem/throw", 1.0); s(914, "mob/irongolem/throw", 0.8, 0.93); s(915, "mob/irongolem/throw", 0.8, 1.07)
+s(915, "mob/pillager/hurt1", 0.7); s(916, "mob/pillager/hurt2", 0.7, 1.08); s(917, "mob/pillager/hurt3", 0.7, 0.94)
 # S35 last charge, three-golem hit, ravager death
 s(924, "mob/ravager/roar3", 1.0)
 for f in (928, 931, 934): s(f, f"mob/ravager/step{1 + f % 5}", 0.9)
-s(935, "mob/irongolem/throw", 1.0); s(935, "mob/irongolem/throw", 0.8, 0.92); s(936, "mob/irongolem/throw", 0.8, 1.06); s(936, "mob/ravager/hurt3", 1.0)
-s(943, "dig/stone1", 1.0, 0.6); s(944, "mob/ravager/death1", 1.0)
+s(936, "mob/irongolem/throw", 1.0); s(936, "mob/irongolem/throw", 0.8, 0.92); s(937, "mob/irongolem/throw", 0.8, 1.06); s(937, "mob/ravager/hurt3", 1.0)
+s(944, "dig/stone1", 1.0, 0.6); s(945, "mob/ravager/death1", 1.0)
+# S36 (v2) the ravager's big poof on beat 66, then quiet dawn wind
+s(951, "random/pop", 0.9, 0.55); s(952, "random/pop", 0.6, 0.75)
 # S38 morning: doors open, villagers out
 for f, n in ((1026, 1), (1028, 2), (1031, 1)): s(f, f"block/wooden_door/open{n}", 0.7)
 s(1034, "mob/villager/yes1", 0.6); s(1040, "mob/villager/yes2", 0.5, 1.5); s(1048, "mob/villager/idle1", 0.5); s(1058, "mob/villager/idle3", 0.55, 1.5)
 # S39 the gift
-s(1108, "mob/villager/yes3", 0.6, 1.5); s(1125, "random/pop", 0.7); s(1160, "mob/villager/idle2", 0.35); s(1182, "mob/villager/yes1", 0.3, 1.45)
+s(1108, "mob/villager/yes3", 0.6, 1.5); s(1123, "random/pop", 0.7); s(1160, "mob/villager/idle2", 0.35); s(1182, "mob/villager/yes1", 0.3, 1.45)
 
 if __name__ == "__main__":
     sdir, out = sys.argv[1], sys.argv[2]
