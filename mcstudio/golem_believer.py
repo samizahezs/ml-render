@@ -281,8 +281,8 @@ def crit_stars(frame, origin, n=10):
     for i in range(n):
         o = sprite("Crit", "particle/critical_hit.png", 0.22, tint=(0.75, 0.85, 1.0), emission=3.0)
         d = V((random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(0.2, 1.2))).normalized()
-        sprite_path(o, [(frame - 1, V(origin), 0.0), (frame, V(origin), 1.0), (frame + 6, V(origin) + d * 0.9, 1.0),
-                        (frame + 12, V(origin) + d * 1.3 + V((0, 0, -0.3)), 0.0)])
+        sprite_path(o, [(frame - 1, V(origin), 0.0), (frame, V(origin), 1.0), (frame + 5, V(origin) + d * 0.9, 1.0),
+                        (frame + 8, V(origin) + d * 1.1 + V((0, 0, -0.2)), 0.0)])
 
 def sweep_fx(frame, origin, yaw):
     """the sweep-attack arc: a big flat sprite that flashes in front of the attacker."""
@@ -782,13 +782,13 @@ snap(g0, 0, loc=g(6.2, -0.5), yaw=-90)
 A1, A2 = g(-4.4, -0.55), g(-1.8, -0.55)
 hide(alex, 0, False)
 walk(alex, 0, 30, A1, A2 - V((0.3, 0, 0)), yaw=90, period=16, amp=30, bob=0.04, ramp=False)
-for f in range(0, 31, 4):
+for f in list(range(0, 31, 4)) + [30, 34]:
     alex.key(f, arm_r=(-28, 0, 0))                                       # the banner arm stays up while she walks
 alex.key(0, head=(-8, 0, 0))                                              # chin up, proud
 root(alex, 30); root(alex, 34, loc=A2)                                    # the horn: she freezes mid-step
 alex.key(29, leg_r=(18, 0, 0), leg_l=(-18, 0, 0), head=(-8, 0, 0))
 alex.key(34, leg_r=(6, 0, 0), leg_l=(-6, 0, 0), head=(0, 0, 18), body=(0, 0, 8))   # head snaps back over her shoulder
-alex.key(42, head=(0, 0, 30), body=(0, 0, 10))
+alex.key(40, head=(0, 0, 30), body=(0, 0, 10))
 hand_item(alex, "arm_r", banner, None, None, loc=(-1.2, -1.5, -10.5))
 banner.rotation_mode = "ZYX"; banner.rotation_euler = (R(28), 0, R(-90))     # upright in her fist, flag toward her right side
 alex.key(42, arm_r=(-30, 0, 0))
@@ -801,8 +801,8 @@ W1_TOP = [g(HILLTOP, -1.4), g(HILLTOP - 0.6, 0.0), g(HILLTOP, 1.4)]
 for p, l in zip(W1, W1_TOP):
     snap(p, 43, loc=l - V((0, 0, 1.2)), yaw=90); hide(p, 44, False)       # they climb into view over the crest
     root(p, 50, loc=l); aim(p, 52)
-root(alex, 43, loc=A2, yaw=90); root(alex, 52, yaw=-90)
-alex.key(43, head=(0, 0, 30), body=(0, 0, 10)); alex.key(52, head=(0, 0, 0), body=(0, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0))
+root(alex, 40, loc=A2, yaw=90); root(alex, 47, yaw=-90)                 # she has already spun round at the cut
+alex.key(47, head=(0, 0, 0), body=(0, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0))
 shot(2, (-0.45, -1.35, 1.72), (-23.6, 4.5, 4.4), (-0.5, -1.33, 1.71), (-23.6, 4.5, 4.4), 40)
 
 # ---------------- S3 (72-101) close-up: she looks at the banner in her hand -> "I brought this"
@@ -905,15 +905,14 @@ flash(G0.hurt, 248, hold=3); G0.crack("high", 248)
 g0.key(248, body=(-9, 0, 0), head=(-8, 0, 0)); g0.key(251, body=(0, 0, 0), head=(0, 0, 0))
 shake(248, 3, 0.05)
 golem_swing(g0, 254)
-fling(W1[1], 254, P2_AT, g(-1.6, -1.9), 3.4, dur=18, hurt=W1[1].hurt)
-fling(W1[2], 254, P3_AT, g(-1.2, 1.4), 3.0, dur=18, hurt=W1[2].hurt)
+fling(W1[1], 254, P2_AT, g(-1.6, -1.9), 3.4, dur=12, hurt=W1[1].hurt)
+fling(W1[2], 254, P3_AT, g(-1.2, 1.4), 3.0, dur=12, hurt=W1[2].hurt)
 shot(10, (3.65, -3.35, 1.5), (4.35, -0.3, 2.0), (3.63, -3.33, 1.5), (4.35, -0.3, 2.05), 20)
 
 # ---------------- S11 (259-274) they land, flash red, tip over and puff away; the cracked golem staggers alone
 LAND = [g(-1.2, -0.9), g(-1.6, -1.9), g(-1.2, 1.4)]
-for p, l in zip(W1, LAND):
-    snap(p, 259, loc=l + V((0, 0, 0.22)), yaw=90, pitch=-90)
-die(W1[0], 259, roll=None); die(W1[1], 261, roll=None); die(W1[2], 263, roll=None)
+snap(W1[0], 259, loc=LAND[0] + V((0, 0, 0.22)), yaw=90, pitch=-90)
+die(W1[0], 259, roll=None); die(W1[1], 266, roll=None, poof_at=270); die(W1[2], 267, roll=None, poof_at=271)
 snap(g0, 259, loc=G0_POS, yaw=-90)
 g0.key(259, body=(0, 0, 0), head=(0, 0, 0))
 root(g0, 262, loc=G0_POS, roll=0); root(g0, 266, loc=G0_POS + V((0.15, 0.1, 0)), roll=-6); root(g0, 272, loc=G0_POS + V((0.25, 0.05, 0)), roll=3)
@@ -941,18 +940,18 @@ g0.key(274, body=(10, 0, 0), head=(4, 0, 0))
 shot(12, (7.3, -1.25, 2.0), (-23.0, 3.3, 4.6), (7.28, -1.24, 2.0), (-23.0, 3.3, 4.6), 35)
 
 # ---------------- S13 (302-346) over Alex's shoulder (banner in frame): the broken golem hangs its head; wave 2 far behind
-G0_LOW = g(4.0, -0.4)
+G0_LOW = g(3.8, -1.3)
 snap(g0, 302, loc=G0_LOW, yaw=80, roll=0)
 g0.key(302, body=(14, 0, 0), head=(30, 0, 0), arm_r=(4, 0, -3), arm_l=(4, 0, 3))
 for f in range(306, 346, 10):
     g0.key(f, body=(14 + (f // 10 % 2) * 3, 0, 0))
-snap(alex, 302, loc=g(5.65, -1.15), yaw=-80)
+snap(alex, 302, loc=g(5.7, -1.0), yaw=-100)
 alex.key(302, head=(6, 0, 0), arm_r=(-30, 0, 0), arm_l=(0, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0))
 alex.key(340, head=(10, 0, 4))
 for p, l in zip(W2, W2_TOP):                                              # they start down the hill (far)
     walk(p, 302, 345, l, l + V((2.2, 0, 0)), yaw=90, period=16, amp=28, arms=False)
 rav_walk(302, 345, RAV_TOP, RAV_TOP + V((2.2, 0, 0)))
-shot(13, (7.3, -2.3, 1.85), (3.8, -0.75, 1.95), (7.05, -2.12, 1.86), (3.8, -0.72, 1.95), 28, 30)
+shot(13, (7.0, -2.6, 1.85), (3.8, -1.1, 1.9), (6.8, -2.45, 1.86), (3.8, -1.1, 1.9), 26, 28)
 
 # ---------------- S14 (346-374) in the weaponsmith's house: banner goes INTO the chest, four ingots come out
 snap(alex, 346, loc=V((12.5, 6.45, 0)), yaw=180)
@@ -1035,7 +1034,7 @@ def place(f, ob):
     alex.key(f - 4, arm_r=(-20, 0, 0)); alex.key(f, arm_r=(-95, 0, 0)); alex.key(f + 5, arm_r=(-25, 0, 0))
     hide(ob, f, False)
     burst(f, ob.location + V((0, 0, 0.5)), 5, "block/iron_block.png", spread=0.6, up=1.0, size=0.05, life=10)
-snap(alex, 518, loc=g(1.75, -0.55), yaw=-135)
+snap(alex, 518, loc=g(1.0, -1.25), yaw=180)
 rest(alex, 518, head=(10, 0, 0))
 for f, ob in zip((518, 533, 547, 562), IA):
     place(f, ob)
@@ -1068,7 +1067,7 @@ def build_golem(T, gobj, tag, f_pump, f_shear, iron_list, face_yaw, alex_loc):
     gobj.rig.key(fs + 10, body=(0, 0, 0), head=(0, 0, 0), arm_r=(0, 0, 0), arm_l=(0, 0, 0))
     return shears
 FACE_A = -33
-snap(alex, 576, loc=g(1.75, -0.55), yaw=-135)
+snap(alex, 576, loc=g(1.0, -1.25), yaw=180)
 rest(alex, 576, head=(-35, 0, 0))
 SHEARS_A = build_golem(TA, GA, "A", 576, 590, IA, FACE_A, None)
 hide(SHEARS_A, 600, True)
@@ -1077,24 +1076,24 @@ shot(20, (-1.3, -3.6, 0.9), (1.25, 0.4, 1.85), (-1.27, -3.56, 0.9), (1.25, 0.4, 
 
 # ---------------- S21 (605-634) golem B, faster: four blocks on the eighth-notes
 snap(ga, 605, loc=g(TA.x, TA.y), yaw=-90); rest(ga, 605)
-snap(alex, 605, loc=g(1.75, 2.05), yaw=-135)
+snap(alex, 605, loc=g(1.0, 5.05), yaw=0)
 rest(alex, 605, head=(10, 0, 0))
 hand_item(alex, "arm_r", cube("HandIron2", (0.24, 0.24, 0.24), "block/iron_block.png", (0, 0, 0)), 605, 627, loc=(-1, -3, -13))
 for f, ob in zip((605, 612, 619, 626), IB):
     place(f, ob)
-shot(21, (6.4, 0.85, 1.75), (-2.0, 3.6, 1.35), (6.35, 0.87, 1.75), (-2.0, 3.6, 1.35), 24)
+shot(21, (6.4, 0.85, 1.75), (-2.0, 4.2, 1.35), (6.35, 0.87, 1.75), (-2.0, 4.2, 1.35), 24)
 
 # ---------------- S22 (634-662) pumpkin, shears -> golem B
 HAND_PUMP2 = block("HandPumpkin2", PUMPKIN, (0, 0, 0), size=0.26)
 hand_item(alex, "arm_r", HAND_PUMP2, 628, 634, loc=(-1, -3, -13))
-snap(alex, 634, loc=g(1.75, 2.05), yaw=-135)
+snap(alex, 634, loc=g(1.0, 5.05), yaw=0)
 rest(alex, 634, head=(-35, 0, 0))
 SHEARS_B = build_golem(TB, GB, "B", 634, 648, IB, -40, None)
 alex.key(656, arm_r=(-30, 0, 0), head=(-30, 0, 0))
 shot(22, (-1.6, -0.3, 0.9), (1.25, 3.0, 1.85), (-1.57, -0.26, 0.9), (1.25, 3.0, 1.85), 20)
 
 # ---------------- S23 (662-691) three golems turn their heads left as one; in the song's gap she swaps shears for a sword
-FORM = {"g0": g(1.0, -1.8), "ga": g(1.0, 0.6), "gb": g(1.0, 3.2), "alex": g(0.25, -0.6)}
+FORM = {"g0": g(0.9, -1.5), "ga": g(0.9, 0.6), "gb": g(0.9, 2.4), "alex": g(0.2, -0.5)}
 for gr, k in ((g0, "g0"), (ga, "ga"), (gb, "gb")):
     snap(gr, 662, loc=FORM[k], yaw=-25)
     rest(gr, 662)
@@ -1112,7 +1111,7 @@ shot(23, (-2.0, -3.6, 1.1), (0.6, 0.5, 1.7), (-1.98, -3.58, 1.1), (0.6, 0.5, 1.7
 # ---------------- S24 (691-720) extreme close on her eyes, low angle, push-in: resolve
 snap(alex, 691, loc=FORM["alex"], yaw=-90)
 alex.key(691, head=(-4, 0, 0), arm_r=(-34, 0, 0)); alex.key(712, arm_r=(-40, 0, 0)); alex.key(719, head=(-6, 0, 0))
-shot(24, (-0.98, -1.06, 1.62), (FORM["alex"].x, FORM["alex"].y, 1.75), (-0.8, -0.98, 1.63), (FORM["alex"].x, FORM["alex"].y, 1.75), 35, 37)
+shot(24, (-1.03, -0.96, 1.62), (FORM["alex"].x, FORM["alex"].y, 1.75), (-0.85, -0.88, 1.63), (FORM["alex"].x, FORM["alex"].y, 1.75), 35, 37)
 
 # ---------------- S25 (720-763) THE DROP: heroic ground-level wide; all step forward on the beat, 4-frame stomp shake
 for gr, k in ((g0, "g0"), (ga, "ga"), (gb, "gb")):
@@ -1126,7 +1125,7 @@ shake(720, 4, 0.08); shake(734, 3, 0.04)
 for p, l in zip(W2, W2_TOP):
     snap(p, 720, loc=l + V((9.5, 0, 0)), yaw=90)
 snap(rav, 720, loc=RAV_TOP + V((9.5, 0, 0)), yaw=90)
-shot(25, (-2.1, -2.7, 0.12), (0.3, 0.3, 2.2), (-2.07, -2.67, 0.12), (0.3, 0.3, 2.2), 16)
+shot(25, (-2.6, -2.2, 0.25), (0.4, 0.4, 1.9), (-2.57, -2.17, 0.25), (0.4, 0.4, 1.9), 16)
 
 # ---------------- S26 (763-778) wave 2 charges in from the left
 F2 = {g0.name: FORM["g0"] + V((-0.7, 0, 0)), ga.name: FORM["ga"] + V((-0.7, 0, 0)), gb.name: FORM["gb"] + V((-0.7, 0, 0))}
@@ -1146,10 +1145,10 @@ P4_AT = F2[ga.name] + V((-1.25, -0.1, 0))
 snap(P4, 778, loc=P4_AT, yaw=90); aim(P4, 778)
 golem_swing(ga, 782)
 fling(P4, 782, P4_AT, g(-4.0, 0.2), 4.4, dur=22, hurt=P4.hurt); die(P4, 804, roll=None)
-ck(778, (-2.7, -1.5, 1.1), (-0.4, 0.6, 1.8), 22)
-ck(783, (-2.7, -1.5, 1.1), (-0.5, 0.6, 2.0), 22, "BEZIER")
-ck(788, (-2.7, -1.5, 1.3), (-2.0, 0.6, 5.3), 22, "BEZIER")
-ck(791, (-2.7, -1.5, 1.3), (-2.3, 0.6, 5.7), 22)
+ck(778, (-2.4, -2.6, 1.1), (-0.3, 0.5, 1.8), 22)
+ck(783, (-2.4, -2.6, 1.1), (-0.4, 0.5, 2.0), 22, "BEZIER")
+ck(788, (-2.4, -2.6, 1.3), (-1.6, 0.5, 5.3), 22, "BEZIER")
+ck(791, (-2.4, -2.6, 1.3), (-1.9, 0.5, 5.7), 22)
 
 # ---------------- S28 (792-806) two golems hit the same pillager at once -> it flies far higher
 P5_AT = g(-0.75, 1.9)
@@ -1184,7 +1183,7 @@ rav_walk(835, 849, g(-9.5, -0.45), g(-3.4, -0.45), period=8, amp=36)
 rav.key(835, head=(14, 0, 0))                                               # head down, horns forward
 snap(alex, 835, loc=AX, yaw=-90); rest(alex, 835, arm_r=(-40, 0, 0))
 snap(g0, 835, loc=F2[g0.name], yaw=-90)
-shot(30, (-4.6, -7.6, 0.5), (-7.0, -0.4, 1.3), (-4.65, -7.55, 0.5), (-4.4, -0.4, 1.3), 20)
+shot(30, (-4.8, -5.0, 0.5), (-7.0, -0.4, 1.3), (-4.9, -4.95, 0.5), (-4.4, -0.4, 1.3), 22)
 
 # ---------------- S31 (850-864) the old golem leaps between them; the head-butt lands but he does not move an inch
 GBLOCK = AX + V((-1.25, 0, 0))
@@ -1314,7 +1313,7 @@ ALEX_MORN = g(2.35, 0.75)
 snap(alex, 1022, loc=ALEX_MORN, yaw=60); rest(alex, 1022)
 snap(ga, 1022, loc=g(1.3, 3.5), yaw=40); rest(ga, 1022)
 snap(gb, 1022, loc=g(1.9, 5.4), yaw=20); rest(gb, 1022)
-shot(38, (4.4, -0.55, 0.55), (4.1, 2.75, 1.45), (4.4, -0.5, 0.55), (4.1, 2.75, 1.45), 22)
+shot(38, (5.6, -0.3, 0.6), (4.3, 2.7, 1.3), (5.6, -0.27, 0.6), (4.3, 2.7, 1.3), 22)
 
 # ---------------- S39 (1066-1200) final, rock steady 4.5 s, mirroring shot 1: the baby toddles over and tosses its poppy
 #                  gift to Alex; she picks it up and looks at the golem: both hold a poppy (banner -> flower)
@@ -1347,7 +1346,7 @@ root(g0, 1136, yaw=95); root(g0, 1148, yaw=170)
 g0.key(1150, head=(4, 0, 0))
 snap(ga, 1066, loc=g(1.3, 3.5), yaw=40); snap(gb, 1066, loc=g(1.9, 5.4), yaw=20)
 snap(farmer, 1066, loc=g(6.6, 2.6), yaw=-60); snap(smith, 1066, loc=g(9.0, 1.6), yaw=-40)
-shot(39, (5.3, -2.3, 1.0), (3.3, 1.8, 1.45), None, None, 20)
+shot(39, (4.8, -1.6, 1.1), (3.0, 1.9, 1.25), None, None, 20)
 
 # ================================================================== per-frame followers (particles that ride a moving rig)
 OMEN = []
