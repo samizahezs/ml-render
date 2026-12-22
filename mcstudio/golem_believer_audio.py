@@ -25,7 +25,7 @@ s(206, "mob/irongolem/throw", 1.0); s(207, "mob/pillager/hurt1", 0.9)
 # S9 stray arrow, baby squeal, door shut on the beat
 s(218, "item/crossbow/shoot2", 0.5); s(223, "random/bowhit3", 0.9); s(224, "mob/villager/hit1", 0.7, 1.5)
 for f in (216, 220): s(f, "step/grass3", 0.4)
-s(230, "block/wooden_door/close1", 1.0)
+s(223, "block/wooden_door/open1", 0.7); s(230, "block/wooden_door/close1", 1.0)
 # S10 volley, cracks high, double fling
 s(244, "item/crossbow/shoot3", 0.6); s(245, "item/crossbow/shoot1", 0.6, 1.05)
 s(247, "random/bowhit4", 0.8); s(248, "random/bowhit1", 0.8); s(248, "mob/irongolem/hit3", 1.0); s(249, "mob/irongolem/damage1", 0.9)
