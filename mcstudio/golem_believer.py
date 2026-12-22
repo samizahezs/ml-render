@@ -1251,7 +1251,9 @@ for gr in (g0, ga, gb):
 RAV_FALL = g(-6.4, 0.9)
 fling(rav, 935, RAV_HIT, RAV_FALL, 3.4, dur=8, spin=-30, hurt=rav.hurt, land_dz=0.0)
 root(rav, 943, loc=RAV_FALL, pitch=0, roll=0); root(rav, 947, roll=90)
-die(rav, 943, roll=None, big=True, poof_at=946)
+die(rav, 943, roll=None, big=True, poof_at=951)                             # v2: the big poof lands in shot 36 on beat 66
+burst(951, (RAV_FALL.x, RAV_FALL.y, RAV_FALL.z + 0.6), 40, "block/white_wool.png", spread=2.2, up=2.2, size=0.36, life=30, gravity=-0.5, emission=0.4)
+burst(952, (RAV_FALL.x, RAV_FALL.y, RAV_FALL.z + 1.0), 24, "block/light_gray_wool.png", spread=1.6, up=2.8, size=0.30, life=28, gravity=-0.4, emission=0.2)
 shake(943, 6, 0.08)
 ck(922, (-3.0, -4.7, 1.0), (-5.6, 0.6, 1.2), 20)
 ck(928, (-3.0, -4.7, 1.0), (-5.0, 0.7, 1.2), 20, "BEZIER")
@@ -1266,11 +1268,14 @@ ENDP = {"alex": g(-0.3, -0.4), "g0": g(-1.7, 0.3), "ga": g(1.0, 0.5), "gb": g(2.
 for gr, k in ((g0, "g0"), (ga, "ga"), (gb, "gb")):
     snap(gr, 950, loc=ENDP[k], yaw=-40); rest(gr, 950)
 snap(alex, 950, loc=ENDP["alex"], yaw=-40); rest(alex, 950, arm_r=(-40, 0, 0))
-for i in range(16):
-    o = sprite("Smoke", f"particle/big_smoke_{i % 12}.png", 0.7 + random.random() * 0.5, tint=(0.75, 0.75, 0.78), emission=0.25)
-    s0 = V((random.uniform(-3.0, 2.5), random.uniform(-2.6, -1.2), random.uniform(0.3, 2.2)))
-    sprite_path(o, [(949, s0, 0.0), (950, s0, 1.0), (964, s0 + V((0.4, 0.2, 0.7)), 0.8), (976, s0 + V((0.7, 0.3, 1.2)), 0.0)])
-shot(36, (0.2, -5.4, 1.5), (0.2, 0.4, 1.4), (0.2, -5.35, 1.5), (0.2, 0.4, 1.4), 20)
+for gr in (g0, ga, gb, alex):
+    root(gr, 950, yaw=-90)                                                   # v2: all face the (now empty) battlefield
+for i in range(10):                                                          # last wisps where the raiders fell, gone by 976
+    o = sprite("Smoke", f"particle/big_smoke_{i % 12}.png", 0.6 + random.random() * 0.4, tint=(0.8, 0.8, 0.82), emission=0.25)
+    s0 = V((random.uniform(-9.0, -3.5), random.uniform(-1.5, 2.5), random.uniform(0.3, 1.2)))
+    sprite_path(o, [(949, s0, 0.0), (950, s0, 1.0), (962, s0 + V((0.3, 0.2, 0.8)), 0.6), (972, s0 + V((0.5, 0.3, 1.3)), 0.0)])
+# v2 aftermath wide (high, from behind the heroes): the ravager's big poof on beat 66, then an empty field at dawn
+shot(36, (4.0, -3.4, 6.0), (-5.6, 0.9, 0.4), (3.9, -3.35, 5.9), (-5.6, 0.9, 0.5), 20)
 
 # ---------------- S37 (979-1022) close-up push-in: a deep breath, the sword lowers, Hero of the Village swirls green
 snap(alex, 979, loc=ENDP["alex"], yaw=-40)
