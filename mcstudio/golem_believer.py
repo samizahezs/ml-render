@@ -1651,7 +1651,7 @@ if MODE in ("2", "4"):
     if MODE == "4":
         sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
         sc.cycles.samples = 32; sc.cycles.max_bounces = 4
-    want = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "golem_frames.json")))
+    want = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "golem_frames_hq.json" if MODE == "4" else "golem_frames.json")))
     for f in want:
         if START <= f <= END:
             sc.frame_set(f)
