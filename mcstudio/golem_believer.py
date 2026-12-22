@@ -857,7 +857,7 @@ alex.key(100, head=(-16, 0, -30), arm_r=(-64, 0, 12)); alex.key(101, arm_r=(-30,
 shot(3, (-3.05, -1.2, 1.3), (-1.8, -0.55, 1.72), (-2.85, -1.1, 1.32), (-1.8, -0.55, 1.72), 24, 26)
 
 # ---------------- S4 (101-130) a farmer rings the village bell
-snap(farmer, 101, loc=g(7.6, 0.05), yaw=180)                             # final: in front of the bell, clear of the posts and its swing
+snap(farmer, 101, loc=g(8.75, 1.0), yaw=yaw_to(g(8.75, 1.0), BELL))       # final: beside the bell, clear of the posts and its swing
 for f in (99, 113):
     farmer.key(f, head=(0, 0, 0)); okey(farmer["arms"], f, rot=(-43, 0, 0))
     okey(farmer["arms"], f + 2, rot=(-75, 0, 0)); okey(farmer["arms"], f + 7, rot=(-43, 0, 0))
@@ -868,12 +868,12 @@ okey(bell, 129, rot=(0, 0, 0))
 bell_light = mc.point_light(BELL + V((0, -0.6, 1.6)), energy=0, color=(1, 0.85, 0.45), name="BellFlash", size=0.4)
 for f, e in [(0, 0), (100, 0), (101, 500), (106, 60), (114, 0), (115, 500), (120, 60), (128, 0)]:
     bell_light.data.energy = e; bell_light.data.keyframe_insert("energy", frame=f)
-shot(4, (6.9, -1.6, 0.6), (7.7, 1.5, 1.9), (6.88, -1.62, 0.6), (7.7, 1.5, 1.95), 20)        # final: golem out of frame, bell above the farmer
+shot(4, (6.9, -1.4, 0.6), (8.0, 1.5, 1.7), (6.88, -1.42, 0.6), (8.0, 1.5, 1.75), 20)        # final: bell and farmer side by side, golem out of frame
 
 # ---------------- S5 (130-173) wide geography: villagers flee indoors, doors shut on the beat, golem steps west,
 #                  Alex in the middle, one baby villager left outside
 face(101, None)
-walk_path(farmer, 130, 150, [g(7.6, 0.05), g(6.9, 0.9), g(6.0, 1.15), g(5.9, 2.6), g(5.5, 3.3), g(5.5, 3.95)], period=8, amp=40, arms=False); hide(farmer, 151, True)
+walk_path(farmer, 130, 150, [g(8.75, 1.0), g(8.4, 0.3), g(7.05, 0.4), g(6.0, 1.15), g(5.9, 2.6), g(5.5, 3.3), g(5.5, 3.95)], period=8, amp=40, arms=False); hide(farmer, 151, True)
 door("H3", 154, False, dur=4)                                             # final: the farmer slams the baby's door on the beat: the baby is locked out
 snap(smith, 130, loc=g(11.4, 1.6)); walk_path(smith, 130, 137, [g(11.4, 1.6), g(11.5, 3.05)], period=8, amp=40, arms=False)
 door("WS", 140, False, dur=4); hide(smith, 138, True)                     # final: WS door shuts on the first beat
@@ -1161,7 +1161,7 @@ rest(alex, 662, arm_r=(-30, 0, 0))
 root(alex, 668, yaw=-60); root(alex, 676, yaw=-90)
 hide(SHEARS_B, 677, True)
 SWORD = item_obj("Sword", "item/iron_sword.png", px_size=0.03, grip=(3, 12))
-hand_item(alex, "arm_r", SWORD, 677, 1022, loc=(0, -1.5, -10.5), rot=(-90, 0, -45))
+hand_item(alex, "arm_r", SWORD, 677, 1019, loc=(0, -1.5, -10.5), rot=(-90, 0, -45))   # final: put away (off-frame) before it meets her leg
 alex.key(674, arm_r=(-24, 0, 6)); alex.key(677, arm_r=(-50, 0, 0)); alex.key(682, arm_r=(-34, 0, 0))
 shot(23, (-2.0, -3.6, 1.1), (0.6, 0.5, 1.7), (-1.98, -3.58, 1.1), (0.6, 0.5, 1.7), 20)
 
