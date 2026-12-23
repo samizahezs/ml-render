@@ -31,7 +31,7 @@ def link(ob):
 
 SHOT_LIST = [("hook", 45), ("push", 45), ("smirk", 45), ("rise", 45), ("wide", 60), ("shriek1", 45), ("laugh", 45),
              ("jump2", 60), ("shake", 60), ("jump4", 36), ("crack", 24), ("emerge", 90), ("frozen", 60), ("sniff", 90), ("bow", 60),
-             ("arrow", 18), ("impact", 27), ("turn", 60), ("sneak", 60), ("mouth", 75), ("toss", 75), ("final", 135)]
+             ("arrow", 19), ("impact", 27), ("turn", 60), ("sneak", 60), ("mouth", 75), ("toss", 75), ("final", 134)]
 CUTS = [0]
 for _n, _d in SHOT_LIST:
     CUTS.append(CUTS[-1] + _d)
@@ -442,7 +442,7 @@ def face_box(name, x0, y0, z0, sx, sy, sz, faces):
     return link(bpy.data.objects.new(name, me))
 
 ALL6 = ("front", "back", "left", "right", "top", "bottom")
-def crack_mat(stage, name):
+def crack_mat(stage, name, glow=0.0):
     """destroy-stage overlay: the cracks are the dark pixels of the texture (white background = transparent)."""
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; N = nt.nodes; L = nt.links; b = N["Principled BSDF"]
@@ -452,6 +452,10 @@ def crack_mat(stage, name):
     mul = N.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = 1.15; mul.use_clamp = True
     L.new(inv.outputs[0], mul.inputs[0]); L.new(mul.outputs[0], b.inputs["Alpha"])
     b.inputs["Base Color"].default_value = (0.01, 0.01, 0.012, 1); b.inputs["Roughness"].default_value = 1.0
+    if glow:   # sculk-blue light leaking up through the cracks
+        b.inputs["Emission Color"].default_value = (*mc.srgb((0.25, 0.9, 1.0)), 1)
+        gm = N.new("ShaderNodeMath"); gm.operation = "MULTIPLY"; gm.inputs[1].default_value = glow
+        L.new(mul.outputs[0], gm.inputs[0]); L.new(gm.outputs[0], b.inputs["Emission Strength"])
     try:
         m.blend_method = "HASHED"; m.shadow_method = "NONE"
     except Exception:
@@ -798,22 +802,28 @@ def face_variants(rig, skin, folder, variants):
     return socks
 _SK = (0xEF, 0xDA, 0xBF); _WH = (0xFF, 0xFF, 0xFF); _GR = (0x23, 0x62, 0x24); _MO = (0x6A, 0x2E, 0x22)
 _TEETH = (0xFF, 0xF4, 0xEA); _DK = (0x28, 0x0F, 0x05)
+_ABR = (0x9A, 0x55, 0x22)
 ALEX_FACES = face_variants(alex, "entity/player/slim/alex.png", "entity/player/slim", {
-    "happy": [((10, 14), _MO), ((13, 14), _MO), ((11, 15), _MO), ((12, 15), _MO), ((11, 14), _TEETH), ((12, 14), _TEETH)],
+    "happy": [((10, 14), _MO), ((13, 14), _MO), ((11, 15), _MO), ((12, 15), _MO), ((11, 14), _TEETH), ((12, 14), _TEETH),
+              ((9, 12), _SK), ((14, 12), _SK)],
     "smile": [((10, 14), _MO), ((13, 14), _MO), ((11, 15), _MO), ((12, 15), _MO), ((11, 14), _SK), ((12, 14), _SK)],
-    "worried": [((9, 11), _WH), ((10, 11), _GR), ((13, 11), _GR), ((14, 11), _WH), ((11, 14), _MO), ((12, 14), _MO),
-                ((10, 10), (0x9A, 0x55, 0x22)), ((13, 10), (0x9A, 0x55, 0x22))],
-    "wide": [((9, 11), _WH), ((10, 11), _GR), ((13, 11), _GR), ((14, 11), _WH),
+    # worried: brows pulled up in the middle, eyes taller, small tense mouth
+    "worried": [((9, 11), _WH), ((10, 11), _GR), ((13, 11), _GR), ((14, 11), _WH), ((10, 10), _ABR), ((13, 10), _ABR),
+                ((11, 14), _MO), ((12, 14), _MO), ((10, 15), _MO), ((13, 15), _MO)],
+    "wide": [((9, 11), _WH), ((10, 11), _GR), ((13, 11), _GR), ((14, 11), _WH), ((10, 10), _ABR), ((13, 10), _ABR),
              ((11, 14), _MO), ((12, 14), _MO), ((11, 15), _MO), ((12, 15), _MO)],
 })
 _SSK = (0xAA, 0x72, 0x59); _SBR = (0x34, 0x25, 0x12); _SPU = (0x52, 0x3D, 0x89)
 STEVE_FACES = face_variants(steve, "entity/player/wide/steve.png", "entity/player/wide", {
-    "smirk": [((13, 13), (0x42, 0x1D, 0x0A)), ((10, 14), (0x8F, 0x5E, 0x3E)), ((12, 15), (0x8F, 0x5E, 0x3E)),
-              ((10, 11), _SBR), ((13, 11), _SBR), ((9, 11), _SSK), ((14, 11), _SSK)],
-    "laugh": [((10, 14), _DK), ((11, 14), _DK), ((12, 14), _DK), ((13, 14), _DK), ((11, 15), _DK), ((12, 15), _DK),
-              ((9, 12), _SSK), ((14, 12), _SSK), ((10, 12), (0x2B, 0x1E, 0x0D)), ((13, 12), (0x2B, 0x1E, 0x0D))],
-    "fear": [((9, 11), _WH), ((10, 11), _SPU), ((13, 11), _SPU), ((14, 11), _WH),
-             ((11, 14), _DK), ((12, 14), _DK), ((11, 15), _DK), ((12, 15), _DK)],
+    # smug: one brow down over a half-lidded eye, lopsided toothy grin pulled up on one side
+    "smirk": [((9, 11), _SBR), ((10, 11), _SBR), ((13, 10), _SBR), ((14, 10), _SBR), ((9, 12), _SSK), ((14, 12), (0xDD, 0xDD, 0xDD)),
+              ((11, 14), _DK), ((12, 14), _TEETH), ((13, 14), _TEETH), ((14, 13), _DK), ((13, 13), _DK)],
+    "laugh": [((10, 14), _DK), ((11, 14), _TEETH), ((12, 14), _TEETH), ((13, 14), _DK), ((10, 15), _DK), ((11, 15), _DK), ((12, 15), _DK), ((13, 15), _DK),
+              ((9, 12), _SBR), ((10, 12), _SBR), ((13, 12), _SBR), ((14, 12), _SBR), ((9, 11), _SSK), ((14, 11), _SSK)],
+    # terror: tall white eyes with tiny pupils, brows shot up, mouth open
+    "fear": [((9, 11), _WH), ((10, 11), _WH), ((13, 11), _WH), ((14, 11), _WH), ((9, 12), _WH), ((10, 12), _SPU), ((13, 12), _SPU), ((14, 12), _WH),
+             ((9, 10), _SBR), ((10, 10), _SBR), ((13, 10), _SBR), ((14, 10), _SBR),
+             ((11, 14), _DK), ((12, 14), _DK), ((11, 15), _DK), ((12, 15), _DK), ((10, 15), _DK), ((13, 15), _DK)],
 })
 def face(rig, f, which=None):
     socks = ALEX_FACES if rig is alex else STEVE_FACES
@@ -994,7 +1004,7 @@ def area(name, loc, size, energy, color, look=None):
     return o
 # room A ambience: warm bounce from the torch side, cool spill from the Deep Dark tunnel
 area("A_amb", (12.0, -0.5, 4.6), 7.0, 210, (1.0, 0.82, 0.64), look=(12.0, -0.5, 0.0))
-mc.point_light((13.9, 1.25, 1.55), energy=35, color=mc.srgb((1.0, 0.7, 0.42)), name="OreFill", size=0.4)
+ORE_FILL = mc.point_light((13.9, 1.25, 1.55), energy=35, color=mc.srgb((1.0, 0.7, 0.42)), name="OreFill", size=0.4)
 mc.point_light((6.0, 0.0, 1.5), energy=70, color=mc.srgb((0.2, 0.72, 0.95)), name="TunnelGlow", size=0.8)
 mc.point_light((1.5, 0.0, 1.2), energy=90, color=mc.srgb((0.15, 0.7, 0.95)), name="TunnelGlow2", size=0.8)
 # Deep Dark: dim soul-blue sky glow from the dome + scattered sculk glows near the floor
@@ -1124,10 +1134,12 @@ shrieker("SHd1", -13, -5); shrieker("SHd2", -3, 7); shrieker("SHd3", -11, -6)
 WP = V((-10.0, -3.5, 0.0))
 FLOOR_CRACK = []
 for s_ in range(10):
-    cm = crack_mat(s_, f"FCrack{s_}")
+    cm = crack_mat(s_, f"FCrack{s_}", glow=3.0 + s_ * 0.6)
     Vv, F, U = [], [], []
-    for di in (-1, 0, 1):
-        for dj in (-1, 0, 1):
+    for di in (-2, -1, 0, 1, 2):
+        for dj in (-2, -1, 0, 1, 2):
+            if abs(di) == 2 and abs(dj) == 2:
+                continue
             x0, y0 = WP.x + di - 0.5, WP.y + dj - 0.5
             n = len(Vv); Vv += [(x0, y0, 0.004), (x0 + 1, y0, 0.004), (x0 + 1, y0 + 1, 0.004), (x0, y0 + 1, 0.004)]
             F.append([n, n + 1, n + 2, n + 3]); U += [(0, 0), (1, 0), (1, 1), (0, 1)]
@@ -1207,9 +1219,13 @@ f = S("hook")
 show_item(PICK, 0, S("bow") + 9)
 snap(alex, f, loc=AL0, yaw=90); rest(alex, f)
 alex.key(f, arm_r=(-96, 0, -6), body=(6, 0, 0), head=(12, 0, 0), arm_l=(-12, 0, 6))
-crack_stage(CRACKS, f, 6)
+crack_stage(CRACKS, f, 3)
 pick_swing(f + 3)
-crack_stage(CRACKS, f + 3, 8)
+crack_stage(CRACKS, f + 3, 6)
+# the ore must read as diamond ore on frame 0: a warm key on its camera-facing faces during the hook only
+for ff_, e_ in ((0, 160.0), (E("hook"), 160.0), (S("push"), 35.0)):
+    ORE_FILL.data.energy = e_; ORE_FILL.data.keyframe_insert("energy", frame=ff_)
+ORE_FILL.location = V((14.6, 1.35, 1.75))   # just behind the hook camera
 alex.key(f + 8, arm_r=(-150, 0, -6), body=(-2, 0, 0), head=(12, 0, 0))
 pick_swing(f + 12)
 crack_stage(CRACKS, f + 12, None)
@@ -1300,16 +1316,15 @@ Y_TO_A = near(Y_S2, yaw_to(S2, A3))
 snap(steve, f, loc=S2, yaw=Y_TO_A); rest(steve, f)
 face(steve, f, "smirk")
 hz, hp = head_to(steve, A3 + V((0, 0, 0.9)), base_yaw=Y_TO_A)
-steve.key(f, head=(hp, 6, hz), arm_r=(-92, 0, 34), body=(-3, 0, 0))
-for (ff, up) in ((f + 5, 0.0), (f + 10, 0.3), (f + 15, 0.0), (f + 19, 0.25), (f + 24, 0.0)):
+steve.key(f, head=(hp, 6, hz), arm_r=(-62, 0, -12), body=(-5, 0, 6))
+# two little tosses with anticipation (hand dips) and follow-through (hand rises after the catch); hand stays below the chin
+for (ff, up) in ((f + 5, 0.0), (f + 10, 0.32), (f + 15, 0.0), (f + 19, 0.28), (f + 24, 0.0)):
     okey(DIA_S, ff, loc=V((0, 0, up)), rot=(0, 0, (ff - f) * 24))
-    if up == 0.0:
-        steve.key(ff, arm_r=(-90, 0, 34))
-    else:
-        steve.key(ff - 3, arm_r=(-104, 0, 34))
+for ff, ax in ((3, -54), (6, -74), (10, -64), (15, -60), (17, -53), (19, -73), (24, -60), (26, -55)):
+    steve.key(f + ff, arm_r=(ax, 0, -12))                         # dip (anticipation) -> flick -> catch -> give (follow-through)
 okey(DIA_S, f + 25, loc=V((0, 0, 0)), rot=(0, 0, 0))
-steve.key(f + 12, head=(hp - 4, 10, hz))
-steve.key(f + 22, head=(hp, 6, hz))
+steve.key(f + 8, head=(hp - 6, 12, hz), body=(-8, 0, 8))          # leans back, chin up: smug
+steve.key(f + 22, head=(hp - 2, 8, hz), body=(-6, 0, 6))
 Y_RUN = near(Y_TO_A, -90)
 steve.key(f + 26, head=(0, 0, -50), body=(0, 0, -10))
 root(steve, f + 26, yaw=Y_TO_A)
@@ -1346,7 +1361,7 @@ alex.key(f + 32, body=(6, 0, 0))
 sneak(alex, f + 37, hz=6)
 sneak(alex, E("rise"), hz=2, hp=2)
 EVENTS.append((f + 36, "sneak_down", None))
-CAM_RISE = fcam(A3 + V((0, 0, 1.05)), 128, 2.9, 24, dz=0.05)
+CAM_RISE = fcam(A3 + V((0, 0, 1.15)), 128, 3.4, 24, dz=0.05)
 shot("rise", CAM_RISE[0], CAM_RISE[1], CAM_RISE[0] + (CAM_RISE[1] - CAM_RISE[0]) * 0.12, CAM_RISE[1], lens0=24)
 shot_lights("rise", A3 + V((0, 0, 1.0)), CAM_RISE[0], side=1, kmul=0.7, rmul=1.0)
 _aim(RIM2, A3 + V((-2.2, -0.4, 1.4)), A3 + V((0, 0, 1.4)))
@@ -1404,7 +1419,7 @@ steve.key(f + 19, arm_r=(-14, 26, 0), arm_l=(-14, -26, 0), head=(-8, 8, 0))     
 steve.key(f + 22, arm_r=(-14, 30, 0), arm_l=(-14, -30, 0))
 face(steve, f + 22, "laugh")
 for q, ff in enumerate(range(f + 24, E("laugh"), 4)):
-    steve.key(ff, body=(-9 if q % 2 == 0 else 3, 0, 0), head=(-16 if q % 2 == 0 else -6, 0, 0), arm_r=(-34, 0, -10), arm_l=(-34, 0, 10))
+    steve.key(ff, body=(-15 if q % 2 == 0 else 4, 0, 0), head=(-24 if q % 2 == 0 else -6, 0, 0), arm_r=(-38, 0, -18), arm_l=(-38, 0, 18))   # big belly laugh
 EVENTS.append((f + 22, "laugh", None))
 snap(alex, f, loc=ALX, yaw=yaw_to(ALX, STOP1)); face(alex, f, "worried")
 sneak(alex, f, hz=0)
@@ -1430,7 +1445,7 @@ shriek("SH1", arr2 + 1)
 darkness(arr2 + 5, 0.78, 18)
 face(steve, F_LAND2 + 2, "laugh")
 for q, ff in enumerate(range(F_LAND2 + 8, E("jump2"), 4)):
-    steve.key(ff, body=(-8 if q % 2 == 0 else 3, 0, 0), head=(-14 if q % 2 == 0 else -4, 0, 0), arm_r=(-20, 28, 0), arm_l=(-20, -28, 0))
+    steve.key(ff, body=(-14 if q % 2 == 0 else 4, 0, 0), head=(-22 if q % 2 == 0 else -5, 0, 0), arm_r=(-26, 30, 0), arm_l=(-26, -30, 0))
 CAM_J2 = (V((-5.0, -3.45, 1.0)), V((-7.2, -0.9, 1.25)))
 shot("jump2", CAM_J2[0], CAM_J2[1], V((-5.05, -3.35, 1.0)), V((-7.25, -0.85, 1.25)), lens0=20)
 shot_lights("jump2", SN2P + V((0, 0, 1.0)), CAM_J2[0], side=1)
@@ -1487,13 +1502,16 @@ shake(F_RUMBLE, 6, 0.03); shake(F_RUMBLE + 10, 8, 0.035)
 face(steve, F_RUMBLE + 4, None)
 steve.key(F_RUMBLE + 5, head=(6, 0, -36), body=(0, 0, -8), arm_r=(-10, 0, 0), arm_l=(-10, 0, 0))     # the grin drops
 face(steve, F_RUMBLE + 8, "fear")
+steve.key(F_RUMBLE + 10, body=(-12, 0, -10), head=(-4, 0, -40), arm_r=(-58, 0, -14), arm_l=(-52, 0, 14))   # recoils, arms come up
 Y_TO_WP = near(yaw_of(steve), yaw_to(SN2P, WP))
 root(steve, F_RUMBLE + 9, yaw=yaw_of(steve))
 root(steve, F_RUMBLE + 17, yaw=Y_TO_WP)
 steve.key(F_RUMBLE + 17, head=(12, 0, 0), body=(-4, 0, 0), arm_r=(-30, 0, -6), arm_l=(-24, 0, 6))
 steve.key(E("crack"), head=(14, 0, 0), body=(-5, 0, 0), arm_r=(-30, 0, -6), arm_l=(-24, 0, 6))
-CAM_CR = (V((-11.55, -5.6, 0.95)), V((-8.9, -2.4, 0.6)))
-shot("crack", CAM_CR[0], CAM_CR[1], V((-11.45, -5.45, 0.92)), V((-8.9, -2.4, 0.65)), lens0=22)
+# over Steve's shoulder toward the spawn: his face (turned to Alex) reads first, then he turns to the glowing cracks
+_dcr = (V((WP.x, WP.y, 0)) - V((SN2P.x, SN2P.y, 0))).normalized(); _pcr = V((_dcr.y, -_dcr.x, 0))
+CAM_CR = (V((SN2P.x, SN2P.y, 0)) - _dcr * 1.95 + _pcr * 0.6 + V((0, 0, 2.45)), WP.lerp(V((SN2P.x, SN2P.y, 0)), 0.3) + V((0, 0, 0.55)))
+shot("crack", CAM_CR[0], CAM_CR[1], CAM_CR[0] + _dcr * 0.25, CAM_CR[1], lens0=22)
 CRACK_LIGHT = mc.point_light(WP + V((0.0, -0.4, 2.2)), energy=0, color=mc.srgb((0.55, 0.8, 1.0)), name="CrackLight", size=0.8)
 for ff, e in ((0, 0), (S("crack") - 1, 0), (S("crack"), 140), (E("emerge") - 30, 140), (E("emerge") - 29, 0)):
     CRACK_LIGHT.data.energy = e; CRACK_LIGHT.data.keyframe_insert("energy", frame=ff)
@@ -1635,31 +1653,66 @@ alex.key(f + 12, arm_r=(-40, 0, 0), arm_l=(-26, 0, 0))
 EVENTS.append((f + 2, "shoot", None))
 ARROW = arrow_obj()
 hide(ARROW, 0, True); hide(ARROW, f + 2, False)
+# light streak behind the arrow so it reads in the dark (local +X = tail side; the arrow flies along local -X)
+TRAIL = box("ArrowTrail", (0.9, 0.025, 0.025), flat_mat("Trail", (0.75, 0.95, 1.0), emission=4.0, alpha=0.55), (0, 0, 0), origin_bottom=False)
+TRAIL.parent = ARROW; TRAIL.location = V((0.72, 0, 0))
+hide(TRAIL, 0, True); hide(TRAIL, f + 2, False)
 A_FROM = ALX + aim_d * 0.6 + V((0, 0, 1.25))
-F_HIT = S("impact") + 2
-n_ = F_HIT - (f + 2)
-prev = A_FROM
-for k in range(0, n_ + 1):
-    t = k / n_
-    p = A_FROM.lerp(TGT, t) + V((0, 0, 0.5 * 4 * t * (1 - t)))
-    nxt_p = A_FROM.lerp(TGT, min(1, t + 0.02)) + V((0, 0, 0.5 * 4 * min(1, t + 0.02) * (1 - min(1, t + 0.02))))
-    d = nxt_p - p if k < n_ else TGT - prev
-    ARROW.location = p - (d.normalized() * 0.22 if k == n_ else V((0, 0, 0)))
+def _apath(t):
+    return A_FROM.lerp(TGT, t) + V((0, 0, 0.5 * 4 * t * (1 - t)))
+# arc-length table, closest approach to the warden's head
+_ts = [i_ / 2000 for i_ in range(2001)]; _ps = [_apath(t_) for t_ in _ts]; _sl = [0.0]
+for i_ in range(1, 2001):
+    _sl.append(_sl[-1] + (_ps[i_] - _ps[i_ - 1]).length)
+A_LEN = _sl[-1]
+_wh = W2 + V((0, 0, 2.3))
+_ic = min(range(2001), key=lambda i_: (_ps[i_] - _wh).length)
+S_C = _sl[_ic]
+def _p_at_s(sv):
+    sv = max(0.0, min(A_LEN, sv))
+    lo = 0
+    while lo < 2000 and _sl[lo + 1] < sv:
+        lo += 1
+    u = 0 if lo >= 2000 else (sv - _sl[lo]) / max(1e-9, _sl[lo + 1] - _sl[lo])
+    return _ps[lo].lerp(_ps[min(2000, lo + 1)], u)
+# slow-motion speed ramp: fast -> ~0.16 m/frame for about 8 frames beside the warden -> fast
+VF, VS, RR = 1.7, 0.16, 6.0
+def _v(k):
+    return VS + (VF - VS) * min(1.0, (abs(k) / RR) ** 2)
+_back = [S_C]
+while _back[-1] > 0:
+    _back.append(_back[-1] - _v(-len(_back)))
+_fwd = [S_C]
+while _fwd[-1] < A_LEN:
+    _fwd.append(_fwd[-1] + _v(len(_fwd)))
+SCHED = [max(0.0, x) for x in reversed(_back[1:])] + [min(A_LEN, x) for x in _fwd]
+print("ARROW_SCHED", len(_back) - 1, len(_fwd) - 1, round(S_C, 2), round(A_LEN, 2), round(min((_ps[i_] - _wh).length for i_ in range(2001)), 2))
+F_HIT = f + 2 + len(SCHED) - 1
+assert F_HIT == S("impact") + 2, ("retime arrow shot", F_HIT - S("impact"))
+for k, sv in enumerate(SCHED):
+    p = _p_at_s(sv)
+    d = _p_at_s(min(A_LEN, sv + 0.05)) - _p_at_s(max(0.0, sv - 0.05))
+    ARROW.location = p - (d.normalized() * 0.22 if k == len(SCHED) - 1 else V((0, 0, 0)))
     ARROW.rotation_quaternion = d.to_track_quat("-X", "Z")
     ARROW.keyframe_insert("location", frame=f + 2 + k); ARROW.keyframe_insert("rotation_quaternion", frame=f + 2 + k)
-    prev = p
+hide(TRAIL, F_HIT, True)
 Q_HIT = ARROW.rotation_quaternion.copy()
 for k, a in ((2, 9), (4, -7), (6, 5), (8, -3), (10, 2), (13, 0)):      # quiver in the wall
     q = Q_HIT @ Quaternion((0, 0, 1), R(a))
     ARROW.rotation_quaternion = q; ARROW.keyframe_insert("rotation_quaternion", frame=F_HIT + k)
 hide(ARROW, E("sneak") + 1, True)
 EVENTS.append((F_HIT, "arrow_hit", None))
-CAM_AR0 = V((-10.6, 0.25, 1.9))
-ck(f, CAM_AR0, V((-3.6, -2.35, 1.45)), 18)
-ck(E("arrow"), CAM_AR0 + V((0.06, -0.02, 0.0)), V((-3.6, -2.35, 1.45)), 18)
-CAMS["arrow"] = (CAM_AR0, W2)
-shot_lights("arrow", W2 + V((0, 0, 1.9)), CAM_AR0, side=1)
-wkey("arrow", W2 + V((0.6, 2.0, 2.4)), 80)
+# camera square to the flight line at the warden: the arrow crosses the frame just in front of its head, in slow motion
+P_C = _ps[_ic]
+_fl = (_ps[min(2000, _ic + 5)] - _ps[max(0, _ic - 5)]); _fl.z = 0; _fl.normalize()
+_nrm = V((-_fl.y, _fl.x, 0))
+if _nrm.dot(V((P_C.x, P_C.y, 0)) - V((W2.x, W2.y, 0))) < 0:
+    _nrm = -_nrm                                   # camera on the arrow's side of the warden
+_lk = P_C.lerp(_wh, 0.35) + V((0, 0, -0.35))
+CAM_AR0 = _lk + _nrm * 3.3 + V((0, 0, 0.1))
+shot("arrow", CAM_AR0, _lk, CAM_AR0 + _nrm * -0.12, _lk + _fl * -0.05, lens0=22)
+shot_lights("arrow", W2 + V((0, 0, 1.9)), CAM_AR0, side=1, kmul=1.0, rmul=1.6)
+wkey("arrow", _lk + _nrm * 1.6 + V((0, 0, 1.0)), 160)
 snap(steve, f, loc=SN2P, yaw=Y_TO_WP); face(steve, f, "fear")
 snap(warden, f, loc=W2, yaw=near(Y_WS, yaw_to(W2, SN2P))); warden.key(f, body=(14, 0, 0), head=(16, 0, 0))
 
@@ -1707,8 +1760,8 @@ steve.key(F_ARR + 40, body=(6, 0, 0), head=(14, 0, 30), arm_r=(-14, 0, 0), arm_l
 face(steve, F_ARR + 40, None)
 CAM_TURN = (V((-4.2, -4.9, 1.4)), V((-8.4, -1.4, 1.7)))
 shot("turn", CAM_TURN[0], CAM_TURN[1], V((-4.25, -4.8, 1.38)), V((-9.2, -0.8, 1.65)), lens0=20)
-shot_lights("turn", SN2P + V((0, 0, 1.2)), CAM_TURN[0], side=-1, subj2=W2 + V((0, 0, 2.0)), r2mul=0.7)
-wkey("turn", W2 + V((1.2, 1.5, 2.2)), 70)
+shot_lights("turn", SN2P + V((0, 0, 1.2)), CAM_TURN[0], side=-1, subj2=W2 + V((0, 0, 2.0)), r2mul=2.2)
+wkey("turn", W2 + V((0.4, -2.2, 2.6)), 230)   # cool front key on the warden so its face and ribs read
 snap(alex, f, loc=ALX, yaw=Y_AIM); sneak(alex, f)
 
 # ---------------- 17 SNEAK: Alex beckons; Steve crouches and sneaks to her; both creep out silently
@@ -1992,7 +2045,7 @@ if cam.data.animation_data and cam.data.animation_data.action:
 os.makedirs("frames", exist_ok=True)
 if START == 0:
     print("EVENTS_JSON " + json.dumps(sorted(EVENTS, key=lambda e: e[0])))
-    print("NUMBERS TOTAL", TOTAL, "CUTS", CUTS, "W2", tuple(W2), "TGT", tuple(TGT), "FIN_CAM", tuple(FIN_CAM))
+    print("NUMBERS TOTAL", TOTAL, "CUTS", CUTS, "W2", tuple(W2), "TGT", tuple(TGT), "FIN_CAM", tuple(FIN_CAM), "AR", tuple(CAM_AR0), tuple(_lk), tuple(P_C), "CR", tuple(CAM_CR[0]), tuple(CAM_CR[1]))
 
 # ================================================================== clip audit (PREVIEW=3)
 def audit():
@@ -2077,8 +2130,8 @@ sc.render.filepath = os.path.abspath("frames/f_")
 if MODE == "3":
     audit()
     sys.exit(0)
-if MODE == "2":
-    want = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "stolen_frames.json")))
+if MODE in ("2", "4"):
+    want = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "stolen_frames.json" if MODE == "2" else "stolen_stills.json")))
     for f in want:
         if START <= f <= END:
             sc.frame_set(f)
