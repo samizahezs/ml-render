@@ -199,9 +199,9 @@ for i in range(8, 15):
 def stand_pos(x, tier):
     return V((x, 18.0 + tier, float(tier)))
 # Alex's booth: wool counter; the prize (diamond-block pile) right where the bridge will land
-for j in (2, 3, 4):
+for j in (3, 4, 5):
     W[(18, j, -1)] = "white_wool"
-for c in ((18, 0, -1), (19, 0, -1), (18, 1, -1), (19, 1, -1), (19, 0, 0), (19, 1, 0)):
+for c in ((18, 1, -1), (19, 1, -1), (18, 2, -1), (19, 2, -1), (19, 1, 0)):
     W[c] = "diamond"
 
 NEAR = {c: b for c, b in W.items() if c[1] <= -2}
@@ -721,7 +721,7 @@ def shake(f, n=4, amt=0.06):
 
 # ================================================================== props
 # lever on the booth counter (cobblestone plate + stick handle that tilts +-40 deg)
-LEVER_POS = V((18.28, 3.28, 0.0))
+LEVER_POS = V((18.28, 4.28, 0.0))
 lever_base = cube("LeverBase", (0.3, 0.42, 0.12), mc.material(["block/cobblestone.png"]), LEVER_POS)
 lever = link(bpy.data.objects.new("LeverPivot", None)); lever.location = LEVER_POS + V((0, 0, 0.1)); lever.rotation_mode = "XYZ"
 lh = cube("LeverHandle", (0.08, 0.08, 0.5), mc.material(["block/lever.png"]), (0, 0, 0)); lh.parent = lever
@@ -736,15 +736,16 @@ POPPY_G = item_obj("PoppyGolem", "block/poppy.png", px_size=0.03)
 POPPY_B = item_obj("PoppyBaby", "block/poppy.png", px_size=0.03)
 
 # diamond glints (small white sparkle cubes popping on the prize pile)
-GLINT_MAT = flat_mat("Glint", (1.0, 1.0, 1.0), emission=6.0)
+GLINT_MAT = flat_mat("Glint", (1.0, 1.0, 1.0), emission=3.5)
 def glints(f0, f1, every=5, seed=2):
     rnd = random.Random(seed)
-    faces = [lambda: V((17.47, rnd.uniform(-0.4, 1.4), rnd.uniform(-0.9, -0.1))),      # west face, lower blocks
-             lambda: V((rnd.uniform(17.6, 18.4), rnd.uniform(-0.4, 1.4), 0.03)),       # top of the lower blocks
-             lambda: V((18.47, rnd.uniform(-0.4, 1.4), rnd.uniform(0.1, 0.9))),        # west face, upper blocks
-             lambda: V((rnd.uniform(18.6, 19.4), rnd.uniform(-0.4, 1.4), 1.03))]       # top of the upper blocks
+    faces = [lambda: V((17.47, rnd.uniform(0.6, 2.4), rnd.uniform(-0.9, -0.1))),       # west face of the pile
+             lambda: V((rnd.uniform(17.6, 18.4), rnd.uniform(0.6, 2.4), 0.03)),        # top of the pile
+             lambda: V((rnd.uniform(18.6, 19.4), rnd.uniform(1.6, 2.4), 0.03)),
+             lambda: V((18.47, rnd.uniform(0.6, 1.4), rnd.uniform(0.1, 0.9))),         # the top block
+             lambda: V((rnd.uniform(18.6, 19.4), rnd.uniform(0.6, 1.4), 1.03))]
     for f in range(f0, f1, every):
-        o = cube("glint", (0.07, 0.07, 0.07), GLINT_MAT, (0, 0, 0), origin_bottom=False)
+        o = cube("glint", (0.05, 0.05, 0.05), GLINT_MAT, (0, 0, 0), origin_bottom=False)
         p = rnd.choice(faces)()
         okey(o, f - 1, loc=p, scale=0.0); okey(o, f, scale=1.0); okey(o, f + 3, scale=1.4); okey(o, f + 6, scale=0.0)
 
@@ -756,14 +757,14 @@ BS = V((1.7, -0.05, 0))
 A0, AW1, AW2 = V((-2.9, -0.6, 0)), V((-2.65, -0.6, 0)), V((-2.45, -0.62, 0))
 A1, A2, A3 = V((-2.4, -0.5, 0)), V((-2.15, -0.42, 0)), V((-2.35, -0.3, 0))
 B0, B1 = V((-2.0, 2.4, 0)), V((-2.25, 2.6, 0))
-C0, C1 = V((3.0, -0.4, 0)), V((3.0, -0.1, 0))
+C0, C1 = V((2.7, 0.3, 0)), V((2.7, 0.6, 0))
 S0 = V((-0.6, 3.4, 0))
 S11 = V((-0.8, 2.55, 0))
 SB = V((2.25, 1.26, 0))
 SP = V((-1.55, 0.15, 0))
 GC = V((0, 0, 0))
-AL = V((19.15, 3.0, -1))
-DIA = V((18.6, 0.5, -0.3))
+AL = V((19.15, 4.0, -1))
+DIA = V((18.6, 1.5, -0.3))
 B_END = V((16.75, -3.45, -1.0))
 EDGE_W = V((-3.85, 0.25, 0))
 ST_A, ST_B, ST_C, ST_S = stand_pos(9.6, 0), stand_pos(10.6, 1), stand_pos(11.7, 0), stand_pos(12.4, 2)
@@ -772,8 +773,8 @@ def face_centre(p):
 CAM_CU = V((0, -1.6, 0.95)); LOOK_CU = V((0, 0, 0.82))      # hook / stumble / final: the same close-up, relative to the baby
 SEC_A = ((-1.5, -10.0, -4.3), (-1.1, 0.0, -4.3))            # wool-vs-stone A/B section framing
 CAM_AMED = ((-2.55, -3.6, 1.25), (-2.5, -0.5, 0.95))         # wool-vs-stone A/B medium framing
-CAM_PRIZE = ((13.6, 1.2, 1.2), (18.95, 1.95, -0.1))         # Alex + lever + diamonds in one frame
-CAM_LEVER = ((16.4, 4.6, 0.85), (18.9, 2.9, 0.25))           # Alex close, diamonds out of frame
+CAM_PRIZE = ((14.6, 2.6, 0.95), (18.8, 2.7, -0.1))         # Alex + lever + diamonds in one frame
+CAM_LEVER = ((16.4, 5.6, 0.85), (18.9, 3.9, 0.25))           # Alex close, diamonds out of frame
 WFACE = ((0.0, -3.45, -8.95), (0.0, -0.6, -8.35))             # warden face, straight on through the cutaway
 
 def gstep(x, y):
@@ -879,7 +880,7 @@ root(alex, f + 24, yaw=YD); root(alex, f + 31, yaw=-90)
 alex.key(f + 31, arm_r=(-96, 0, 0), head=(-4, 0, 0), body=(0, 0, 0))
 alex.key(E("prize"), arm_r=(-96, 0, 0), head=(-4, 0, 0))
 EVENTS.append((f + 10, "prize", None))
-shot("prize", CAM_PRIZE[0], CAM_PRIZE[1], lens0=30)
+shot("prize", CAM_PRIZE[0], CAM_PRIZE[1], lens0=28)
 
 # ---------------- look: the contestants look at the diamonds... then down at the floor they must stand on
 f = S("look")
@@ -1317,7 +1318,7 @@ alex.key(f + 9, arm_r=(0, 0, 0), body=(0, 0, 0))
 root(alex, f + 9, yaw=-90); root(alex, f + 15, yaw=YD)
 alex.key(f + 17, arm_r=(-78, 0, 0), head=(10, 0, 0), body=(4, 0, 0))
 alex.key(E("lev3"), arm_r=(-80, 0, 0), head=(8, 0, 0), body=(4, 0, 0))
-shot("lev3", CAM_PRIZE[0], CAM_PRIZE[1], lens0=30)
+shot("lev3", CAM_PRIZE[0], CAM_PRIZE[1], lens0=28)
 
 # ---------------- bridge: behind the baby: the floor flips white under him and a wool bridge rises toward the prize
 f = S("bridge")
@@ -1337,7 +1338,7 @@ RUN0 = f + 21
 BR_ON = V((4.3, 0.0, 0.0))
 walk(baby, RUN0, E("bridge"), BS, BR_ON, yaw=90, period=6, amp=50, bob=0.06, arms=False, lean=10, ramp=False)
 EVENTS.append((RUN0, "baby_run", 15))
-shot("bridge", (-0.8, -1.3, 2.3), (7.0, 0.2, -0.9), (-0.65, -1.25, 2.25), (7.0, 0.2, -0.9), lens0=26)
+shot("bridge", (0.0, -1.0, 1.85), (7.0, 0.25, -0.9), (0.12, -0.97, 1.82), (7.0, 0.25, -0.9), lens0=26)
 
 # ---------------- run: tracking alongside the baby across the bridge (he stays big in frame); the stands watch behind
 f = S("run")
@@ -1432,7 +1433,7 @@ for v_, p in ((vA, ST_A), (vB, ST_B), (vC, ST_C)):
         root(v_, fh, loc=p); root(v_, fh + 3, loc=p + V((0, 0, 0.35))); root(v_, fh + 6, loc=p)
 snap(steve, f, loc=ST_S, yaw=0); rest(steve, f); steve.key(f, head=(14, 0, 0))
 EVENTS.append((f + 36, "celebrate", None))
-shot("poppy", (16.0, -7.0, 0.45), (15.8, -3.2, -0.75), lens0=24)
+shot("poppy", (16.0, -7.0, 0.45), (16.15, -3.2, -0.75), lens0=24)
 
 # ---------------- final: rock-steady close-up (= hook framing): baby on white wool with the poppy, calm;
 #                  the golem's cracked arm rests behind him
