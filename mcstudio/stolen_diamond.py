@@ -1133,21 +1133,31 @@ shrieker("SHd1", -13, -5); shrieker("SHd2", -3, 7); shrieker("SHd3", -11, -6)
 # crack overlay at the warden's spawn (3x3 floor cells), destroy stages 0-9
 WP = V((-10.0, -3.5, 0.0))
 FLOOR_CRACK = []
+# destroy_stage_5..9 PNGs are palette images that Blender misreads (the whole tile turns into crack = a flat glowing
+# sheet); only stages 0-4 (LA) are used, and heavier stages are built by stacking rotated stage-4/3/2 layers.
+FC_MATS = [crack_mat(s_, f"FCrack{s_}", glow=5.0) for s_ in range(5)]
+FC_LAYERS = {0: [(0, 0)], 1: [(1, 0)], 2: [(2, 0)], 3: [(3, 0)], 4: [(4, 0)], 5: [(4, 0), (2, 1)], 6: [(4, 0), (3, 1)],
+             7: [(4, 0), (4, 1)], 8: [(4, 0), (4, 1), (2, 2)], 9: [(4, 0), (4, 1), (4, 2), (3, 3)]}
+_UVR = [(0, 0), (1, 0), (1, 1), (0, 1)]
 for s_ in range(10):
-    cm = crack_mat(s_, f"FCrack{s_}", glow=3.0 + s_ * 0.6)
-    Vv, F, U = [], [], []
-    for di in (-2, -1, 0, 1, 2):
-        for dj in (-2, -1, 0, 1, 2):
-            if abs(di) == 2 and abs(dj) == 2:
-                continue
-            x0, y0 = WP.x + di - 0.5, WP.y + dj - 0.5
-            n = len(Vv); Vv += [(x0, y0, 0.004), (x0 + 1, y0, 0.004), (x0 + 1, y0 + 1, 0.004), (x0, y0 + 1, 0.004)]
-            F.append([n, n + 1, n + 2, n + 3]); U += [(0, 0), (1, 0), (1, 1), (0, 1)]
+    Vv, F, U, MI = [], [], [], []
+    for li, (st, rot) in enumerate(FC_LAYERS[s_]):
+        for di in (-2, -1, 0, 1, 2):
+            for dj in (-2, -1, 0, 1, 2):
+                if abs(di) == 2 and abs(dj) == 2:
+                    continue
+                x0, y0 = WP.x + di - 0.5, WP.y + dj - 0.5; z0 = 0.004 + li * 0.002
+                n = len(Vv); Vv += [(x0, y0, z0), (x0 + 1, y0, z0), (x0 + 1, y0 + 1, z0), (x0, y0 + 1, z0)]
+                F.append([n, n + 1, n + 2, n + 3]); U += [_UVR[(q + rot + di + dj) % 4] for q in range(4)]
+                MI.append(st)
     me = bpy.data.meshes.new(f"FloorCrack{s_}"); me.from_pydata(Vv, [], F); me.update()
     uvl = me.uv_layers.new(name="UV")
     for i in range(len(me.loops)):
         uvl.data[i].uv = U[i]
-    me.materials.append(cm)
+    for m_ in FC_MATS:
+        me.materials.append(m_)
+    for pi_, p_ in enumerate(me.polygons):
+        p_.material_index = MI[pi_]
     o = link(bpy.data.objects.new(me.name, me)); hide(o, 0, True)
     FLOOR_CRACK.append(o)
 def crack_stage(objs, f, stage):
@@ -1219,9 +1229,9 @@ f = S("hook")
 show_item(PICK, 0, S("bow") + 9)
 snap(alex, f, loc=AL0, yaw=90); rest(alex, f)
 alex.key(f, arm_r=(-96, 0, -6), body=(6, 0, 0), head=(12, 0, 0), arm_l=(-12, 0, 6))
-crack_stage(CRACKS, f, 3)
+crack_stage(CRACKS, f, 2)          # stages >= 5 are palette PNGs that Blender misreads: stay on 0-4
 pick_swing(f + 3)
-crack_stage(CRACKS, f + 3, 6)
+crack_stage(CRACKS, f + 3, 4)
 # the ore must read as diamond ore on frame 0: a warm key on its camera-facing faces during the hook only
 for ff_, e_ in ((0, 160.0), (E("hook"), 160.0), (S("push"), 35.0)):
     ORE_FILL.data.energy = e_; ORE_FILL.data.keyframe_insert("energy", frame=ff_)
@@ -1316,12 +1326,12 @@ Y_TO_A = near(Y_S2, yaw_to(S2, A3))
 snap(steve, f, loc=S2, yaw=Y_TO_A); rest(steve, f)
 face(steve, f, "smirk")
 hz, hp = head_to(steve, A3 + V((0, 0, 0.9)), base_yaw=Y_TO_A)
-steve.key(f, head=(hp, 6, hz), arm_r=(-62, 0, -12), body=(-5, 0, 6))
+steve.key(f, head=(hp, 6, hz), arm_r=(-62, 0, 10), body=(-5, 0, 6))
 # two little tosses with anticipation (hand dips) and follow-through (hand rises after the catch); hand stays below the chin
 for (ff, up) in ((f + 5, 0.0), (f + 10, 0.32), (f + 15, 0.0), (f + 19, 0.28), (f + 24, 0.0)):
     okey(DIA_S, ff, loc=V((0, 0, up)), rot=(0, 0, (ff - f) * 24))
 for ff, ax in ((3, -54), (6, -74), (10, -64), (15, -60), (17, -53), (19, -73), (24, -60), (26, -55)):
-    steve.key(f + ff, arm_r=(ax, 0, -12))                         # dip (anticipation) -> flick -> catch -> give (follow-through)
+    steve.key(f + ff, arm_r=(ax, 0, 10))                         # dip (anticipation) -> flick -> catch -> give (follow-through)
 okey(DIA_S, f + 25, loc=V((0, 0, 0)), rot=(0, 0, 0))
 steve.key(f + 8, head=(hp - 6, 12, hz), body=(-8, 0, 8))          # leans back, chin up: smug
 steve.key(f + 22, head=(hp - 2, 8, hz), body=(-6, 0, 6))
@@ -1515,7 +1525,7 @@ shot("crack", CAM_CR[0], CAM_CR[1], CAM_CR[0] + _dcr * 0.25, CAM_CR[1], lens0=22
 CRACK_LIGHT = mc.point_light(WP + V((0.0, -0.4, 2.2)), energy=0, color=mc.srgb((0.55, 0.8, 1.0)), name="CrackLight", size=0.8)
 for ff, e in ((0, 0), (S("crack") - 1, 0), (S("crack"), 140), (E("emerge") - 30, 140), (E("emerge") - 29, 0)):
     CRACK_LIGHT.data.energy = e; CRACK_LIGHT.data.keyframe_insert("energy", frame=ff)
-shot_lights("crack", SN2P + V((0, 0, 1.0)), CAM_CR[0], side=1)
+shot_lights("crack", SN2P + V((0, 0, 1.6)), CAM_CR[0], side=1, kmul=1.8)
 
 # ---------------- 11 EMERGE: low angle: the warden digs out of the ground; heartbeat; dark pulse
 f = S("emerge")
