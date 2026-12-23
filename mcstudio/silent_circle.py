@@ -633,6 +633,16 @@ def swim(rig, f0, f1, p0, p1, swim_z=-3.45, period=14):
             kw.update({"arm_r": (-150 + s, 0, 0), "arm_l": (-150 - s, 0, 0)})
         rig.key(f, **kw)
 
+def clear_after(rig, a, b):
+    """remove root location/rotation keys in (a, b] (a fling that would run past its shot)."""
+    ad = rig.root.animation_data
+    if not (ad and ad.action):
+        return
+    for fc in ad.action.fcurves:
+        if fc.data_path in ("location", "rotation_euler"):
+            for k in [k for k in fc.keyframe_points if a < k.co.x <= b][::-1]:
+                fc.keyframe_points.remove(k)
+
 def hand_world(rig, part, off=(0, 0, -27.5)):
     return rig[part].matrix_world @ (V(off) * P)
 
@@ -773,7 +783,7 @@ def face_centre(p):
 CAM_CU = V((0, -1.6, 0.95)); LOOK_CU = V((0, 0, 0.82))      # hook / stumble / final: the same close-up, relative to the baby
 SEC_A = ((-1.5, -10.0, -4.3), (-1.1, 0.0, -4.3))            # wool-vs-stone A/B section framing
 CAM_AMED = ((-2.55, -3.6, 1.25), (-2.5, -0.5, 0.95))         # wool-vs-stone A/B medium framing
-CAM_PRIZE = ((16.0, 6.4, 1.1), (18.9, 3.3, 0.2))         # Alex + lever + diamonds in one frame
+CAM_PRIZE = ((16.1, 6.3, 1.65), (18.95, 3.3, 0.35))         # Alex + lever + diamonds in one frame
 CAM_LEVER = ((16.4, 5.6, 0.85), (18.9, 3.9, 0.25))           # Alex close, diamonds out of frame
 WFACE = ((0.0, -3.45, -8.95), (0.0, -0.6, -8.35))             # warden face, straight on through the cutaway
 
@@ -1023,6 +1033,7 @@ HITB = f + 22
 sonic_boom(HITB, B1 + V((0.1, -0.1, -0.6)), B1 + V((0, 0, 1.3)), n=6, span=5)
 vB.key(HITB - 4, head=(26, 0, 0))
 fling_water(vB, HITB, B1, V((-8.0, 9.0, -2.0)), 5.0, 22, hurt=VH["VB"])
+clear_after(vB, E("bB"), E("bB") + 60)
 ck(f, (-1.7, -0.7, 1.3), (-2.05, 2.4, 1.0), 24)
 ck(HITB, (-1.7, -0.7, 1.3), (-2.1, 2.45, 1.05), 24, "BEZIER")
 ck(E("bB"), (-1.7, -0.7, 1.4), (-5.0, 6.5, 8.0), 24, "BEZIER")
@@ -1040,6 +1051,7 @@ HITC = f + 17
 sonic_boom(HITC, C1 + V((0.1, -0.1, -0.6)), C1 + V((0, 0, 1.3)), n=6, span=5)
 vC.key(HITC - 4, head=(26, 0, 0))
 fling_water(vC, HITC, C1, V((9.0, 3.0, -2.0)), 3.0, 11, hurt=VH["VC"])
+clear_after(vC, E("cC"), E("cC") + 60)
 ck(f, (9.0, -9.5, 5.5), (12.0, -1.0, 9.0), 20, "BEZIER")
 ck(f + 5, (9.0, -9.5, 5.5), (3.6, 4.0, 0.4), 20, "BEZIER")
 ck(E("cC"), (9.0, -9.5, 5.5), (3.6, 4.0, 0.4), 20)
@@ -1059,9 +1071,9 @@ drips(f, E("three"), vC, every=6)
 snap(golem, f, loc=G0, yaw=0); rest(golem, f)
 snap(baby, f, loc=BB0 + V((0.25, -0.35, 0)), yaw=-10); rest(baby, f)
 for k, (dz, f_) in enumerate(((0.0, 20), (0.22, 23), (0.0, 26), (0.2, 29), (0.0, 32))):
-    root(baby, f + f_, loc=BB0 + V((0.25 - 0.125 * min(k, 2), -0.35 + 0.175 * min(k, 2), dz)), yaw=-10 + 3 * k)
+    root(baby, f + f_, loc=BB0 + V((0.25 - 0.125 * min(k, 2), -0.5 + 0.175 * min(k, 2), dz)), yaw=-10 + 3 * k)
 EVENTS.append((f + 20, "baby_happy", None))
-root(baby, f + 36, loc=BB0 - V((0, 0.1, 0)), yaw=0, pitch=-3)
+root(baby, f + 36, loc=BB0 - V((0, 0.24, 0)), yaw=0, pitch=-3)
 baby.key(f + 32, head=(0, 0, 0)); baby.key(E("relief"), head=(-14, 0, 0))
 golem.key(f + 24, head=(0, 0, 0)); golem.key(f + 32, head=(28, 0, 22))
 golem.key(f + 32, arm_l=(0, 0, 0)); golem.key(E("relief"), arm_l=(-5, 0, 2))
@@ -1092,11 +1104,12 @@ root(steve, f + 22, yaw=0)
 sneak_pose(f + 22)
 steve.key(f + 22, arm_r=(0, 0, 0), arm_l=(0, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0))
 SHOVE = f + 25
-steve.key(SHOVE - 3, arm_r=(10, 0, 0)); steve.key(SHOVE, arm_r=(-85, 0, -15)); steve.key(E("shove"), arm_r=(-70, 0, -15))
+steve.key(SHOVE - 3, arm_r=(10, 0, 0)); steve.key(SHOVE, arm_r=(-76, 0, -15)); steve.key(E("shove"), arm_r=(-66, 0, -15))
 EVENTS.append((SHOVE, "baby_hurt", None))
 snap(baby, f, loc=BB, yaw=0); rest(baby, f)
 baby.key(f + 8, head=(8, 0, 0))
-root(baby, SHOVE, loc=BB, pitch=0)
+root(baby, SHOVE - 1, loc=BB, pitch=0)
+root(baby, SHOVE + 2, loc=BB + V((0, -0.12, 0)), pitch=10)
 root(baby, E("shove"), loc=BB + V((0, -0.2, 0)), pitch=14)
 baby.key(SHOVE, leg_r=(0, 0, 0), leg_l=(0, 0, 0), head=(8, 0, 0)); baby.key(E("shove"), leg_r=(-30, 0, 0), leg_l=(20, 0, 0), head=(-10, 0, 0))
 snap(golem, f, loc=G0, yaw=0); rest(golem, f)
@@ -1239,7 +1252,7 @@ shot("boom2", (0.3, -11.5, -4.2), (0.0, 0.0, -4.2), lens0=22)
 
 # ---------------- bye: slow push-in: he looks at the baby, rests his hand on its head, straightens (goodbye)
 f = S("bye")
-TOP = V((BS.x, BS.y, 1.42))
+TOP = V((BS.x, BS.y, 1.46))
 cth = (1.94 - TOP.z) / L_ARM; th = math.degrees(math.acos(cth)); dfw = L_ARM * math.sin(R(th))
 local = V((0.69, -dfw)); wv = V((TOP.x, TOP.y))
 YAW29 = math.degrees(math.atan2(wv.y, wv.x) - math.atan2(local.y, local.x))
@@ -1247,11 +1260,13 @@ snap(golem, f, loc=GC - V((0, 0, 0.03)), yaw=-90); golem.key(f, **SAG)
 snap(baby, f, loc=BS, yaw=0); rest(baby, f); baby.key(f, head=(10, 0, 0))
 golem.key(f + 7, head=(18, 0, 50))
 root(golem, f + 8, yaw=-90); root(golem, f + 17, yaw=YAW29, loc=GC)
-golem.key(f + 17, head=(26, 0, 0), body=(0, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0), arm_l=(6, 0, 0))
-golem.key(f + 27, arm_l=(-th, 0, 0))
+golem.key(f + 17, head=(26, 0, 0), body=(0, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0))
+golem.key(f + 8, arm_l=(6, 0, 0)); golem.key(f + 15, arm_l=(-(th + 28), 0, 0))
+golem.key(f + 22, arm_l=(-(th + 28), 0, 0))
+golem.key(f + 29, arm_l=(-th, 0, 0))
 golem.key(f + 37, arm_l=(-th, 0, 0))
 baby.key(f + 22, head=(-30, 0, 0)); baby.key(f + 28, head=(-22, 0, 0))
-golem.key(f + 39, head=(-8, 0, 0)); golem.key(E("bye"), arm_l=(-8, 0, 0))
+golem.key(f + 39, head=(-8, 0, 0)); golem.key(f + 41, arm_l=(-(th + 22), 0, 0)); golem.key(E("bye"), arm_l=(-(th + 22), 0, 0))
 EVENTS.append((f + 29, "golem_soft", None))
 ck(f, (0.15, -3.05, 1.3), (0.95, -0.1, 1.15), 24, "BEZIER")
 ck(E("bye"), (0.3, -2.6, 1.28), (0.95, -0.1, 1.15), 24, "BEZIER")
@@ -1348,7 +1363,7 @@ shot("bridge", (0.0, -1.0, 1.85), (7.0, 0.25, -0.9), (0.12, -0.97, 1.82), (7.0, 
 f = S("run")
 def bz(x, y):
     return 0.0 if math.hypot(x, y) <= 4.55 else -1.0
-RA, RB = V((4.6, 0.0, 0.0)), V((14.6, 0.0, -1.0))
+RA, RB = V((5.1, 0.0, -1.0)), V((14.8, 0.0, -1.0))
 snap(baby, f, loc=RA, yaw=90)
 walk(baby, f, E("run"), RA, RB, yaw=90, period=6, amp=50, bob=0.06, arms=False, lean=10, zf=bz, ramp=False)
 EVENTS.append((f, "baby_run", 48))
@@ -1368,9 +1383,10 @@ walk(baby, f, f + 8, CH0, CH1, yaw=90, period=8, amp=40, bob=0.05, arms=False, l
 rest(baby, f + 9); baby.key(f + 9, head=(6, 0, 0))
 baby.key(f + 13, head=(14, 0, 8)); baby.key(f + 23, head=(14, 0, 10))
 baby.key(f + 27, head=(4, 0, -55))
-root(baby, f + 28, yaw=90); root(baby, f + 32, yaw=178)
 CH2 = V((16.8, -2.6, -1.0))
-walk(baby, f + 32, E("choice"), CH1, CH2, yaw=178, period=6, amp=50, bob=0.06, arms=False, lean=10, ramp=False, head=(0, 0, 0))
+YS = yaw_to(CH1, CH2)
+root(baby, f + 28, yaw=90); root(baby, f + 32, yaw=YS)
+walk(baby, f + 32, E("choice"), CH1, CH2, yaw=YS, period=6, amp=50, bob=0.06, arms=False, lean=10, ramp=False, head=(0, 0, 0))
 EVENTS.append((f + 32, "baby_run", 13))
 snap(alex, f, loc=AL, yaw=-90); alex.key(f, arm_l=(-30, -75, 0), head=(4, 0, 36), arm_r=(0, 0, 0), body=(0, 0, 0))
 alex.key(f + 28, arm_l=(-30, -75, 0), head=(4, 0, 36)); alex.key(f + 36, arm_l=(0, 0, 0), head=(6, 0, 10))
@@ -1403,7 +1419,9 @@ UP0 = V((12.0, GYP - 0.1, 0))
 hide(golem, f, False)
 snap(golem, f, loc=V((UP0.x, UP0.y, gstep(UP0.x, UP0.y))), yaw=90); rest(golem, f)
 GOL.crack("high", f)
+golem.key(f, arm_r=(-32, 0, -6), arm_l=(-32, 0, 6))
 walk(golem, f + 2, E("emerge"), UP0, GP, yaw=90, period=20, amp=20, bob=0.02, lean=0, zf=gstep, head=(-6, 0, 0), ramp=False, arms=False)
+golem.key(E("emerge"), arm_r=(-32, 0, -6), arm_l=(-32, 0, 6))
 ripple(f + 4, (UP0.x + 0.5, UP0.y), n=3, big=1.2)
 drips(f + 12, E("poppy"), golem, every=3, spread=0.5, top=2.6)
 root(baby, f + 12, pitch=14); root(baby, f + 18, pitch=2)
