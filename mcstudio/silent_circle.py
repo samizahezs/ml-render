@@ -152,7 +152,9 @@ def fl(r):
     """continuous pool-floor top height at radius r (blue wool lining)."""
     if r <= 9.0:
         return -10.0
-    return min(-3.0, -10.0 + 7.0 * (r - 9.0) / 7.9)
+    if r >= 14.6:
+        return -3.0                                  # 1-block-deep ledge along the rim (dark water, golem can stand on it)
+    return -10.0 + 7.0 * (r - 9.0) / 5.6
 def ft_cell(i, j):
     return int(round(fl(math.hypot(i, j))))
 
@@ -770,9 +772,9 @@ def face_centre(p):
 CAM_CU = V((0, -1.6, 0.95)); LOOK_CU = V((0, 0, 0.82))      # hook / stumble / final: the same close-up, relative to the baby
 SEC_A = ((-1.5, -10.0, -4.3), (-1.1, 0.0, -4.3))            # wool-vs-stone A/B section framing
 CAM_AMED = ((-2.55, -3.6, 1.25), (-2.5, -0.5, 0.95))         # wool-vs-stone A/B medium framing
-CAM_PRIZE = ((14.9, -0.3, 0.85), (18.8, 1.9, -0.05))         # Alex + lever + diamonds in one frame
+CAM_PRIZE = ((13.6, 1.2, 1.2), (18.95, 1.95, -0.1))         # Alex + lever + diamonds in one frame
 CAM_LEVER = ((16.4, 4.6, 0.85), (18.9, 2.9, 0.25))           # Alex close, diamonds out of frame
-WFACE = ((0.0, -3.7, -9.25), (0.0, -0.6, -8.55))             # warden face, straight on through the cutaway
+WFACE = ((0.0, -3.45, -8.95), (0.0, -0.6, -8.35))             # warden face, straight on through the cutaway
 
 def gstep(x, y):
     return float(max(ft_cell(int(round(x + dx)), int(round(y + dy))) for dx in (-0.4, 0.4) for dy in (-0.3, 0.3)))
@@ -877,7 +879,7 @@ root(alex, f + 24, yaw=YD); root(alex, f + 31, yaw=-90)
 alex.key(f + 31, arm_r=(-96, 0, 0), head=(-4, 0, 0), body=(0, 0, 0))
 alex.key(E("prize"), arm_r=(-96, 0, 0), head=(-4, 0, 0))
 EVENTS.append((f + 10, "prize", None))
-shot("prize", CAM_PRIZE[0], CAM_PRIZE[1], lens0=28)
+shot("prize", CAM_PRIZE[0], CAM_PRIZE[1], lens0=30)
 
 # ---------------- look: the contestants look at the diamonds... then down at the floor they must stand on
 f = S("look")
@@ -887,7 +889,7 @@ for r_, p in ((vA, A0), (vB, B0), (vC, C0), (steve, S0), (golem, G0), (baby, BB0
 steve.key(f + 4, body=(10, 0, 0), head=(-12, 0, 0)); steve.key(f + 20, body=(10, 0, 0), head=(-12, 0, 0))
 steve.key(f + 26, body=(4, 0, 0), head=(22, 0, 0))
 baby.key(f + 2, head=(-14, 0, 0)); baby.key(f + 18, head=(-14, 0, 0))
-shot("look", (5.4, -2.7, 1.2), (-0.3, 1.0, 0.75), (5.2, -2.55, 1.18), (-0.3, 1.0, 0.75), lens0=20)
+shot("look", (6.8, 1.8, 1.6), (-0.4, 0.9, 0.7), (6.6, 1.78, 1.58), (-0.4, 0.9, 0.7), lens0=22)
 
 # ---------------- wmed: rule A - on WHITE wool, A takes a step: no particle, nothing
 f = S("wmed")
@@ -1315,7 +1317,7 @@ alex.key(f + 9, arm_r=(0, 0, 0), body=(0, 0, 0))
 root(alex, f + 9, yaw=-90); root(alex, f + 15, yaw=YD)
 alex.key(f + 17, arm_r=(-78, 0, 0), head=(10, 0, 0), body=(4, 0, 0))
 alex.key(E("lev3"), arm_r=(-80, 0, 0), head=(8, 0, 0), body=(4, 0, 0))
-shot("lev3", CAM_PRIZE[0], CAM_PRIZE[1], lens0=28)
+shot("lev3", CAM_PRIZE[0], CAM_PRIZE[1], lens0=30)
 
 # ---------------- bridge: behind the baby: the floor flips white under him and a wool bridge rises toward the prize
 f = S("bridge")
@@ -1335,7 +1337,7 @@ RUN0 = f + 21
 BR_ON = V((4.3, 0.0, 0.0))
 walk(baby, RUN0, E("bridge"), BS, BR_ON, yaw=90, period=6, amp=50, bob=0.06, arms=False, lean=10, ramp=False)
 EVENTS.append((RUN0, "baby_run", 15))
-shot("bridge", (-0.9, -1.25, 0.9), (5.5, 0.4, 0.15), (-0.75, -1.2, 0.9), (5.5, 0.4, 0.15), lens0=24)
+shot("bridge", (-0.8, -1.3, 2.3), (7.0, 0.2, -0.9), (-0.65, -1.25, 2.25), (7.0, 0.2, -0.9), lens0=26)
 
 # ---------------- run: tracking alongside the baby across the bridge (he stays big in frame); the stands watch behind
 f = S("run")
@@ -1348,7 +1350,7 @@ EVENTS.append((f, "baby_run", 48))
 for k in range(0, 49, 6):
     ff = min(f + k, E("run")); t = (ff - f) / (E("run") - f)
     bx = RA.x + (RB.x - RA.x) * t
-    ck(ff, (bx - 0.7, -2.35, -0.1), (bx + 0.45, 0.0, -0.45), 24)
+    ck(ff, (bx - 0.7, -2.35, 0.35), (bx + 0.45, 0.0, -0.65), 24)
 for v_, p in ((vA, ST_A), (vB, ST_B), (vC, ST_C)):
     snap(v_, f, loc=p, yaw=0); rest(v_, f)
 snap(steve, f, loc=ST_S, yaw=0); rest(steve, f)
@@ -1374,18 +1376,18 @@ shot("choice", (15.55, -1.95, -0.3), (17.45, 0.45, -0.5), lens0=24)
 f = S("edge")
 snap(baby, f, loc=B_END, yaw=-90, pitch=0); rest(baby, f)
 root(baby, f + 6, pitch=14); baby.key(f, head=(10, 0, 0)); baby.key(f + 8, head=(26, 0, 0)); baby.key(E("edge"), head=(30, 0, 6))
-CAM_EDGE = ((18.3, -4.3, -0.25), (14.3, -3.05, -1.75))
-shot("edge", CAM_EDGE[0], CAM_EDGE[1], V(CAM_EDGE[0]) + V((-0.15, 0.03, 0)), CAM_EDGE[1], lens0=24)
+CAM_EDGE = ((18.2, -5.6, 0.3), (14.86, -2.59, -1.4))
+shot("edge", CAM_EDGE[0], CAM_EDGE[1], V(CAM_EDGE[0]) + V((-0.12, 0.1, 0)), CAM_EDGE[1], lens0=24)
 
 # ---------------- emerge: same framing: ripples, the golem's head breaks the surface; he walks up the slope toward him
 f = S("emerge")
 snap(baby, f, loc=B_END, yaw=-90, pitch=14); baby.key(f, head=(30, 0, 6))
 # golem position for the poppy: right hand (-Y side, facing +X) at the baby's crossed arms; solve x on the stepped floor
-HANDP = V((B_END.x - 0.3, B_END.y, B_END.z + 0.5))
+HANDP = V((B_END.x - 0.3, B_END.y, B_END.z + 0.25))
 GYP = HANDP.y + 0.69
 best = None
 for q in range(0, 160):
-    gx = 14.0 + q * 0.015
+    gx = 13.6 + q * 0.016
     gz = gstep(gx, GYP)
     dz = HANDP.z - (gz + 1.94); dx = HANDP.x - gx
     err = abs(math.hypot(dx, dz) - L_ARM)
@@ -1393,7 +1395,7 @@ for q in range(0, 160):
         best = (err, gx, gz, math.degrees(math.atan2(dx, -dz)))
 _, GPX, GPZ, THP = best
 GP = V((GPX, GYP, GPZ))
-UP0 = V((13.2, GYP - 0.1, 0))
+UP0 = V((12.0, GYP - 0.1, 0))
 hide(golem, f, False)
 snap(golem, f, loc=V((UP0.x, UP0.y, gstep(UP0.x, UP0.y))), yaw=90); rest(golem, f)
 GOL.crack("high", f)
@@ -1405,7 +1407,7 @@ baby.key(f + 12, head=(30, 0, 6)); baby.key(f + 18, head=(4, 0, 0))
 for ff in range(f + 10, E("emerge"), 10):
     EVENTS.append((ff, "golem_step_water", None))
 EVENTS.append((f + 4, "emerge", None))
-shot("emerge", V(CAM_EDGE[0]) + V((-0.15, 0.03, 0)), CAM_EDGE[1], lens0=24)
+shot("emerge", V(CAM_EDGE[0]) + V((-0.12, 0.1, 0)), CAM_EDGE[1], lens0=24)
 
 # ---------------- poppy: side two-shot: golem waist-deep reaches UP with a poppy; the baby takes it; the stands cheer
 f = S("poppy")
@@ -1430,7 +1432,7 @@ for v_, p in ((vA, ST_A), (vB, ST_B), (vC, ST_C)):
         root(v_, fh, loc=p); root(v_, fh + 3, loc=p + V((0, 0, 0.35))); root(v_, fh + 6, loc=p)
 snap(steve, f, loc=ST_S, yaw=0); rest(steve, f); steve.key(f, head=(14, 0, 0))
 EVENTS.append((f + 36, "celebrate", None))
-shot("poppy", (16.05, -6.7, -0.55), (16.15, -3.3, -0.8), lens0=24)
+shot("poppy", (16.0, -7.0, 0.45), (15.8, -3.2, -0.75), lens0=24)
 
 # ---------------- final: rock-steady close-up (= hook framing): baby on white wool with the poppy, calm;
 #                  the golem's cracked arm rests behind him
@@ -1440,7 +1442,7 @@ BACK = V((B_END.x, B_END.y + 0.42, B_END.z + 0.55))
 GYF = BACK.y - 0.69
 best = None
 for q in range(0, 160):
-    gx = 14.0 + q * 0.015
+    gx = 13.6 + q * 0.016
     gz = gstep(gx, GYF)
     dz = BACK.z - (gz + 1.94); dx = BACK.x - gx
     err = abs(math.hypot(dx, dz) - L_ARM)
