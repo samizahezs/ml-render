@@ -773,7 +773,7 @@ def face_centre(p):
 CAM_CU = V((0, -1.6, 0.95)); LOOK_CU = V((0, 0, 0.82))      # hook / stumble / final: the same close-up, relative to the baby
 SEC_A = ((-1.5, -10.0, -4.3), (-1.1, 0.0, -4.3))            # wool-vs-stone A/B section framing
 CAM_AMED = ((-2.55, -3.6, 1.25), (-2.5, -0.5, 0.95))         # wool-vs-stone A/B medium framing
-CAM_PRIZE = ((14.6, 2.6, 0.95), (18.8, 2.7, -0.1))         # Alex + lever + diamonds in one frame
+CAM_PRIZE = ((16.0, 6.4, 1.1), (18.9, 3.3, 0.2))         # Alex + lever + diamonds in one frame
 CAM_LEVER = ((16.4, 5.6, 0.85), (18.9, 3.9, 0.25))           # Alex close, diamonds out of frame
 WFACE = ((0.0, -3.45, -8.95), (0.0, -0.6, -8.35))             # warden face, straight on through the cutaway
 
@@ -868,19 +868,24 @@ ck(f + 36, (2.0, -14.4, 1.0), (0.8, 0.0, -2.2), 21, "BEZIER")
 ck(f + 40, (1.0, -12.4, -1.4), (0.4, 0.0, -3.6), 22, "BEZIER")
 ck(E("est"), (0.0, -10.6, -4.4), (0.0, 0.0, -4.4), 22, "BEZIER")
 
-# ---------------- prize: Alex presents the diamond pile, then sweeps her arm to the platform
+# ---------------- prize: Alex holds up a diamond (the prize), then gestures to the diamond pile beside her
 f = S("prize")
+DIAM = item_obj("DiamondItem", "item/diamond.png", px_size=0.03)
+DIAM.parent = alex["arm_r"]; DIAM.location = V((0, -0.03, -0.66)); DIAM.rotation_mode = "XYZ"
+hide(DIAM, 0, True); hide(DIAM, f, False); hide(DIAM, E("prize") + 1, True)
+def alex_arm_r(ff, ax, **kw):
+    alex.key(ff, arm_r=(ax, 0, 0), **kw)
+    okey(DIAM, ff, rot=(-ax, 0, 0))
 snap(alex, f, loc=AL, yaw=-90); rest(alex, f)
+alex_arm_r(f, -55, head=(0, 0, 0))
+alex_arm_r(f + 6, -158, head=(-14, 0, 0), body=(-3, 0, 0))
+alex_arm_r(f + 18, -156, head=(-12, 0, 0), body=(-3, 0, 0))
+alex_arm_r(f + 25, -70, head=(4, 0, 34), body=(0, 0, 0))
+alex.key(f + 20, arm_l=(0, 0, 0)); alex.key(f + 27, arm_l=(-30, -75, 0)); alex.key(E("prize"), arm_l=(-30, -75, 0), head=(4, 0, 36))
+alex_arm_r(E("prize"), -70)
+EVENTS.append((f + 6, "prize", None))
 YD = yaw_to(AL, DIA)
-root(alex, f + 2, yaw=-90); root(alex, f + 8, yaw=YD)
-alex.key(f + 4, arm_r=(0, 0, 0), head=(0, 0, 0))
-alex.key(f + 10, arm_r=(-78, 0, 0), head=(10, 0, 0), body=(4, 0, 0))
-alex.key(f + 22, arm_r=(-80, 0, 0), head=(10, 0, 0), body=(4, 0, 0))
-root(alex, f + 24, yaw=YD); root(alex, f + 31, yaw=-90)
-alex.key(f + 31, arm_r=(-96, 0, 0), head=(-4, 0, 0), body=(0, 0, 0))
-alex.key(E("prize"), arm_r=(-96, 0, 0), head=(-4, 0, 0))
-EVENTS.append((f + 10, "prize", None))
-shot("prize", CAM_PRIZE[0], CAM_PRIZE[1], lens0=28)
+shot("prize", CAM_PRIZE[0], CAM_PRIZE[1], V(CAM_PRIZE[0]) + V((0.1, -0.1, 0)), CAM_PRIZE[1], lens0=26)
 
 # ---------------- look: the contestants look at the diamonds... then down at the floor they must stand on
 f = S("look")
@@ -1315,10 +1320,9 @@ alex.key(f + 1, arm_r=(-84, 0, 6), body=(4, 0, 0)); alex.key(f + 4, arm_r=(-72, 
 lever_pull(f + 4)
 EVENTS.append((f + 4, "lever", "close"))
 alex.key(f + 9, arm_r=(0, 0, 0), body=(0, 0, 0))
-root(alex, f + 9, yaw=-90); root(alex, f + 15, yaw=YD)
-alex.key(f + 17, arm_r=(-78, 0, 0), head=(10, 0, 0), body=(4, 0, 0))
-alex.key(E("lev3"), arm_r=(-80, 0, 0), head=(8, 0, 0), body=(4, 0, 0))
-shot("lev3", CAM_PRIZE[0], CAM_PRIZE[1], lens0=28)
+alex.key(f + 12, arm_l=(0, 0, 0), head=(0, 0, 0)); alex.key(f + 18, arm_l=(-30, -75, 0), head=(4, 0, 36))
+alex.key(E("lev3"), arm_l=(-30, -75, 0), head=(4, 0, 36))
+shot("lev3", CAM_PRIZE[0], CAM_PRIZE[1], lens0=26)
 
 # ---------------- bridge: behind the baby: the floor flips white under him and a wool bridge rises toward the prize
 f = S("bridge")
@@ -1368,9 +1372,8 @@ root(baby, f + 28, yaw=90); root(baby, f + 32, yaw=178)
 CH2 = V((16.8, -2.6, -1.0))
 walk(baby, f + 32, E("choice"), CH1, CH2, yaw=178, period=6, amp=50, bob=0.06, arms=False, lean=10, ramp=False, head=(0, 0, 0))
 EVENTS.append((f + 32, "baby_run", 13))
-snap(alex, f, loc=AL, yaw=YD); alex.key(f, arm_r=(-80, 0, 0), head=(8, 0, 0), body=(4, 0, 0))
-alex.key(f + 26, arm_r=(-80, 0, 0), head=(8, 0, 0)); alex.key(f + 34, arm_r=(-20, 0, 0), head=(4, 0, -30), body=(0, 0, 0))
-root(alex, f + 30, yaw=YD); root(alex, f + 38, yaw=-150)
+snap(alex, f, loc=AL, yaw=-90); alex.key(f, arm_l=(-30, -75, 0), head=(4, 0, 36), arm_r=(0, 0, 0), body=(0, 0, 0))
+alex.key(f + 28, arm_l=(-30, -75, 0), head=(4, 0, 36)); alex.key(f + 36, arm_l=(0, 0, 0), head=(6, 0, 10))
 shot("choice", (15.55, -1.95, -0.3), (17.45, 0.45, -0.5), lens0=24)
 
 # ---------------- edge: over the baby's shoulder: he leans over the edge, staring into still, dark water. Nothing.
@@ -1417,7 +1420,7 @@ snap(golem, f, loc=GP, yaw=90); rest(golem, f)
 golem.key(f, head=(-10, 0, 0))
 golem.key(f + 4, arm_r=(0, 0, 0))
 golem.key(f + 12, arm_r=(-THP, 0, 0), head=(-14, 0, 0))
-POPPY_G.parent = golem["arm_r"]; POPPY_G.location = V((0, -1.5, -31.0)) * P; POPPY_G.rotation_euler = (R(THP), 0, 0)
+POPPY_G.parent = golem["arm_r"]; POPPY_G.location = V((0, -1.5, -31.0)) * P; POPPY_G.rotation_mode = "ZYX"; POPPY_G.rotation_euler = (R(THP), 0, R(90))
 hide(POPPY_G, f + 9, False); hide(POPPY_G, f + 34, True)
 EVENTS.append((f + 9, "poppy", None))
 root(baby, f + 24, pitch=0); root(baby, f + 30, pitch=12); root(baby, f + 38, pitch=0)
@@ -1426,6 +1429,7 @@ POPPY_B.parent = baby["arms"]; POPPY_B.location = V((0, -3.4, -3.0)) * P; POPPY_
 hide(POPPY_B, f + 34, False)
 EVENTS.append((f + 34, "take", None))
 golem.key(f + 40, arm_r=(-THP, 0, 0)); golem.key(f + 50, arm_r=(0, 0, 0), head=(-12, 0, 0))
+root(baby, f + 42, yaw=-90); root(baby, f + 50, yaw=-30)
 for v_, p in ((vA, ST_A), (vB, ST_B), (vC, ST_C)):
     snap(v_, f, loc=p, yaw=0); rest(v_, f)
     for k in range(4):
