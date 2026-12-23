@@ -173,21 +173,16 @@ for i in range(-30, 31):
             for k in range(deep, -1):
                 W[(i, j, k)] = ("white_wool" if r < 18.2 else "grass") if k == -2 else "dirt"
 # stands: white wool tiers on the NE rim
-STAND_A0, STAND_A1 = 44.0, 76.0
-for i in range(0, 27):
-    for j in range(0, 27):
-        r = math.hypot(i, j); a = math.degrees(math.atan2(j, i))
-        if STAND_A0 <= a <= STAND_A1 and 18.2 <= r < 21.2:
-            tier = int(r - 18.2)
-            for k in range(-1, tier):
-                W[(i, j, k)] = "white_wool"
-def stand_pos(angle, tier):
-    r = 18.7 + tier
-    return V((r * math.cos(R(angle)), r * math.sin(R(angle)), float(tier) if tier > 0 else 0.0))
+for i in range(8, 15):
+    for j in (18, 19, 20):
+        for k in range(-1, j - 18):
+            W[(i, j, k)] = "white_wool"
+def stand_pos(x, tier):
+    return V((x, 18.0 + tier, float(tier)))
 # Alex's booth: counter, posts, back wall, roof; diamond pile beside it
 for j in (4, 5, 6):
     W[(18, j, -1)] = "white_wool"
-for c in ((18, 2, -1), (19, 2, -1), (18, 1, -1), (19, 1, -1), (19, 1, 0)):
+for c in ((18, 2, -1), (19, 2, -1), (18, 1, -1), (19, 1, -1)):
     W[c] = "diamond"
 
 NEAR = {c: b for c, b in W.items() if c[1] <= -2}
@@ -387,7 +382,7 @@ def vibration(f, src, section=False, big=False, dur=18, wy=-0.6):
     if section:
         src = V((src.x, -1.65, src.z)); tgt = V((0.0, -1.65, -8.0))
     lift = src + V((0, 0, 0.35))
-    size = (0.8 if big else 0.55) * (1.8 if section else 1.0)
+    size = (0.8 if big else 0.55) * (1.8 if section else 1.4)
     for k, (delay, sc_) in enumerate(((0, 1.0), (2, 0.7), (4, 0.45))):
         o = sprite("Vib", VIB_MAT, size, vfrac=18 / 126)
         keys = [(f - 1 + delay, src, 0.0), (f + delay, src, sc_), (f + 3 + delay, lift, sc_)]
@@ -714,15 +709,15 @@ A0, A1, A2, A3 = V((-2.5, -0.6, 0)), V((-2.2, -0.6, 0)), V((-2.0, -0.45, 0)), V(
 B0, B1 = V((-2.0, 2.4, 0)), V((-2.25, 2.6, 0))
 C0, C1 = V((3.0, -0.4, 0)), V((3.0, -0.1, 0))
 S0 = V((-0.6, 3.4, 0))
-S11 = V((-0.5, 2.4, 0))
-SB = V((2.25, 1.1, 0))
-SP = V((-1.42, 0.15, 0))
+S11 = V((-0.8, 2.55, 0))
+SB = V((2.25, 1.2, 0))
+SP = V((-1.55, 0.15, 0))
 GC = V((0, 0, 0))
 AL = V((18.95, 5.0, -1))
 B_END = V((16.75, -3.45, -1.0))
-ST_A, ST_B, ST_C, ST_S = stand_pos(56, 0), stand_pos(63, 1), stand_pos(50, 1), stand_pos(59, 2)
+ST_A, ST_B, ST_C, ST_S = stand_pos(9.6, 0), stand_pos(10.6, 1), stand_pos(11.7, 0), stand_pos(12.4, 2)
 def face_centre(p):
-    return yaw_to(p, (0, 0, 0))
+    return 0.0
 CAM_CU = V((0, -1.6, 0.95)); LOOK_CU = V((0, 0, 0.82))      # shots 1 / 18 / 36: the same close-up, relative to the baby
 
 # ================================================================== STORY
@@ -795,8 +790,8 @@ ck(S(4) - 1, (0.0, -10.6, -4.4), (0.0, 0.0, -4.4), 22, "BEZIER")
 f4 = S(4)
 snap(alex, f4, loc=AL, yaw=-90); rest(alex, f4)
 alex.key(f4 + 4, head=(8, 0, 0), arm_r=(0, 0, 0))
-alex.key(f4 + 10, arm_r=(-62, 0, 8), head=(14, 0, 0), body=(6, 0, 0))
-alex.key(f4 + 13, arm_r=(-48, 0, 8))
+alex.key(f4 + 10, arm_r=(-72, 0, 8), head=(14, 0, 0), body=(6, 0, 0))
+alex.key(f4 + 13, arm_r=(-58, 0, 8))
 lever_pull(f4 + 13)
 EVENTS.append((f4 + 13, "lever", None))
 alex.key(f4 + 20, arm_r=(0, 0, 0), body=(0, 0, 0), head=(0, 0, 0))
@@ -926,7 +921,7 @@ ck(S(15) - 1, (9.0, -9.5, 5.5), (3.6, 4.0, 0.4), 20)
 f15 = S(15)
 sun_warm(f15 - 1, False); sun_warm(f15, True); sun_warm(S(16) - 1, True); sun_warm(S(16), False)
 snap(alex, f15, loc=AL, yaw=-90); rest(alex, f15)
-alex.key(f15 + 1, arm_r=(-62, 0, 8), body=(6, 0, 0)); alex.key(f15 + 4, arm_r=(-48, 0, 8))
+alex.key(f15 + 1, arm_r=(-72, 0, 8), body=(6, 0, 0)); alex.key(f15 + 4, arm_r=(-58, 0, 8))
 lever_pull(f15 + 4)
 EVENTS.append((f15 + 4, "lever", None))
 alex.key(f15 + 10, arm_r=(0, 0, 0), body=(0, 0, 0))
@@ -939,17 +934,17 @@ snap(baby, f15, loc=BB0 + V((0.25, -0.35, 0)), yaw=-10); rest(baby, f15)
 for k, (dz, f_) in enumerate(((0.0, 22), (0.22, 25), (0.0, 28), (0.2, 31), (0.0, 34))):
     root(baby, f15 + f_, loc=BB0 + V((0.25 - 0.125 * min(k, 2), -0.35 + 0.175 * min(k, 2), dz)), yaw=-10 + 3 * k)
 EVENTS.append((f15 + 22, "baby_happy", None))
-root(baby, f15 + 38, loc=BB0, yaw=0, pitch=-5)
+root(baby, f15 + 38, loc=BB0 - V((0, 0.05, 0)), yaw=0, pitch=-3)
 baby.key(f15 + 34, head=(0, 0, 0)); baby.key(f15 + 40, head=(-14, 0, 0))
 golem.key(f15 + 26, head=(0, 0, 0)); golem.key(f15 + 34, head=(28, 0, 22))
-golem.key(f15 + 34, arm_l=(0, 0, 0)); golem.key(f15 + 40, arm_l=(-7, 0, 2))
-ck(f15, (-1.2, 0.3, 1.1), (1.8, 1.3, 0.9), 22, "BEZIER")
-ck(S(16) - 1, (-0.8, 0.43, 1.08), (1.8, 1.3, 0.9), 22, "BEZIER")
+golem.key(f15 + 34, arm_l=(0, 0, 0)); golem.key(f15 + 40, arm_l=(-5, 0, 2))
+ck(f15, (-2.0, 0.0, 1.3), (1.8, 1.3, 1.2), 22, "BEZIER")
+ck(S(16) - 1, (-1.6, 0.15, 1.28), (1.8, 1.3, 1.2), 22, "BEZIER")
 
 # ---------------- S16 (546-581) high wide: lever again, floor back to grey; three left
 f16 = S(16)
 snap(alex, f16, loc=AL, yaw=-90); rest(alex, f16)
-alex.key(f16 + 1, arm_r=(-62, 0, 8)); alex.key(f16 + 4, arm_r=(-48, 0, 8)); alex.key(f16 + 10, arm_r=(0, 0, 0))
+alex.key(f16 + 1, arm_r=(-72, 0, 8)); alex.key(f16 + 4, arm_r=(-58, 0, 8)); alex.key(f16 + 10, arm_r=(0, 0, 0))
 lever_pull(f16 + 4)
 EVENTS.append((f16 + 4, "lever", None))
 flip(f16 + 8, True)
@@ -1025,10 +1020,10 @@ shot(21, (0.75, -1.3, 0.3), (-0.22, 0.0, 0.32), lens0=24)
 # ---------------- S22 (762-791) low CU warden: roars upward, at the golem
 f22 = S(22)
 rest(warden, f22); warden.key(f22, head=(-36, 0, 0))
-warden_roar(f22 + 2, n=22, look=(-40, 0, 0))
+warden_roar(f22 + 2, n=22, look=(-24, 0, 0))
 EVENTS.append((f22 + 2, "roar", None))
 GLOW_OVERRIDE += [(f22 + 2, 3.0), (f22 + 8, 12.0), (f22 + 26, 10.0)]
-shot(22, (-0.8, -2.35, -10.2), (0.0, -0.6, -8.3), lens0=18)
+shot(22, (-1.9, -2.35, -10.8), (0.0, -0.75, -8.2), lens0=16)
 
 # ---------------- S23 (792-821) SECTION wide: the boom rises through the floor and hits the golem
 f23 = S(23)
@@ -1111,7 +1106,7 @@ shot(28, (0.3, -11.5, -4.2), (0.0, 0.0, -4.2), lens0=22)
 # ---------------- S29 (1002-1055) slow push-in: he looks at the baby, rests his hand on its head, straightens
 f29 = S(29)
 L_ARM = 1.74
-TOP = V((BS.x, BS.y, 1.26))
+TOP = V((BS.x, BS.y, 1.33))
 cth = (1.94 - TOP.z) / L_ARM; th = math.degrees(math.acos(cth)); dfw = L_ARM * math.sin(R(th))
 local = V((0.69, -dfw)); wv = V((TOP.x, TOP.y))
 YAW29 = math.degrees(math.atan2(wv.y, wv.x) - math.atan2(local.y, local.x))
@@ -1137,7 +1132,7 @@ walk(golem, f30 + 8, f30 + 24, GC, EDGE, yaw=0, period=16, amp=22, bob=0.02, lea
 for ff in (f30 + 12, f30 + 16, f30 + 20, f30 + 24):
     EVENTS.append((ff, "golem_step", None))
 FALL = f30 + 25
-for k, (dy, dz, pitch) in enumerate(((0.0, 0.0, 0), (-0.75, -0.25, 10), (-1.2, -0.9, 16), (-1.45, -2.0, 18), (-1.6, -3.2, 14))):
+for k, (dy, dz, pitch) in enumerate(((0.0, 0.0, 0), (-0.85, -0.2, 10), (-1.35, -0.8, 16), (-1.6, -2.0, 18), (-1.7, -3.2, 14))):
     root(golem, FALL + k * 2, loc=EDGE + V((0.05 * k, dy, dz)), pitch=pitch)
 golem.key(FALL + 2, leg_r=(-30, 0, 0), leg_l=(10, 0, 0), arm_r=(-30, 0, 0), arm_l=(-30, 0, 0))
 splash(FALL + 5, EDGE + V((0.15, -1.2, 0)), big=1.5)
@@ -1164,7 +1159,7 @@ ck(S(32) - 1, BS + V((0, -1.35, 0.97)), BS + V((0, 0, 0.9)), 24, "BEZIER")
 #                  the baby runs across, past the diamonds, to the pool edge
 f32 = S(32)
 snap(alex, f32, loc=AL, yaw=-90); rest(alex, f32)
-alex.key(f32 + 1, arm_r=(-62, 0, 8), body=(6, 0, 0)); alex.key(f32 + 4, arm_r=(-48, 0, 8)); alex.key(f32 + 10, arm_r=(0, 0, 0), body=(0, 0, 0))
+alex.key(f32 + 1, arm_r=(-72, 0, 8), body=(6, 0, 0)); alex.key(f32 + 4, arm_r=(-58, 0, 8)); alex.key(f32 + 10, arm_r=(0, 0, 0), body=(0, 0, 0))
 lever_pull(f32 + 4)
 EVENTS.append((f32 + 4, "lever", None))
 flip(f32 + 7, False, stagger=2)
@@ -1183,14 +1178,14 @@ def bz(x, y):
 walk_path(baby, RUN0, S(33) - 2, [BS, V((4.2, 0.0, 0)), V((16.6, 0.0, -1)), V((16.9, -1.1, -1))], period=6, amp=50, bob=0.06,
           arms=False, lean=10, zf=bz)
 EVENTS.append((RUN0, "baby_run", None))
-shot(32, (25.5, 7.5, 2.4), (13.0, 0.0, -0.8), lens0=28)
+shot(32, (-0.8, -0.9, 2.0), (14.0, 0.0, -0.6), lens0=24)
 
 # ---------------- S33 (1200-1241) low at water level: the baby leans over the edge, staring at still dark water
 f33 = S(33)
 snap(baby, f33, loc=B_END, yaw=-90, pitch=16); rest(baby, f33)
 baby.key(f33, head=(26, 0, 0)); baby.key(f33 + 30, head=(30, 0, 6))
-CAM33 = ((14.4, -8.6, -1.5), (14.8, -3.0, -1.1))
-shot(33, CAM33[0], CAM33[1], lens0=22)
+CAM33 = ((13.1, -10.0, -1.5), (14.5, -3.1, -1.1))
+shot(33, CAM33[0], CAM33[1], lens0=28)
 
 # ---------------- S34 (1242-1283) same framing: ripples, the golem's head rises; he walks up the slope, dripping
 f34 = S(34)
@@ -1209,7 +1204,7 @@ baby.key(f34 + 10, head=(30, 0, 6)); baby.key(f34 + 16, head=(-8, 0, 0))
 for ff in range(f34 + 12, S(35), 10):
     EVENTS.append((ff, "golem_step_water", None))
 EVENTS.append((f34 + 6, "emerge", None))
-shot(34, CAM33[0], CAM33[1], lens0=22)
+shot(34, CAM33[0], CAM33[1], lens0=28)
 
 # ---------------- S35 (1284-1343) two-shot: poppy hand-off; villagers hop in the stands; Steve stands soaked
 f35 = S(35)
@@ -1244,7 +1239,7 @@ for v_, p in ((vA, ST_A), (vB, ST_B), (vC, ST_C)):
 snap(steve, f35, loc=ST_S, yaw=face_centre(ST_S)); rest(steve, f35); steve.key(f35, head=(14, 0, 0))
 drips(f35, S(36), steve, every=4)
 EVENTS.append((f35 + 36, "celebrate", None))
-shot(35, (15.9, -7.6, 0.0), (15.8, -3.0, -0.5), lens0=24)
+shot(35, (15.7, -6.6, -0.2), (15.7, -3.0, -0.5), lens0=24)
 
 # ---------------- S36 (1344-1478) rock-steady 4.5 s close-up (= shot 1 framing): baby on white wool with the poppy,
 #                  calm; the golem's cracked arm rests behind him
@@ -1401,7 +1396,12 @@ def audit():
             c = sum(vs, V((0, 0, 0))) / max(1, len(vs))
             vs = [c + (v - c) * shrink for v in vs]
         return BVHTree.FromPolygons(vs, [p.vertices[:] for p in me.polygons]), vs
-    wt = [tree(world_far, None)[0], tree(world_near, None)[0]]
+    def solid_tree(ob):
+        me = ob.data; mw = ob.matrix_world
+        wi = [i for i, m in enumerate(me.materials) if m and m.name.startswith("Water")]
+        vs = [mw @ v.co for v in me.vertices]
+        return BVHTree.FromPolygons(vs, [p.vertices[:] for p in me.polygons if p.material_index not in wi])
+    wt = [solid_tree(world_far), solid_tree(world_near)]
     hits = {}
     for f in range(START, END + 1, int(os.getenv("STEP") or 1)):
         sc.frame_set(f)
