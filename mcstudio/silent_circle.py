@@ -412,6 +412,8 @@ def vibration(f, src, section=False, big=False, dur=18, wy=-0.6, carry=False):
         keys.append((f + dur + delay + 1, tgt, 0.0))
         if not carry and keys[-1][0] >= nxt - 1:
             keys = [k for k in keys if k[0] < nxt - 1]
+            if len(keys) < 2:
+                continue
             keys.append((nxt - 1, keys[-1][1], 0.0))
         sprite_path(o, keys)
     EVENTS.append((f, "vibration", tuple(src)))
@@ -1100,13 +1102,13 @@ ck(S("stumble"), BS + CAM_CU, BS + LOOK_CU, 24); ck(E("stumble"), BS + CAM_CU, B
 # ---------------- gwalk: the golem looks at the baby, at the floor, walks to the exact centre
 f = S("gwalk")
 snap(golem, f, loc=G0, yaw=0); rest(golem, f)
-golem.key(f, head=(16, 0, 32)); golem.key(f + 7, head=(16, 0, 32)); golem.key(f + 12, head=(34, 0, 0))
+golem.key(f, head=(16, 0, 32)); golem.key(f + 6, head=(16, 0, 32)); golem.key(f + 10, head=(34, 0, 0))
 yw = yaw_to(G0, GC)
-root(golem, f + 12, yaw=0); root(golem, f + 15, yaw=yw)
-walk(golem, f + 15, f + 28, G0, GC, yaw=yw, period=14, amp=20, bob=0.02, lean=0, head=(20, 0, 0), ramp=False)
-EVENTS.append((f + 21, "golem_step", None)); EVENTS.append((f + 28, "golem_step", None))
-vibration(f + 29, GC + V((0.25, -0.1, 0.05)), dur=10)
-root(golem, f + 30, yaw=0)
+root(golem, f + 9, yaw=0); root(golem, f + 12, yaw=yw)
+walk(golem, f + 12, f + 24, G0, GC, yaw=yw, period=12, amp=20, bob=0.02, lean=0, head=(20, 0, 0), ramp=False)
+EVENTS.append((f + 18, "golem_step", None)); EVENTS.append((f + 24, "golem_step", None))
+vibration(f + 25, GC + V((0.25, -0.1, 0.05)), dur=10)
+root(golem, f + 27, yaw=0)
 snap(baby, f, loc=BS, yaw=0); baby.key(f, head=(26, 0, 4))
 shot("gwalk", (1.5, -2.8, 0.45), (0.35, 0.8, 1.6), lens0=22)
 
