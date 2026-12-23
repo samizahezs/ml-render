@@ -191,7 +191,7 @@ for i in range(-13, 1):
         carve(i, i, j, j, 0, max(2, top))
 # far tunnel: diagonal (WNW) along the arrow's line, then turning north (the warden leaves this way)
 def far_jc(i):
-    return -2.6 + (-3 - i) * (-0.425)
+    return -2.6 + (-3 - i) * 0.425
 for i in range(-22, -13):
     jc = int(round(far_jc(i)))
     carve(i, i, jc - 1, jc + 1, 0, 3)
@@ -1134,7 +1134,7 @@ ALX = V((-3.0, -2.6, 0.0))                  # Alex's hiding spot in the Deep Dar
 STOP1 = V((-6.0, 0.35, 0.0))
 NEAR2 = V((-6.35, -1.45, 0.0))
 SN2P = V((-7.0, -2.0, 0.5))                 # standing on SN2
-W2 = V(SN2P.x, SN2P.y, 0) + (V((WP.x, WP.y, 0)) - V((SN2P.x, SN2P.y, 0))).normalized() * 1.12
+W2 = V((SN2P.x, SN2P.y, 0)) + (V((WP.x, WP.y, 0)) - V((SN2P.x, SN2P.y, 0))).normalized() * 1.12
 TGT = V((-22.47, far_jc(-22.47), 1.5))      # the arrow's wall
 TUN_IN = V((-13.2, 1.9, 0.0)); TUN_DEEP = V((-15.6, 2.95, 0.0))
 AF = V((99.2, 7.4, 0.0)); SF = V((101.0, 7.6, 0.0))
