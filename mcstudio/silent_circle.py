@@ -140,10 +140,10 @@ def ft_cell(i, j):
     return int(round(fl(math.hypot(i, j))))
 
 W = {}
-for i in range(-26, 27):
-    for j in range(-26, 27):
+for i in range(-30, 31):
+    for j in range(-30, 31):
         r = math.hypot(i, j)
-        if r > 26.5:
+        if r > 29.5:
             continue
         if in_disk(i, j):
             edge = any(not in_disk(i + a, j + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
@@ -187,9 +187,6 @@ def stand_pos(angle, tier):
 # Alex's booth: counter, posts, back wall, roof; diamond pile beside it
 for j in (4, 5, 6):
     W[(18, j, -1)] = "white_wool"
-for (i, j) in ((18, 3), (18, 7)):
-    for k in (-1, 0):
-        W[(i, j, k)] = "white_wool"
 for c in ((18, 2, -1), (19, 2, -1), (18, 1, -1), (19, 1, -1), (19, 1, 0)):
     W[c] = "diamond"
 
@@ -390,7 +387,7 @@ def vibration(f, src, section=False, big=False, dur=18, wy=-0.6):
     if section:
         src = V((src.x, -1.65, src.z)); tgt = V((0.0, -1.65, -8.0))
     lift = src + V((0, 0, 0.35))
-    size = 0.8 if big else 0.55
+    size = (0.8 if big else 0.55) * (1.8 if section else 1.0)
     for k, (delay, sc_) in enumerate(((0, 1.0), (2, 0.7), (4, 0.45))):
         o = sprite("Vib", VIB_MAT, size, vfrac=18 / 126)
         keys = [(f - 1 + delay, src, 0.0), (f + delay, src, sc_), (f + 3 + delay, lift, sc_)]
@@ -880,10 +877,10 @@ steve.key(f11 + 28, arm_r=(0, 0, 0), arm_l=(0, 0, 0))
 sneak_pose(f11 + 29); sneak_pose(f11 + 33, hz=32); sneak_pose(f11 + 35, hz=34)
 for r_ in (vB, vC, baby):
     r_.key(f11, head=(0, 0, 0))
-ck(f11, (-1.9, 1.0, 0.55), (-0.55, 3.1, 0.15), 24, "BEZIER")
-ck(f11 + 12, (-1.9, 1.0, 0.55), (-0.55, 2.9, 0.2), 24, "BEZIER")
-ck(f11 + 27, (-1.9, 1.0, 0.6), (-0.5, 2.45, 1.3), 24, "BEZIER")
-ck(S(12) - 1, (-1.9, 1.0, 0.6), (-0.5, 2.45, 1.32), 24, "BEZIER")
+ck(f11, (-1.6, 0.7, 0.55), (-0.55, 3.1, 0.15), 24, "BEZIER")
+ck(f11 + 12, (-1.6, 0.7, 0.55), (-0.55, 2.9, 0.2), 24, "BEZIER")
+ck(f11 + 27, (-1.6, 0.7, 0.6), (-0.5, 2.45, 1.3), 24, "BEZIER")
+ck(S(12) - 1, (-1.6, 0.7, 0.6), (-0.5, 2.45, 1.32), 24, "BEZIER")
 
 # ---------------- S12 (414-443) low CU golem: his eyes follow Steve, brow lowers
 f12 = S(12)
@@ -946,8 +943,8 @@ root(baby, f15 + 38, loc=BB0, yaw=0, pitch=-5)
 baby.key(f15 + 34, head=(0, 0, 0)); baby.key(f15 + 40, head=(-14, 0, 0))
 golem.key(f15 + 26, head=(0, 0, 0)); golem.key(f15 + 34, head=(28, 0, 22))
 golem.key(f15 + 34, arm_l=(0, 0, 0)); golem.key(f15 + 40, arm_l=(-7, 0, 2))
-ck(f15, (-1.35, -0.95, 1.15), (1.9, 1.3, 0.88), 22, "BEZIER")
-ck(S(16) - 1, (-0.85, -0.6, 1.1), (1.9, 1.3, 0.88), 22, "BEZIER")
+ck(f15, (-1.2, 0.3, 1.1), (1.8, 1.3, 0.9), 22, "BEZIER")
+ck(S(16) - 1, (-0.8, 0.43, 1.08), (1.8, 1.3, 0.9), 22, "BEZIER")
 
 # ---------------- S16 (546-581) high wide: lever again, floor back to grey; three left
 f16 = S(16)
@@ -1031,7 +1028,7 @@ rest(warden, f22); warden.key(f22, head=(-36, 0, 0))
 warden_roar(f22 + 2, n=22, look=(-40, 0, 0))
 EVENTS.append((f22 + 2, "roar", None))
 GLOW_OVERRIDE += [(f22 + 2, 3.0), (f22 + 8, 12.0), (f22 + 26, 10.0)]
-shot(22, (-2.2, -2.3, -10.6), (0.0, -0.6, -8.6), lens0=16)
+shot(22, (-0.8, -2.35, -10.2), (0.0, -0.6, -8.3), lens0=18)
 
 # ---------------- S23 (792-821) SECTION wide: the boom rises through the floor and hits the golem
 f23 = S(23)
@@ -1186,14 +1183,14 @@ def bz(x, y):
 walk_path(baby, RUN0, S(33) - 2, [BS, V((4.2, 0.0, 0)), V((16.6, 0.0, -1)), V((16.9, -1.1, -1))], period=6, amp=50, bob=0.06,
           arms=False, lean=10, zf=bz)
 EVENTS.append((RUN0, "baby_run", None))
-shot(32, (22.8, 7.8, 1.6), (10.0, -1.0, -1.2), lens0=24)
+shot(32, (25.5, 7.5, 2.4), (13.0, 0.0, -0.8), lens0=28)
 
 # ---------------- S33 (1200-1241) low at water level: the baby leans over the edge, staring at still dark water
 f33 = S(33)
 snap(baby, f33, loc=B_END, yaw=-90, pitch=16); rest(baby, f33)
 baby.key(f33, head=(26, 0, 0)); baby.key(f33 + 30, head=(30, 0, 6))
-CAM33 = ((12.5, -10.0, -1.6), (14.5, -3.4, -1.2))
-shot(33, CAM33[0], CAM33[1], lens0=24)
+CAM33 = ((14.4, -8.6, -1.5), (14.8, -3.0, -1.1))
+shot(33, CAM33[0], CAM33[1], lens0=22)
 
 # ---------------- S34 (1242-1283) same framing: ripples, the golem's head rises; he walks up the slope, dripping
 f34 = S(34)
@@ -1212,7 +1209,7 @@ baby.key(f34 + 10, head=(30, 0, 6)); baby.key(f34 + 16, head=(-8, 0, 0))
 for ff in range(f34 + 12, S(35), 10):
     EVENTS.append((ff, "golem_step_water", None))
 EVENTS.append((f34 + 6, "emerge", None))
-shot(34, CAM33[0], CAM33[1], lens0=24)
+shot(34, CAM33[0], CAM33[1], lens0=22)
 
 # ---------------- S35 (1284-1343) two-shot: poppy hand-off; villagers hop in the stands; Steve stands soaked
 f35 = S(35)
