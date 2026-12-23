@@ -49,7 +49,7 @@ def build(events):
                 nm = f"block/sculk/step{nxt('sk', 6)}" if info["x"] < 1 else f"step/stone{nxt('st', 6)}"
             else:
                 nm = f"step/grass{nxt('gr', 6)}"
-            s(f, nm, 0.55 if info.get("run") else 0.4)
+            s(f, nm, 0.12 if info.get("sneak") else (0.55 if info.get("run") else 0.4))
         elif kind == "sneak_down":
             pass
         elif kind == "sensor":
@@ -117,7 +117,6 @@ def build(events):
     s(S["rise"] + 10, "block/pointed_dripstone/drip_water3", 0.35)
     s(S["wide"], "ambient/cave/cave13", 0.45, dur=(S["mouth"] - S["wide"]) / 30.0)
     s(S["emerge"] + 20, "ambient/cave/cave7", 0.4, dur=6.0)
-    s(S["mouth"] + 2, "ambient/underwater/exit1", 0.0)
 
 if __name__ == "__main__":
     ev, sdir, out = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]

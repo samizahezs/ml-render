@@ -592,7 +592,7 @@ def sprite_path(o, keys):
 def cut_after(f):
     return min([c for c in CUTS if c > f] or [TOTAL])
 
-def shriek(name, f, rings=5, long=False, sfx=True):
+def shriek(name, f, rings=5, long=False, sfx=True, sound=True):
     s = SHRIEKERS[name]
     dur = 46 if long else 30
     for ff, e, le in ((f - 1, 0.8, 0), (f, 9.0, 140), (f + 6, 5.0, 90), (f + 12, 9.0, 140), (f + dur, 6.0, 80), (f + dur + 8, 0.8, 0)):
@@ -626,7 +626,7 @@ def shriek(name, f, rings=5, long=False, sfx=True):
         if keys[-1][2] > 0:
             keys.append((nxt, keys[-1][1], 0.0))
         sprite_path(o, keys)
-    if sfx:
+    if sfx and sound:
         EVENTS.append((f, "shriek", {"name": name, "long": long}))
 
 VIB_MAT = mc.material(["particle/vibration.png"], alpha=True, emission=9.0)
@@ -918,6 +918,8 @@ def sneak_walk(rig, f0, f1, p0, p1, yaw=None, head=None, arm_r=None, arm_l=None)
         yaw = near(yaw_of(rig) if rig.name in _root else 0, yaw_to(p0, p1))
     period = 18
     frames = list(range(f0, f1, 4)) + [f1]
+    for fs in range(f0 + 4, f1, 9):
+        EVENTS.append((fs, "step", {"rig": rig.name, "x": round(p0.x, 2), "sneak": True}))
     for f in frames:
         t = (f - f0) / max(1, f1 - f0)
         pos = p0.lerp(p1, t); pos.z = p0.z + (p1.z - p0.z) * t - 0.08
@@ -991,7 +993,8 @@ def area(name, loc, size, energy, color, look=None):
         o.rotation_euler = (V(look) - V(loc)).to_track_quat("-Z", "Y").to_euler()
     return o
 # room A ambience: warm bounce from the torch side, cool spill from the Deep Dark tunnel
-area("A_amb", (12.0, -0.5, 4.6), 7.0, 130, (1.0, 0.82, 0.64), look=(12.0, -0.5, 0.0))
+area("A_amb", (12.0, -0.5, 4.6), 7.0, 210, (1.0, 0.82, 0.64), look=(12.0, -0.5, 0.0))
+mc.point_light((13.9, 1.25, 1.55), energy=35, color=mc.srgb((1.0, 0.7, 0.42)), name="OreFill", size=0.4)
 mc.point_light((6.0, 0.0, 1.5), energy=70, color=mc.srgb((0.2, 0.72, 0.95)), name="TunnelGlow", size=0.8)
 mc.point_light((1.5, 0.0, 1.2), energy=90, color=mc.srgb((0.15, 0.7, 0.95)), name="TunnelGlow2", size=0.8)
 # Deep Dark: dim soul-blue sky glow from the dome + scattered sculk glows near the floor
@@ -1097,6 +1100,7 @@ for n, _ in SHOT_LIST:
 DARK.outputs[0].default_value = 0.0; DARK.outputs[0].keyframe_insert("default_value", frame=0)
 DARK_KEYS = []
 def darkness(f, peak=0.82, dur=18):
+    peak = min(0.95, peak + 0.12)
     """Darkness effect: brief whole-frame dark pulse (ease in fast, hold, ease out)."""
     nxt = cut_after(f) - 1
     for ff, v in ((f - 1, 0.0), (f + 4, peak), (f + 4 + dur // 3, peak * 0.9), (f + dur, 0.0)):
@@ -1194,8 +1198,8 @@ def pick_swing(f_strike, wind_from=None):
     if wind_from is not None:
         alex.key(wind_from, arm_r=(-150, 0, -6), body=(-4, 0, 0))
     alex.key(f_strike - 2, arm_r=(-120, 0, -6), body=(4, 0, 0))
-    alex.key(f_strike, arm_r=(-57, 0, -4), body=(12, 0, 0), head=(16, 0, 0))
-    alex.key(f_strike + 2, arm_r=(-50, 0, -4), body=(13, 0, 0))
+    alex.key(f_strike, arm_r=(-61, 0, -4), body=(11, 0, 0), head=(16, 0, 0))
+    alex.key(f_strike + 2, arm_r=(-55, 0, -4), body=(12, 0, 0))
     EVENTS.append((f_strike, "pick", None))
 
 # ---------------- 1 HOOK: Alex's pickaxe breaks the diamond ore; the diamond pops out; her face lights up
@@ -1217,7 +1221,7 @@ DIA_START = ORE_C + V((-0.15, 0.05, 0.1))
 show_item(DIA_E, f + 12, S("push") + 40)
 for k in range(0, 17):
     t = k / 16
-    p = DIA_START.lerp(D0 + V((0, 0, 0.13)), t); p.z = DIA_START.z * (1 - t) + 0.13 * t + 1.55 * 4 * t * (1 - t)
+    p = DIA_START.lerp(D0 + V((0, 0, 0.13)), t); p.z = DIA_START.z * (1 - t) + 0.13 * t + 2.05 * 4 * t * (1 - t)
     okey(DIA_E, f + 12 + k, loc=p, rot=(k * 6, 0, k * 22))
 okey(DIA_E, f + 31, loc=D0 + V((0, 0, 0.27)), rot=(0, 0, 400))
 okey(DIA_E, f + 34, loc=D0 + V((0, 0, 0.14)), rot=(0, 0, 430))
@@ -1286,8 +1290,8 @@ steve.key(F_PICK1 + 9, arm_r=(-46, 0, 8), head=(30, 0, -6), body=(2, 0, 0))     
 steve.key(E("push"), arm_r=(-48, 0, 8), head=(30, 0, -8))
 face(steve, F_PICK1 + 6, "smirk")
 EVENTS.append((F_PICK1 + 2, "pickup", None))
-CAM_PUSH = fcam((A1 + P_S + D0 + A3) / 4 + V((0, 0, 1.0)), 98, 3.7, 24, dz=0.15)
-shot("push", CAM_PUSH[0], CAM_PUSH[1], CAM_PUSH[0] + V((0.05, 0.12, 0.0)), CAM_PUSH[1], lens0=24)
+CAM_PUSH = fcam((A1 + P_S + D0 + A3 * 1.6) / 4.6 + V((0, 0, 1.0)), 104, 3.9, 22, dz=0.15)
+shot("push", CAM_PUSH[0], CAM_PUSH[1], CAM_PUSH[0] + V((0.05, 0.1, 0.0)), CAM_PUSH[1], lens0=22)
 shot_lights("push", A1 + V((0, 0, 1.0)), CAM_PUSH[0], side=1, subj2=P_S + V((0, 0, 1.0)), r2mul=0.7)
 
 # ---------------- 3 SMIRK: low angle on Steve: smirks, tosses the diamond, runs off toward the blue-glowing tunnel
@@ -1296,13 +1300,13 @@ Y_TO_A = near(Y_S2, yaw_to(S2, A3))
 snap(steve, f, loc=S2, yaw=Y_TO_A); rest(steve, f)
 face(steve, f, "smirk")
 hz, hp = head_to(steve, A3 + V((0, 0, 0.9)), base_yaw=Y_TO_A)
-steve.key(f, head=(hp, 6, hz), arm_r=(-74, 0, 30), body=(-3, 0, 0))
+steve.key(f, head=(hp, 6, hz), arm_r=(-92, 0, 34), body=(-3, 0, 0))
 for (ff, up) in ((f + 5, 0.0), (f + 10, 0.3), (f + 15, 0.0), (f + 19, 0.25), (f + 24, 0.0)):
     okey(DIA_S, ff, loc=V((0, 0, up)), rot=(0, 0, (ff - f) * 24))
     if up == 0.0:
-        steve.key(ff, arm_r=(-72, 0, 30))
+        steve.key(ff, arm_r=(-90, 0, 34))
     else:
-        steve.key(ff - 3, arm_r=(-86, 0, 30))
+        steve.key(ff - 3, arm_r=(-104, 0, 34))
 okey(DIA_S, f + 25, loc=V((0, 0, 0)), rot=(0, 0, 0))
 steve.key(f + 12, head=(hp - 4, 10, hz))
 steve.key(f + 22, head=(hp, 6, hz))
@@ -1313,7 +1317,7 @@ root(steve, f + 31, yaw=Y_RUN)
 walk(steve, f + 30, E("smirk"), S2, V((9.1, 0.25, 0)), yaw=Y_RUN, period=8, amp=55, lean=12, bob=0.06, ramp=False,
      arm_hold=(-30, 0, 0), head=(0, 0, 0))
 u_ = (A3 - S2); u_.z = 0; u_.normalize(); u_ = _rot2(u_, 34)
-CAM_SMIRK = (S2 + u_ * 1.32 + V((0, 0, 0.95)), S2 + V((0, 0, 1.5)))
+CAM_SMIRK = (S2 + u_ * 1.62 + V((0, 0, 0.95)), S2 + V((0, 0, 1.5)))
 shot("smirk", CAM_SMIRK[0], CAM_SMIRK[1], CAM_SMIRK[0] - u_ * 0.08, S2 + V((-0.5, -0.2, 1.45)), lens0=24)
 shot_lights("smirk", S2 + V((0, 0, 1.4)), CAM_SMIRK[0], side=-1, kmul=0.9, rmul=1.1)
 snap(alex, f, loc=V((A3.x, A3.y, SIT_Z)), yaw=Y_SIT)
@@ -1324,7 +1328,7 @@ f = S("rise")
 snap(alex, f, loc=V((A3.x, A3.y, SIT_Z)), yaw=Y_SIT)
 face(alex, f, "wide")
 alex.key(f, body=(-10, 0, 0), head=(0, 0, -24), arm_r=(-38, 0, -10), arm_l=(20, 0, 12), leg_r=(-90, 0, 4), leg_l=(-90, 0, -4))
-alex.key(f + 5, body=(24, 0, 0), head=(-14, 0, -18), arm_r=(-10, 0, -10), arm_l=(10, 0, 12))
+alex.key(f + 5, body=(24, 0, 0), head=(-14, 0, -18), arm_r=(-44, 0, -10), arm_l=(10, 0, 12))
 root(alex, f + 5, loc=V((A3.x, A3.y, SIT_Z + 0.04)))
 alex.key(f + 9, leg_r=(-60, 0, 0), leg_l=(-30, 0, 0))
 root(alex, f + 12, loc=V((A3.x, A3.y, -0.28)))
@@ -1345,7 +1349,13 @@ EVENTS.append((f + 36, "sneak_down", None))
 CAM_RISE = fcam(A3 + V((0, 0, 1.05)), 128, 2.9, 24, dz=0.05)
 shot("rise", CAM_RISE[0], CAM_RISE[1], CAM_RISE[0] + (CAM_RISE[1] - CAM_RISE[0]) * 0.12, CAM_RISE[1], lens0=24)
 shot_lights("rise", A3 + V((0, 0, 1.0)), CAM_RISE[0], side=1, kmul=0.7, rmul=1.0)
-snap(steve, f, loc=V((-12.0, -6.0, 0)), yaw=0)
+_aim(RIM2, A3 + V((-2.2, -0.4, 1.4)), A3 + V((0, 0, 1.4)))
+RIM2.data.color = mc.srgb((0.2, 0.75, 1.0))
+for ff, e in ((S("rise"), 0.0), (S("rise") + 18, 0.0), (S("rise") + 24, 160.0), (E("rise"), 170.0)):
+    RIM2.data.energy = e; RIM2.data.keyframe_insert("energy", frame=ff)
+RIM2.keyframe_insert("location", frame=S("rise")); RIM2.keyframe_insert("rotation_euler", frame=S("rise"))
+RIM2.data.keyframe_insert("color", frame=S("rise"))
+snap(steve, f, loc=V((-30.0, -9.0, 0)), yaw=0)
 
 # ---------------- 5 WIDE: the Deep Dark; Steve runs in; his foot hits a sensor: tendrils flare, vibration -> shrieker
 f = S("wide")
@@ -1371,7 +1381,7 @@ snap(alex, f, loc=V((-30, -9, 0)), yaw=0)
 
 # ---------------- 6 SHRIEK 1: the shrieker shrieks (warning 1), soul particles rise; the screen pulses dark
 f = S("shriek1")
-shriek("SH2", f)
+shriek("SH2", f, sound=False)
 darkness(f + 10, 0.8, 22)
 CAM_SH = (V((1.45, -0.6, 1.05)), V((-1.6, -0.85, 1.1)))
 shot("shriek1", CAM_SH[0], CAM_SH[1], CAM_SH[0] + (CAM_SH[1] - CAM_SH[0]) * 0.1, CAM_SH[1] + V((0, 0, 0.1)), lens0=22)
@@ -1442,7 +1452,7 @@ alex.key(E("shake"), head=(-SNEAK_BODY + 2, 0, 6), body=(SNEAK_BODY, 0, 0))
 snap(steve, f, loc=SN2P, yaw=yaw_to(SN2P, ALX)); rest(steve, f)
 CAM_SHAKE = fcam(ALX + V((0, 0, 1.05)), 195, 2.55, 24, dz=-0.05)
 CAM_SHAKE = (CAM_SHAKE[0], ALX.lerp(SH2["pos"], 0.5) + V((0, 0, 1.1)))
-shot("shake", CAM_SHAKE[0], CAM_SHAKE[1], CAM_SHAKE[0] + (CAM_SHAKE[1] - CAM_SHAKE[0]) * 0.08, CAM_SHAKE[1], lens0=24)
+shot("shake", CAM_SHAKE[0], CAM_SHAKE[1], CAM_SHAKE[0] + (CAM_SHAKE[1] - CAM_SHAKE[0]) * 0.08, CAM_SHAKE[1], lens0=20)
 shot_lights("shake", ALX + V((0, 0, 1.0)), CAM_SHAKE[0], side=-1, kmul=0.8, rmul=1.0)
 
 # ---------------- 10 JUMP 4: fourth jump, a longer shriek (warning 4)
@@ -1482,8 +1492,11 @@ root(steve, F_RUMBLE + 9, yaw=yaw_of(steve))
 root(steve, F_RUMBLE + 17, yaw=Y_TO_WP)
 steve.key(F_RUMBLE + 17, head=(12, 0, 0), body=(-4, 0, 0), arm_r=(-30, 0, -6), arm_l=(-24, 0, 6))
 steve.key(E("crack"), head=(14, 0, 0), body=(-5, 0, 0), arm_r=(-30, 0, -6), arm_l=(-24, 0, 6))
-CAM_CR = (V((-11.75, -5.35, 0.7)), V((-8.6, -2.5, 0.85)))
-shot("crack", CAM_CR[0], CAM_CR[1], V((-11.6, -5.2, 0.68)), V((-8.6, -2.5, 0.9)), lens0=22)
+CAM_CR = (V((-11.55, -5.6, 0.95)), V((-8.9, -2.4, 0.6)))
+shot("crack", CAM_CR[0], CAM_CR[1], V((-11.45, -5.45, 0.92)), V((-8.9, -2.4, 0.65)), lens0=22)
+CRACK_LIGHT = mc.point_light(WP + V((0.0, -0.4, 2.2)), energy=0, color=mc.srgb((0.55, 0.8, 1.0)), name="CrackLight", size=0.8)
+for ff, e in ((0, 0), (S("crack") - 1, 0), (S("crack"), 140), (E("emerge") - 30, 140), (E("emerge") - 29, 0)):
+    CRACK_LIGHT.data.energy = e; CRACK_LIGHT.data.keyframe_insert("energy", frame=ff)
 shot_lights("crack", SN2P + V((0, 0, 1.0)), CAM_CR[0], side=1)
 
 # ---------------- 11 EMERGE: low angle: the warden digs out of the ground; heartbeat; dark pulse
@@ -1606,7 +1619,7 @@ alex.key(f + 34, arm_r=AIM_R, arm_l=AIM_L)
 EVENTS.append((f + 22, "draw", None))
 alex.key(E("bow"), arm_r=(AIM_R[0] - 0.8, 0, 0), arm_l=AIM_L, head=(-SNEAK_BODY + 2, 0, 0))
 aim_d = (TGT - ALX); aim_d.z = 0; aim_d.normalize()
-CAM_BOW = (ALX + _rot2(aim_d, -72) * 2.45 + V((0, 0, 1.0)), ALX + aim_d * 0.75 + V((0, 0, 1.0)))
+CAM_BOW = (ALX + _rot2(aim_d, -72) * 2.45 + V((0, 0, 1.0)), ALX + aim_d * 0.32 + V((0, 0, 1.0)))
 shot("bow", CAM_BOW[0], CAM_BOW[1], ALX + _rot2(aim_d, -72) * 2.15 + V((0, 0, 1.0)), CAM_BOW[1], lens0=24)
 shot_lights("bow", ALX + V((0, 0, 1.0)), CAM_BOW[0], side=1, kmul=0.45, rmul=1.3)
 snap(steve, f, loc=SN2P, yaw=Y_TO_WP); face(steve, f, "fear")
@@ -1676,14 +1689,19 @@ warden.key(F_ARR + 7, head=(-6, 0, dh * 1.08), body=(1, 0, dh * 0.15))      # he
 warden.key(F_ARR + 11, head=(-4, 0, dh * 0.96))
 GLOW_OVERRIDE += [(F_ARR, 3.0), (F_ARR + 3, 11.0), (F_ARR + 10, 4.0)]
 _ut = (TUN_IN - W2); _ut.z = 0; _ut.normalize()
-root(warden, F_ARR + 10, loc=W2, yaw=Y_W0)
-root(warden, F_ARR + 22, loc=W2 + _ut * 0.7, yaw=Y_TUN)
+_back = (W2 - V((SN2P.x, SN2P.y, 0))); _back.z = 0; _back.normalize()
+W2B = W2 + _back * 0.55
+root(warden, F_ARR + 1, loc=W2, yaw=Y_W0)
+root(warden, F_ARR + 6, loc=W2B, yaw=Y_W0)                                       # steps back off him as it rears
+warden.key(F_ARR + 2, leg_l=(16, 0, 0)); warden.key(F_ARR + 6, leg_l=(0, 0, 0))
+root(warden, F_ARR + 10, loc=W2B, yaw=Y_W0)
+root(warden, F_ARR + 22, loc=W2B + _ut * 0.7, yaw=Y_TUN)
 warden.key(F_ARR + 16, leg_r=(-14, 0, 0), leg_l=(10, 0, 0))
 warden.key(F_ARR + 22, head=(-2, 0, 0), body=(0, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0))
 EVENTS.append((F_ARR + 2, "listen", None))
 EVENTS.append((F_ARR + 16, "warden_step", None))
-W_END16 = W2 + _ut * 2.9
-warden_walk(F_ARR + 22, E("turn"), W2 + _ut * 0.7, W_END16, period=22, amp=26, yaw=Y_TUN)
+W_END16 = W2B + _ut * 2.9
+warden_walk(F_ARR + 22, E("turn"), W2B + _ut * 0.7, W_END16, period=22, amp=26, yaw=Y_TUN)
 steve.key(F_ARR + 30, body=(-9, 0, 0), head=(-8, 0, 20))
 steve.key(F_ARR + 40, body=(6, 0, 0), head=(14, 0, 30), arm_r=(-14, 0, 0), arm_l=(0, 0, 0))            # exhales
 face(steve, F_ARR + 40, None)
@@ -1704,7 +1722,7 @@ snap(alex, f, loc=ALX, yaw=Y_AS); sneak(alex, f, hz=0)
 for q, ff in enumerate(range(f + 2, f + 26, 6)):
     alex.key(ff, arm_l=((-150 if q % 2 == 0 else -96), 0, -12), head=(-SNEAK_BODY + (0 if q % 2 else 6), 0, 0))
 face(alex, f, "worried")
-STEVE_SNEAK_END = ALX + (V((SN2P.x, SN2P.y, 0)) - ALX).normalized() * 1.3
+STEVE_SNEAK_END = ALX + (V((SN2P.x, SN2P.y, 0)) - ALX).normalized() * 1.65
 snap(steve, f, loc=SN2P, yaw=near(Y_TO_WP, yaw_to(SN2P, STEVE_SNEAK_END))); face(steve, f, "fear")
 sneak(steve, f + 1)
 root(steve, f + 4, loc=SN2P)
@@ -1717,8 +1735,8 @@ root(alex, f + 40, yaw=Y_AS); root(alex, f + 46, yaw=Y_EX)
 sneak_walk(alex, f + 46, E("sneak"), ALX, ALX + V((0.28, 0.12, 0)), yaw=Y_EX)
 sneak_walk(steve, f + 46, E("sneak"), STEVE_SNEAK_END, STEVE_SNEAK_END + V((0.28, 0.12, 0)), yaw=near(yaw_of(steve), Y_EX))
 root(steve, f + 42, yaw=yaw_of(steve))
-CAM_SNK = (V((-0.9, -2.0, 1.1)), V((-5.0, -1.85, 1.0)))
-shot("sneak", CAM_SNK[0], CAM_SNK[1], V((-0.95, -2.0, 1.08)), V((-4.8, -1.95, 0.95)), lens0=18)
+CAM_SNK = (V((-1.0, -4.1, 1.15)), V((-5.0, -1.75, 1.0)))
+shot("sneak", CAM_SNK[0], CAM_SNK[1], V((-1.05, -4.0, 1.13)), V((-4.8, -1.8, 0.98)), lens0=22)
 shot_lights("sneak", ALX + V((0, 0, 1.0)), CAM_SNK[0], side=-1, subj2=SN2P + V((0, 0, 1.0)), r2mul=0.8)
 wkey("sneak", V((-11.5, 1.0, 2.5)), 60)
 
@@ -1791,14 +1809,14 @@ shot_lights("toss", V((100.1, 7.5, 1.2)), CAM_TO[0], side=1)
 # ---------------- 20 FINAL: rock steady, same framing as shot 1: the diamond in Alex's hand in sunlight, a small smile
 f = S("final")
 snap(alex, f, loc=AF, yaw=90); rest(alex, f)
-alex.key(f, arm_r=(-70, 0, 30), head=(20, 0, -8), arm_l=(-8, 0, 4))
+alex.key(f, arm_r=(-80, 0, 38), head=(20, 0, -6), arm_l=(-8, 0, 4))
 okey(A_DSOCK, f, rot=(0, 0, -62))
 face(alex, f, "wide")
 alex.key(f + 20, head=(16, 0, -12))
 alex.key(f + 30, head=(4, 0, -4))
 face(alex, f + 33, "smile")
-alex.key(f + 60, head=(2, 0, -6), arm_r=(-72, 0, 30))
-alex.key(TOTAL - 1, head=(2, 0, -6), arm_r=(-72, 0, 30))
+alex.key(f + 60, head=(2, 0, -6), arm_r=(-82, 0, 38))
+alex.key(TOTAL - 1, head=(2, 0, -6), arm_r=(-82, 0, 38))
 snap(steve, f, loc=SF, yaw=-90); rest(steve, f)
 FIN_CAM = rel_cam(AF, 90, HOOK_CAM[0] - AL0)
 FIN_LOOK = rel_cam(AF, 90, HOOK_CAM[1] - AL0)
@@ -1938,6 +1956,20 @@ sc.frame_set(0)
 
 for o in SPRITES:
     c_ = o.constraints.new("TRACK_TO"); c_.target = cam; c_.track_axis = "TRACK_NEGATIVE_Y"; c_.up_axis = "UP_Z"
+def face_cam(o, ranges):
+    c_ = o.constraints.new("TRACK_TO"); c_.target = cam; c_.track_axis = "TRACK_NEGATIVE_Y"; c_.up_axis = "UP_Z"
+    c_.influence = 0.0; c_.keyframe_insert("influence", frame=0)
+    for a, b in ranges:
+        c_.influence = 0.0; c_.keyframe_insert("influence", frame=a - 1)
+        c_.influence = 1.0; c_.keyframe_insert("influence", frame=a)
+        c_.influence = 1.0; c_.keyframe_insert("influence", frame=b)
+        c_.influence = 0.0; c_.keyframe_insert("influence", frame=b + 1)
+    for fc in o.animation_data.action.fcurves:
+        if "influence" in fc.data_path:
+            for k in fc.keyframe_points:
+                k.interpolation = "CONSTANT"
+face_cam(DIA_S, [(S("smirk"), E("smirk") - 16), (S("frozen"), E("frozen")), (S("mouth"), E("mouth"))])
+face_cam(DIA_A, [(S("toss") + 56, E("final"))])
 
 for fc in cam.animation_data.action.fcurves:
     for k in fc.keyframe_points:
