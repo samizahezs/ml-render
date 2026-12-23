@@ -789,6 +789,9 @@ WFACE = ((0.0, -3.45, -8.95), (0.0, -0.6, -8.35))             # warden face, str
 
 def gstep(x, y):
     return float(max(ft_cell(int(round(x + dx)), int(round(y + dy))) for dx in (-0.4, 0.4) for dy in (-0.3, 0.3)))
+def gstep_wide(x, y):
+    """highest floor cell under the golem's whole width, arms included (wading up the stepped slope)."""
+    return float(max(ft_cell(int(round(x + dx)), int(round(y + dy))) for dx in (-0.5, 0.0, 0.5) for dy in (-0.8, -0.4, 0.0, 0.4, 0.8)))
 L_ARM = 1.74
 
 # ================================================================== STORY
@@ -1418,11 +1421,11 @@ _, GPX, GPZ, THP = best
 GP = V((GPX, GYP, GPZ))
 UP0 = V((12.0, GYP - 0.1, 0))
 hide(golem, f, False)
-snap(golem, f, loc=V((UP0.x, UP0.y, gstep(UP0.x, UP0.y))), yaw=90); rest(golem, f)
+snap(golem, f, loc=V((UP0.x, UP0.y, gstep_wide(UP0.x, UP0.y))), yaw=90); rest(golem, f)
 GOL.crack("high", f)
-golem.key(f, arm_r=(16, 0, -7), arm_l=(16, 0, 7))
-walk(golem, f + 2, E("emerge"), UP0, GP, yaw=90, period=20, amp=20, bob=0.02, lean=0, zf=gstep, head=(-6, 0, 0), ramp=False, arms=False)
-golem.key(E("emerge"), arm_r=(16, 0, -7), arm_l=(16, 0, 7))
+golem.key(f, arm_r=(14, 0, 3), arm_l=(14, 0, -3))
+walk(golem, f + 2, E("emerge"), UP0, GP, yaw=90, period=20, amp=20, bob=0.02, lean=0, zf=gstep_wide, head=(-6, 0, 0), ramp=False, arms=False)
+golem.key(E("emerge"), arm_r=(14, 0, 3), arm_l=(14, 0, -3))
 ripple(f + 4, (UP0.x + 0.5, UP0.y), n=3, big=1.2)
 drips(f + 12, E("poppy"), golem, every=3, spread=0.5, top=2.6)
 root(baby, f + 12, pitch=14); root(baby, f + 18, pitch=2)
