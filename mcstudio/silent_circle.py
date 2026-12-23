@@ -1387,7 +1387,7 @@ shot("edge", CAM_EDGE[0], CAM_EDGE[1], V(CAM_EDGE[0]) + V((-0.12, 0.1, 0)), CAM_
 f = S("emerge")
 snap(baby, f, loc=B_END, yaw=-90, pitch=14); baby.key(f, head=(30, 0, 6))
 # golem position for the poppy: right hand (-Y side, facing +X) at the baby's crossed arms; solve x on the stepped floor
-HANDP = V((B_END.x - 0.3, B_END.y, B_END.z + 0.25))
+HANDP = V((B_END.x - 0.55, B_END.y, B_END.z + 0.5))
 GYP = HANDP.y + 0.69
 best = None
 for q in range(0, 160):
@@ -1420,7 +1420,7 @@ snap(golem, f, loc=GP, yaw=90); rest(golem, f)
 golem.key(f, head=(-10, 0, 0))
 golem.key(f + 4, arm_r=(0, 0, 0))
 golem.key(f + 12, arm_r=(-THP, 0, 0), head=(-14, 0, 0))
-POPPY_G.parent = golem["arm_r"]; POPPY_G.location = V((0, -1.5, -31.0)) * P; POPPY_G.rotation_mode = "ZYX"; POPPY_G.rotation_euler = (R(THP), 0, R(90))
+POPPY_G.parent = golem["arm_r"]; POPPY_G.location = V((0, -1.5, -29.5)) * P; POPPY_G.rotation_mode = "ZYX"; POPPY_G.rotation_euler = (R(THP), 0, R(90))
 hide(POPPY_G, f + 9, False); hide(POPPY_G, f + 34, True)
 EVENTS.append((f + 9, "poppy", None))
 root(baby, f + 24, pitch=0); root(baby, f + 30, pitch=12); root(baby, f + 38, pitch=0)
