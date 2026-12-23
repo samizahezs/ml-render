@@ -197,8 +197,8 @@ for i in range(-22, -13):
     carve(i, i, jc - 1, jc + 1, 0, 3)
 carve(-22, -20, 7, 12, 0, 3)
 # solid rocks inside: pillar in room A, boulder near the cavern entrance, a deepslate column in the cavern
-ROCK = [(14, 1, 0), (15, -1, 0), (15, 0, 0), (15, 1, 0), (15, 0, 1), (15, 1, 1), (16, -1, 0), (16, 0, 0), (16, 1, 0),
-        (16, 0, 1), (16, 1, 1), (16, 0, 2), (16, -1, 1), (14, 2, 0)]
+ROCK = [(14, -1, 0), (15, 1, 0), (15, 0, 0), (15, -1, 0), (15, 0, 1), (15, -1, 1), (16, 1, 0), (16, 0, 0), (16, -1, 0),
+        (16, 0, 1), (16, -1, 1), (16, 0, 2), (16, 1, 1), (14, -2, 0)]
 for c in ROCK:
     AIR.discard(c)
 for c in ((-2, -5, 0), (-3, -5, 0), (-2, -5, 1), (-1, -6, 0), (-2, -6, 0), (-3, -6, 0), (-2, -6, 1), (-4, -6, 0)):
@@ -442,11 +442,26 @@ def face_box(name, x0, y0, z0, sx, sy, sz, faces):
     return link(bpy.data.objects.new(name, me))
 
 ALL6 = ("front", "back", "left", "right", "top", "bottom")
+def crack_mat(stage, name):
+    """destroy-stage overlay: the cracks are the dark pixels of the texture (white background = transparent)."""
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links; b = N["Principled BSDF"]
+    t = N.new("ShaderNodeTexImage"); t.image = mc._img(f"block/destroy_stage_{stage}.png"); t.interpolation = "Closest"
+    bw = N.new("ShaderNodeRGBToBW"); L.new(t.outputs["Color"], bw.inputs[0])
+    inv = N.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0; L.new(bw.outputs[0], inv.inputs[1])
+    mul = N.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = 1.15; mul.use_clamp = True
+    L.new(inv.outputs[0], mul.inputs[0]); L.new(mul.outputs[0], b.inputs["Alpha"])
+    b.inputs["Base Color"].default_value = (0.01, 0.01, 0.012, 1); b.inputs["Roughness"].default_value = 1.0
+    try:
+        m.blend_method = "HASHED"; m.shadow_method = "NONE"
+    except Exception:
+        pass
+    return m
 ORE_MAT = mc.material(["block/diamond_ore.png"])
 ore = face_box("DiamondOre", 13.501, -0.499, 0.001, 0.998, 0.998, 0.998, {f: (ORE_MAT, (0, 0, 1, 1)) for f in ALL6})
 CRACKS = []
 for s_ in range(10):
-    cm = tex_mat(f"block/destroy_stage_{s_}.png", f"Crack{s_}", alpha=True, tint=(0.12, 0.12, 0.12))
+    cm = crack_mat(s_, f"Crack{s_}")
     o = face_box(f"OreCrack{s_}", 13.49, -0.51, 0.0, 1.02, 1.02, 1.01, {f: (cm, (0, 0, 1, 1)) for f in ("front", "back", "left", "right", "top")})
     CRACKS.append(o)
 
@@ -1102,7 +1117,7 @@ shrieker("SHd1", -13, -5); shrieker("SHd2", -3, 7); shrieker("SHd3", -12, -1)
 WP = V((-10.0, -3.5, 0.0))
 FLOOR_CRACK = []
 for s_ in range(10):
-    cm = tex_mat(f"block/destroy_stage_{s_}.png", f"FCrack{s_}", alpha=True, tint=(0.1, 0.1, 0.1))
+    cm = crack_mat(s_, f"FCrack{s_}")
     Vv, F, U = [], [], []
     for di in (-1, 0, 1):
         for dj in (-1, 0, 1):
@@ -1126,11 +1141,14 @@ for o in CRACKS:
 # ================================================================== positions
 AL0 = V((12.95, 0.0, 0.0))                  # Alex mining the ore at the foot of the rock (faces +X)
 ORE_C = V((14.0, 0.0, 0.5)); ORE_W = V((13.6, 0.0, 0.75))
-D0 = V((12.25, -1.05, 0.0))                 # the diamond pops out, arcs past her face and lands a step to her right
-A1 = V((12.85, -0.22, 0.0))                 # she turns and leans toward it
-S_START = V((11.05, 1.25, 0.0)); P_S = V((12.03, 0.24, 0.0))
-A_FLY = V((13.33, -0.45, 0.0)); A3 = V((13.5, -0.56, 0.0))
-S2 = V((12.05, -0.75, 0.0))                 # Steve after stepping onto the diamond
+D0 = V((12.3, 1.25, 0.0))                   # the diamond pops out, arcs past her face and lands a step to her left
+A1 = AL0 + (D0 - AL0).normalized() * 0.3    # she turns and leans toward it
+_fA = (D0 - A1).normalized(); _leftA = V((-_fA.y, _fA.x, 0))
+P_S = A1 + _leftA * 0.95                    # Steve punches her left side
+S_START = P_S + _leftA * 1.25 - _fA * 0.2
+_kb = (A1 - P_S).normalized()
+A_FLY = A1 + _kb * 0.45; A3 = A1 + _kb * 0.66
+S2 = D0 + (P_S - D0).normalized() * 0.38    # Steve after stepping onto the diamond
 SIT_Z = -0.58
 ALX = V((-3.0, -2.6, 0.0))                  # Alex's hiding spot in the Deep Dark
 STOP1 = V((-6.0, 0.35, 0.0))
@@ -1145,8 +1163,8 @@ def fcam(center, az, H, lens=24, dz=0.0, look_dz=0.0):
     d = H * lens / 36.0
     c = V(center)
     return c + V((math.cos(R(az)) * d, math.sin(R(az)) * d, dz)), c + V((0, 0, look_dz))
-HOOK_C = V((13.42, -0.08, 1.3))
-HOOK_CAM = fcam(HOOK_C, -44, 2.05, 24, dz=0.12)
+HOOK_C = V((13.42, 0.08, 1.3))
+HOOK_CAM = fcam(HOOK_C, 44, 2.05, 24, dz=0.12)
 def rel_cam(base, yaw_deg, rel):
     c = _rot2(V((rel.x, rel.y, 0)), yaw_deg - 90)
     return base + V((c.x, c.y, rel.z))
@@ -1192,7 +1210,7 @@ hide(ore, 0, False); hide(ore, f + 12, True)
 EVENTS.append((f + 12, "ore_break", None))
 burst(f + 12, ORE_C + V((-0.2, 0, 0.2)), 16, BREAK_ORE, spread=1.0, up=2.6, size=0.08, life=22)
 # the diamond item pops out of the broken ore, arcs past her and lands a step to her right
-DIA_START = ORE_C + V((-0.1, 0.0, 0.1))
+DIA_START = ORE_C + V((-0.15, 0.05, 0.1))
 show_item(DIA_E, f + 12, S("push") + 40)
 for k in range(0, 17):
     t = k / 16
@@ -1203,13 +1221,13 @@ okey(DIA_E, f + 34, loc=D0 + V((0, 0, 0.14)), rot=(0, 0, 430))
 item_spin(DIA_E, f + 36, S("push") + 30, D0, phase=R(430))
 EVENTS.append((f + 28, "item_land", None))
 alex.key(f + 18, arm_r=(-22, 0, 0), body=(4, 0, 0))
-alex.key(f + 14, head=(4, 0, -6))
+alex.key(f + 14, head=(4, 0, 6))
 face(alex, f + 14, "wide")
-alex.key(f + 19, head=(-16, 0, -22), body=(2, 0, -4))            # watches it fly up past her face
+alex.key(f + 19, head=(-16, 0, 22), body=(2, 0, 4))              # watches it fly up past her face
 face(alex, f + 20, "happy")
-alex.key(f + 24, head=(-8, 0, -40), body=(4, 0, -8))
-alex.key(f + 30, head=(20, 0, -50), body=(8, 0, -12), arm_l=(-16, 0, 8))   # ...and land beside her
-alex.key(E("hook"), head=(24, 0, -52), body=(9, 0, -14))
+alex.key(f + 24, head=(-8, 0, 40), body=(4, 0, 8))
+alex.key(f + 30, head=(20, 0, 50), body=(8, 0, 12), arm_l=(-16, 0, 8))     # ...and land beside her
+alex.key(E("hook"), head=(24, 0, 52), body=(9, 0, 14))
 shot("hook", HOOK_CAM[0], HOOK_CAM[1], HOOK_CAM[0] + (HOOK_CAM[1] - HOOK_CAM[0]) * 0.06, HOOK_CAM[1], lens0=24)
 shot_lights("hook", AL0 + V((0, 0, 1.4)), HOOK_CAM[0], side=-1, kmul=0.45, rmul=1.0)
 shake(f + 12, 4, 0.015)
@@ -1217,8 +1235,8 @@ shake(f + 12, 4, 0.015)
 # ---------------- 2 PUSH: she turns to it; Steve's fist knocks her back, she falls; he walks over the diamond: picked up
 f = S("push")
 Y_D = near(90, yaw_to(A1, D0))
-snap(alex, f, loc=AL0, yaw=78); face(alex, f, "happy")
-alex.key(f, head=(20, 0, -40), body=(6, 0, -10), arm_r=(-22, 0, 0), arm_l=(-12, 0, 0))
+snap(alex, f, loc=AL0, yaw=100); face(alex, f, "happy")
+alex.key(f, head=(20, 0, 40), body=(6, 0, 10), arm_r=(-22, 0, 0), arm_l=(-12, 0, 0))
 root(alex, f + 5, loc=AL0, yaw=Y_D)
 alex.key(f + 5, head=(14, 0, -6), body=(4, 0, 0))
 walk(alex, f + 5, f + 12, AL0, A1, yaw=Y_D, period=10, amp=22, lean=6, arm_hold=(-18, 0, 0))
@@ -1227,7 +1245,7 @@ face(alex, f + 13, "happy")
 F_PUNCH = f + 14
 snap(steve, f, loc=S_START, yaw=yaw_to(S_START, P_S)); rest(steve, f)
 walk(steve, f, f + 11, S_START, P_S, yaw=yaw_to(S_START, P_S), period=10, amp=30, lean=5)
-Y_SP = near(yaw_of(steve), 90)
+Y_SP = near(yaw_of(steve), yaw_to(P_S, A1) + 19)
 root(steve, f + 11, yaw=Y_SP)
 steve.key(f + 11, arm_r=(10, 0, 0), body=(-2, 0, 8), head=(6, 0, 0))
 steve.key(F_PUNCH - 3, arm_r=(32, 0, 8), body=(-4, 0, 18), arm_l=(-10, 0, 0))                # wind-up
@@ -1265,7 +1283,7 @@ steve.key(F_PICK1 + 9, arm_r=(-46, 0, 8), head=(30, 0, -6), body=(2, 0, 0))     
 steve.key(E("push"), arm_r=(-48, 0, 8), head=(30, 0, -8))
 face(steve, F_PICK1 + 6, "smirk")
 EVENTS.append((F_PICK1 + 2, "pickup", None))
-CAM_PUSH = fcam(V((12.55, -0.55, 1.0)), -98, 3.7, 24, dz=0.15)
+CAM_PUSH = fcam((A1 + P_S + D0 + A3) / 4 + V((0, 0, 1.0)), 98, 3.7, 24, dz=0.15)
 shot("push", CAM_PUSH[0], CAM_PUSH[1], CAM_PUSH[0] + V((0.05, 0.12, 0.0)), CAM_PUSH[1], lens0=24)
 shot_lights("push", A1 + V((0, 0, 1.0)), CAM_PUSH[0], side=1, subj2=P_S + V((0, 0, 1.0)), r2mul=0.7)
 
@@ -1289,11 +1307,11 @@ Y_RUN = near(Y_TO_A, -90)
 steve.key(f + 26, head=(0, 0, -50), body=(0, 0, -10))
 root(steve, f + 26, yaw=Y_TO_A)
 root(steve, f + 31, yaw=Y_RUN)
-walk(steve, f + 30, E("smirk"), S2, V((9.0, -0.3, 0)), yaw=Y_RUN, period=8, amp=55, lean=12, bob=0.06, ramp=False,
+walk(steve, f + 30, E("smirk"), S2, V((9.1, 0.25, 0)), yaw=Y_RUN, period=8, amp=55, lean=12, bob=0.06, ramp=False,
      arm_hold=(-30, 0, 0), head=(0, 0, 0))
-u_ = (A3 - S2); u_.z = 0; u_.normalize(); u_ = _rot2(u_, -34)
+u_ = (A3 - S2); u_.z = 0; u_.normalize(); u_ = _rot2(u_, 34)
 CAM_SMIRK = (S2 + u_ * 1.32 + V((0, 0, 0.95)), S2 + V((0, 0, 1.5)))
-shot("smirk", CAM_SMIRK[0], CAM_SMIRK[1], CAM_SMIRK[0] - u_ * 0.08, S2 + V((-0.5, 0.25, 1.45)), lens0=24)
+shot("smirk", CAM_SMIRK[0], CAM_SMIRK[1], CAM_SMIRK[0] - u_ * 0.08, S2 + V((-0.5, -0.2, 1.45)), lens0=24)
 shot_lights("smirk", S2 + V((0, 0, 1.4)), CAM_SMIRK[0], side=-1, kmul=0.9, rmul=1.1)
 snap(alex, f, loc=V((A3.x, A3.y, SIT_Z)), yaw=Y_SIT)
 alex.key(f, body=(-10, 0, 0), head=(4, 0, -12), arm_r=(20, 0, -12), arm_l=(20, 0, 12), leg_r=(-90, 0, 4), leg_l=(-90, 0, -4))
@@ -1302,26 +1320,26 @@ alex.key(f, body=(-10, 0, 0), head=(4, 0, -12), arm_r=(20, 0, -12), arm_l=(20, 0
 f = S("rise")
 snap(alex, f, loc=V((A3.x, A3.y, SIT_Z)), yaw=Y_SIT)
 face(alex, f, "wide")
-alex.key(f, body=(-10, 0, 0), head=(0, 0, 10), arm_r=(20, 0, -12), arm_l=(20, 0, 12), leg_r=(-90, 0, 4), leg_l=(-90, 0, -4))
-alex.key(f + 5, body=(24, 0, 0), head=(-14, 0, 6), arm_r=(-10, 0, -10), arm_l=(10, 0, 12))
+alex.key(f, body=(-10, 0, 0), head=(0, 0, -24), arm_r=(20, 0, -12), arm_l=(20, 0, 12), leg_r=(-90, 0, 4), leg_l=(-90, 0, -4))
+alex.key(f + 5, body=(24, 0, 0), head=(-14, 0, -18), arm_r=(-10, 0, -10), arm_l=(10, 0, 12))
 root(alex, f + 5, loc=V((A3.x, A3.y, SIT_Z + 0.04)))
 alex.key(f + 9, leg_r=(-60, 0, 0), leg_l=(-30, 0, 0))
 root(alex, f + 12, loc=V((A3.x, A3.y, -0.28)))
-alex.key(f + 12, body=(30, 0, 0), head=(-26, 0, 4), leg_r=(-30, 0, 0), leg_l=(-10, 0, 0))
+alex.key(f + 12, body=(30, 0, 0), head=(-26, 0, -14), leg_r=(-30, 0, 0), leg_l=(-10, 0, 0))
 root(alex, f + 17, loc=A3)
-alex.key(f + 17, body=(4, 0, 0), head=(-4, 0, 6), leg_r=(0, 0, 0), leg_l=(0, 0, 0), arm_r=(-18, 0, 0), arm_l=(0, 0, 0))
+alex.key(f + 17, body=(4, 0, 0), head=(-4, 0, -20), leg_r=(0, 0, 0), leg_l=(0, 0, 0), arm_r=(-18, 0, 0), arm_l=(0, 0, 0))
 Y_W = near(Y_SIT, 270)
 root(alex, f + 19, yaw=Y_SIT)
 root(alex, f + 25, yaw=Y_W)
-alex.key(f + 21, head=(-2, 0, -10))
-alex.key(f + 26, head=(-4, 0, 6), body=(0, 0, 0))
+alex.key(f + 21, head=(-2, 0, -16))
+alex.key(f + 26, head=(-4, 0, 4), body=(0, 0, 0))
 face(alex, f + 22, "worried")
 alex.key(f + 30, head=(-2, 0, -2))
 alex.key(f + 32, body=(6, 0, 0))
 sneak(alex, f + 37, hz=6)
 sneak(alex, E("rise"), hz=2, hp=2)
 EVENTS.append((f + 36, "sneak_down", None))
-CAM_RISE = fcam(A3 + V((0, 0, 1.05)), 232, 2.9, 24, dz=0.05)
+CAM_RISE = fcam(A3 + V((0, 0, 1.05)), 128, 2.9, 24, dz=0.05)
 shot("rise", CAM_RISE[0], CAM_RISE[1], CAM_RISE[0] + (CAM_RISE[1] - CAM_RISE[0]) * 0.12, CAM_RISE[1], lens0=24)
 shot_lights("rise", A3 + V((0, 0, 1.0)), CAM_RISE[0], side=1, kmul=0.7, rmul=1.0)
 snap(steve, f, loc=V((-12.0, -6.0, 0)), yaw=0)
@@ -1352,8 +1370,8 @@ snap(alex, f, loc=V((-30, -9, 0)), yaw=0)
 f = S("shriek1")
 shriek("SH2", f)
 darkness(f + 10, 0.8, 22)
-CAM_SH = (V((0.95, -0.62, 0.72)), V((-1.6, -0.75, 1.2)))
-shot("shriek1", CAM_SH[0], CAM_SH[1], CAM_SH[0] + (CAM_SH[1] - CAM_SH[0]) * 0.1, CAM_SH[1] + V((0, 0, 0.1)), lens0=24)
+CAM_SH = (V((1.45, -0.6, 1.05)), V((-1.6, -0.85, 1.1)))
+shot("shriek1", CAM_SH[0], CAM_SH[1], CAM_SH[0] + (CAM_SH[1] - CAM_SH[0]) * 0.1, CAM_SH[1] + V((0, 0, 0.1)), lens0=22)
 shot_lights("shriek1", SH2["pos"], CAM_SH[0], side=1, kmul=0.5, rmul=0.8)
 snap(steve, f, loc=STOP1, yaw=262); steve.key(f, head=(-4, 0, 30), body=(0, 0, 6))
 steve.key(f + 6, head=(4, 0, 66), body=(-6, 0, 16), arm_r=(-40, 0, -8), arm_l=(-36, 0, 8))      # spins round at the shriek
@@ -1419,8 +1437,8 @@ alex.key(arr3 + 3, head=(-SNEAK_BODY - 4, 0, 62), body=(SNEAK_BODY - 6, 0, 14)) 
 alex.key(arr3 + 14, head=(-SNEAK_BODY - 4, 0, 64), body=(SNEAK_BODY - 6, 0, 14))
 alex.key(E("shake"), head=(-SNEAK_BODY + 2, 0, 6), body=(SNEAK_BODY, 0, 0))
 snap(steve, f, loc=SN2P, yaw=yaw_to(SN2P, ALX)); rest(steve, f)
-CAM_SHAKE = fcam(ALX + V((0, 0, 1.0)), 240, 3.0, 24, dz=-0.05)
-CAM_SHAKE = (CAM_SHAKE[0], ALX.lerp(SH2["pos"], 0.3) + V((0, 0, 1.0)))
+CAM_SHAKE = fcam(ALX + V((0, 0, 1.05)), 195, 2.55, 24, dz=-0.05)
+CAM_SHAKE = (CAM_SHAKE[0], ALX.lerp(SH2["pos"], 0.33) + V((0, 0, 1.1)))
 shot("shake", CAM_SHAKE[0], CAM_SHAKE[1], CAM_SHAKE[0] + (CAM_SHAKE[1] - CAM_SHAKE[0]) * 0.08, CAM_SHAKE[1], lens0=24)
 shot_lights("shake", ALX + V((0, 0, 1.0)), CAM_SHAKE[0], side=-1, kmul=0.8, rmul=1.0)
 
@@ -1544,7 +1562,7 @@ for q, ff in enumerate(range(f + 50, E("sniff"), 2)):
     okey(S_SOCK, ff, rot=(j * 5, 0, -90 + j * 4))
 okey(S_SOCK, E("sniff"), rot=(0, 0, -90))
 MID = (W2 + V((SN2P.x, SN2P.y, 0))) / 2
-dl = (V((SN2P.x, SN2P.y, 0)) - W2).normalized(); perp = V((dl.y, -dl.x, 0))
+dl = (V((SN2P.x, SN2P.y, 0)) - W2).normalized(); perp = _rot2(V((dl.y, -dl.x, 0)), 35)
 CAM_SN = (MID + perp * 3.9 + V((0, 0, 1.4)), MID + V((0, 0, 1.8)))
 shot("sniff", CAM_SN[0], CAM_SN[1], MID + perp * 3.45 + V((0, 0, 1.45)), MID + V((0, 0, 1.9)), lens0=18)
 shot_lights("sniff", MID + V((0, 0, 1.9)), CAM_SN[0], side=1, kmul=0.7, rmul=1.0)
@@ -1575,8 +1593,8 @@ alex.key(f + 34, arm_r=AIM_R, arm_l=AIM_L)
 EVENTS.append((f + 22, "draw", None))
 alex.key(E("bow"), arm_r=(AIM_R[0] - 0.8, 0, 0), arm_l=AIM_L, head=(-SNEAK_BODY + 2, 0, 0))
 aim_d = (TGT - ALX); aim_d.z = 0; aim_d.normalize()
-CAM_BOW = (ALX + _rot2(aim_d, -72) * 2.0 + V((0, 0, 1.0)), ALX + aim_d * 0.35 + V((0, 0, 1.05)))
-shot("bow", CAM_BOW[0], CAM_BOW[1], ALX + _rot2(aim_d, -72) * 1.75 + V((0, 0, 1.0)), CAM_BOW[1], lens0=24)
+CAM_BOW = (ALX + _rot2(aim_d, -72) * 2.45 + V((0, 0, 1.0)), ALX + aim_d * 0.75 + V((0, 0, 1.0)))
+shot("bow", CAM_BOW[0], CAM_BOW[1], ALX + _rot2(aim_d, -72) * 2.15 + V((0, 0, 1.0)), CAM_BOW[1], lens0=24)
 shot_lights("bow", ALX + V((0, 0, 1.0)), CAM_BOW[0], side=1, kmul=0.45, rmul=1.3)
 snap(steve, f, loc=SN2P, yaw=Y_TO_WP); face(steve, f, "fear")
 steve.key(f, head=(-10, 0, 0), body=(-9, 0, 0), arm_r=(-30, 0, -6), arm_l=(-12, 0, 6))
@@ -1610,7 +1628,7 @@ for k, a in ((2, 9), (4, -7), (6, 5), (8, -3), (10, 2), (13, 0)):      # quiver 
     ARROW.rotation_quaternion = q; ARROW.keyframe_insert("rotation_quaternion", frame=F_HIT + k)
 hide(ARROW, E("sneak") + 1, True)
 EVENTS.append((F_HIT, "arrow_hit", None))
-CAM_AR0 = V((-10.3, -0.55, 1.85))
+CAM_AR0 = V((-10.6, 0.25, 1.9))
 ck(f, CAM_AR0, V((-3.6, -2.35, 1.45)), 18)
 ck(E("arrow"), CAM_AR0 + V((0.06, -0.02, 0.0)), V((-3.6, -2.35, 1.45)), 18)
 CAMS["arrow"] = (CAM_AR0, W2)
@@ -1652,8 +1670,8 @@ warden_walk(F_ARR + 22, E("turn"), W2, W_END16, period=22, amp=26, yaw=Y_TUN)
 steve.key(F_ARR + 30, body=(-9, 0, 0), head=(-8, 0, 20))
 steve.key(F_ARR + 40, body=(6, 0, 0), head=(14, 0, 30), arm_r=(-14, 0, 0), arm_l=(0, 0, 0))            # exhales
 face(steve, F_ARR + 40, None)
-CAM_TURN = (V((-4.55, -4.35, 1.3)), V((-8.5, -1.0, 1.6)))
-shot("turn", CAM_TURN[0], CAM_TURN[1], V((-4.6, -4.25, 1.28)), V((-9.4, -0.5, 1.55)), lens0=22)
+CAM_TURN = (V((-4.2, -4.9, 1.4)), V((-8.4, -1.4, 1.7)))
+shot("turn", CAM_TURN[0], CAM_TURN[1], V((-4.25, -4.8, 1.38)), V((-9.2, -0.8, 1.65)), lens0=20)
 shot_lights("turn", SN2P + V((0, 0, 1.2)), CAM_TURN[0], side=-1, subj2=W2 + V((0, 0, 2.0)), r2mul=0.7)
 wkey("turn", W2 + V((1.2, 1.5, 2.2)), 70)
 snap(alex, f, loc=ALX, yaw=Y_AIM); sneak(alex, f)
@@ -1679,8 +1697,8 @@ EVENTS.append((f + 9, "sneak_steps", 33))
 EXIT_DIR = V((0.5, -1.0, 0.0))
 Y_EX = near(Y_AS, yaw_to(ALX, ALX + V((3.0, 1.4, 0))))
 root(alex, f + 40, yaw=Y_AS); root(alex, f + 46, yaw=Y_EX)
-sneak_walk(alex, f + 46, E("sneak"), ALX, ALX + V((0.85, 0.38, 0)), yaw=Y_EX)
-sneak_walk(steve, f + 46, E("sneak"), STEVE_SNEAK_END, STEVE_SNEAK_END + V((0.8, 0.36, 0)), yaw=near(yaw_of(steve), Y_EX))
+sneak_walk(alex, f + 46, E("sneak"), ALX, ALX + V((0.5, 0.22, 0)), yaw=Y_EX)
+sneak_walk(steve, f + 46, E("sneak"), STEVE_SNEAK_END, STEVE_SNEAK_END + V((0.5, 0.22, 0)), yaw=near(yaw_of(steve), Y_EX))
 root(steve, f + 42, yaw=yaw_of(steve))
 CAM_SNK = (V((-0.9, -2.0, 1.1)), V((-5.0, -1.85, 1.0)))
 shot("sneak", CAM_SNK[0], CAM_SNK[1], V((-0.95, -2.0, 1.08)), V((-4.8, -1.95, 0.95)), lens0=18)
