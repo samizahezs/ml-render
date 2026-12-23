@@ -796,7 +796,7 @@ lever_pull(f4 + 13)
 EVENTS.append((f4 + 13, "lever", None))
 alex.key(f4 + 20, arm_r=(0, 0, 0), body=(0, 0, 0), head=(0, 0, 0))
 alex.key(f4 + 26, head=(-4, 0, 0))
-shot(4, (16.0, -0.5, 0.6), (18.6, 4.0, 0.0), lens0=32)
+shot(4, (16.0, -0.5, 1.0), (18.7, 4.3, 0.3), lens0=30)
 
 # ---------------- S5 (156-194) tiles flip white -> grey; everyone freezes
 f5 = S(5)
@@ -938,8 +938,8 @@ root(baby, f15 + 38, loc=BB0 - V((0, 0.05, 0)), yaw=0, pitch=-3)
 baby.key(f15 + 34, head=(0, 0, 0)); baby.key(f15 + 40, head=(-14, 0, 0))
 golem.key(f15 + 26, head=(0, 0, 0)); golem.key(f15 + 34, head=(28, 0, 22))
 golem.key(f15 + 34, arm_l=(0, 0, 0)); golem.key(f15 + 40, arm_l=(-5, 0, 2))
-ck(f15, (-2.0, 0.0, 1.3), (1.8, 1.3, 1.2), 22, "BEZIER")
-ck(S(16) - 1, (-1.6, 0.15, 1.28), (1.8, 1.3, 1.2), 22, "BEZIER")
+ck(f15, (-2.2, -0.1, 1.5), (1.8, 1.3, 1.25), 18, "BEZIER")
+ck(S(16) - 1, (-1.8, 0.05, 1.48), (1.8, 1.3, 1.25), 18, "BEZIER")
 
 # ---------------- S16 (546-581) high wide: lever again, floor back to grey; three left
 f16 = S(16)
@@ -1023,7 +1023,7 @@ rest(warden, f22); warden.key(f22, head=(-36, 0, 0))
 warden_roar(f22 + 2, n=22, look=(-24, 0, 0))
 EVENTS.append((f22 + 2, "roar", None))
 GLOW_OVERRIDE += [(f22 + 2, 3.0), (f22 + 8, 12.0), (f22 + 26, 10.0)]
-shot(22, (-1.9, -2.35, -10.8), (0.0, -0.75, -8.2), lens0=16)
+shot(22, (2.2, -2.3, -10.6), (0.0, -0.6, -8.5), lens0=16)
 
 # ---------------- S23 (792-821) SECTION wide: the boom rises through the floor and hits the golem
 f23 = S(23)
@@ -1184,27 +1184,27 @@ shot(32, (-0.8, -0.9, 2.0), (14.0, 0.0, -0.6), lens0=24)
 f33 = S(33)
 snap(baby, f33, loc=B_END, yaw=-90, pitch=16); rest(baby, f33)
 baby.key(f33, head=(26, 0, 0)); baby.key(f33 + 30, head=(30, 0, 6))
-CAM33 = ((13.1, -10.0, -1.5), (14.5, -3.1, -1.1))
-shot(33, CAM33[0], CAM33[1], lens0=28)
+CAM33 = ((13.1, -10.0, -1.5), (15.1, -3.2, -0.9))
+shot(33, CAM33[0], CAM33[1], lens0=24)
 
 # ---------------- S34 (1242-1283) same framing: ripples, the golem's head rises; he walks up the slope, dripping
 f34 = S(34)
 snap(baby, f34, loc=B_END, yaw=-90, pitch=16); baby.key(f34, head=(30, 0, 6))
-UP0 = V((12.2, -2.8, 0)); G35 = V((14.6, -2.8, 0))
+UP0 = V((12.6, -2.75, 0)); G35 = V((14.6, -2.8, 0))
 def gfl(x, y):
     return fl(math.hypot(x, y))
 hide(golem, f34, False)
 snap(golem, f34, loc=V((UP0.x, UP0.y, gfl(UP0.x, UP0.y))), yaw=90); rest(golem, f34)
 GOL.crack("high", f34)
 walk(golem, f34 + 2, S(35) - 2, UP0, G35, yaw=90, period=20, amp=20, bob=0.02, lean=0, zf=gfl, head=(10, 0, 0), ramp=False)
-ripple(f34 + 6, (12.7, -2.8), n=3, big=1.2)
+ripple(f34 + 6, (13.0, -2.8), n=3, big=1.2)
 drips(f34 + 12, S(36), golem, every=3, spread=0.5, top=2.6)
 root(baby, f34 + 10, pitch=16); root(baby, f34 + 16, pitch=4)
 baby.key(f34 + 10, head=(30, 0, 6)); baby.key(f34 + 16, head=(-8, 0, 0))
 for ff in range(f34 + 12, S(35), 10):
     EVENTS.append((ff, "golem_step_water", None))
 EVENTS.append((f34 + 6, "emerge", None))
-shot(34, CAM33[0], CAM33[1], lens0=28)
+shot(34, CAM33[0], CAM33[1], lens0=24)
 
 # ---------------- S35 (1284-1343) two-shot: poppy hand-off; villagers hop in the stands; Steve stands soaked
 f35 = S(35)
@@ -1239,7 +1239,7 @@ for v_, p in ((vA, ST_A), (vB, ST_B), (vC, ST_C)):
 snap(steve, f35, loc=ST_S, yaw=face_centre(ST_S)); rest(steve, f35); steve.key(f35, head=(14, 0, 0))
 drips(f35, S(36), steve, every=4)
 EVENTS.append((f35 + 36, "celebrate", None))
-shot(35, (15.7, -6.6, -0.2), (15.7, -3.0, -0.5), lens0=24)
+shot(35, (15.5, -7.8, 0.3), (15.7, -3.1, -0.4), lens0=24)
 
 # ---------------- S36 (1344-1478) rock-steady 4.5 s close-up (= shot 1 framing): baby on white wool with the poppy,
 #                  calm; the golem's cracked arm rests behind him
