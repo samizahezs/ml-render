@@ -64,7 +64,7 @@ def hfcam(center, az, H, lens, dz=0.0):
     return fcam(V(center), az, H, lens, dz=dz)
 
 # hook framing == the final's last frame (loop)
-FIN_A, FIN_L = hfcam((2.95, 0.45, 1.6), 296, 4.4, 50, dz=0.7)   # v3b: medium-wide, the candle beside (not on) his face
+FIN_A, FIN_L = hfcam((2.95, 0.45, 1.6), 244, 4.2, 26, dz=1.25)  # v4: his right-front (striking hand), high + close so villager B's head stays below his face
 
 # ================================================================== initial state
 for r_ in (hero, baby, vA, vB, vC, trader, golem):
@@ -92,7 +92,7 @@ EVENTS.append((0, "rain_start", None))
 # ---------------- 1 HOOK (2.5 s): darkness + rain, two glowing eyes; he lifts the flint and steel and strikes: the candle lights
 f = S("hook")
 A1, L1 = push(FIN_A, FIN_L, 0.10)
-shot("hook", FIN_A, FIN_L, A1, L1, lens0=50)
+shot("hook", FIN_A, FIN_L, A1, L1, lens0=26)
 shot_lights("hook", HEAD_C, FIN_A, side=1, kmul=0.0, rmul=0.55, fmul=0.25)
 hero.key(f, head=(6, 0, 0))
 strike_from_trest(f + 8, dur=14, head=(-4, 0, -4))             # raises the flint at his side, swings it in over the cake
@@ -248,8 +248,8 @@ bolt(f + 62, (-6.0, 13.0, 0), height=50, life=2, seed=7, flash=2500, sun=3.6, su
 sky_key(f + 61, strength=1.0); sky_key(f + 62, strength=2.0); sky_key(f + 63, strength=1.15); sky_key(f + 64, strength=1.7)
 sky_key(f + 65, strength=1.0)
 shake(f + 62, n=5, amt=0.03)
-SNA, SNL = hfcam((2.95, 0.45, 1.6), 296, 4.0, 50, dz=0.7)
-shot("snuff", SNA, SNL, *push(SNA, SNL, 0.04), lens0=50)
+SNA, SNL = hfcam((2.95, 0.45, 1.6), 244, 4.0, 26, dz=1.2)
+shot("snuff", SNA, SNL, *push(SNA, SNL, 0.04), lens0=26)
 shot_lights("snuff", HEAD_C, SNA, side=1, kmul=0.6, rmul=1.0, fmul=0.7)
 
 # ---------------- 9 DOOR (1.4 s): across the river the door of H2 opens; warm light; a baby villager steps out holding bread
@@ -326,10 +326,10 @@ root(baby, E("bread"), loc=BABY_SEAT, yaw=_y1)
 EVENTS.append((f + 82, "land", {"rig": "Baby"}))
 baby.key(E("bread"), head=(-12, 0, 26))
 hero.key(f, head=(18, 0, 0), body=(0, 0, 0)); hero.key(E("bread"), head=(19, 0, 0), body=(0, 0, 0))
-BRA, BRL = hfcam((0.8, -0.4, 0.85), 238, 3.8, 30, dz=2.3)          # high from the south-west, follows the baby round the table end
-BRA2, BRL2 = hfcam((1.9, 0.5, 1.05), 238, 3.8, 30, dz=2.3)
+BRA, BRL = hfcam((0.9, -0.3, 1.45), 238, 4.2, 30, dz=1.9)          # high from the south-west, follows the baby round the table end
+BRA2, BRL2 = hfcam((2.0, 0.55, 1.6), 238, 4.2, 30, dz=1.9)
 shot("bread", BRA, BRL, BRA2, BRL2, lens0=30)
-shot_lights("bread", V((1.1, 0.95, 0.9)), BRA, side=1, kmul=1.3, rmul=1.0, subj2=HEAD_C, r2mul=0.7, dist=2.3)
+shot_lights("bread", V((1.1, 0.95, 0.9)), BRA, side=1, kmul=2.1, rmul=1.0, subj2=HEAD_C, r2mul=0.7, dist=2.3)
 key_light("bread", V((0.0, -0.8, 2.1)), V((1.2, 0.9, 0.8)), 80, (1.0, 0.8, 0.6), o=FILL)
 lkey(TABLE_POOL, f, 8.0)
 
@@ -370,7 +370,7 @@ def door_step(r_, n, hn, p0, p1, d0, look_yaw):
     r_.key(E(n) - 6, head=(-4, 0, look_yaw * 0.5)); r_.key(E(n), head=(-8, 0, look_yaw))
     EVENTS.append((f0 + d0 + 7, "hmm", {"rig": r_.name}))
 f = S("doors")
-door_step(vB, "doors", "H3", (6.9, -12.9, 0), (6.9, -10.85, 0), 1, 24)
+door_step(vB, "doors", "H3", (7.095, -12.9, 0), (7.095, -10.85, 0), 1, 24)
 door("H1", S("doorsB") + 4, True, dur=7); lkey(INTERIOR["H1"], S("doorsB") + 4, 180); lkey(INTERIOR["H1"], S("doorsB") + 10, 320)
 EVENTS.append((S("doorsB") + 9, "hmm", {"rig": "VillagerA"}))
 DSA, DSL = V((7.75, -7.55, 1.55)), V((7.0, -11.3, 1.12))
@@ -379,7 +379,7 @@ shot_lights("doors", V((7.0, -11.0, 1.5)), DSA, side=1, kmul=1.8, rmul=0.0, fmul
 
 # ---------------- 15 DOORSB (1.2 s): frontal on H4: villager C comes out too; the cat trots out of the baby's house behind
 f = S("doorsB")
-door_step(vC, "doorsB", "H4", (12.9, -12.9, 0), (12.9, -10.9, 0), 0, 40)
+door_step(vC, "doorsB", "H4", (13.095, -12.9, 0), (13.095, -10.9, 0), 0, 40)
 hide(vB, f, True)
 hide(cat, f, False)
 snap(cat, f, loc=(0, -12.6, 0.035), yaw=180)
@@ -454,6 +454,7 @@ rest(golem, f + 72, arm_r=(-22, 0, 4), head=(14, 0, 0))
 for fs in range(f + 17, f + 64, 15):
     EVENTS.append((fs, "golem_step", None))
 hide(baby, f, False); snap(baby, f, loc=BABY_SEAT, yaw=0); sit_pose(baby, f, splay=10, arms=(-30, 0, 0), head=(-12, 0, 20))
+hide(BREAD_B, f, True)                                                     # (unhiding the rig re-shows its attached bread)
 snap(hero, f, loc=HERO_SEAT, yaw=0)
 hero.key(f, head=(4, 0, 0), body=B_REST, arm_r=A_REST, arm_l=A_TL)
 hero.key(f + 16, head=(2, 0, -50), body=(0, 0, 0))                 # looks at the villager on his right ...
@@ -483,8 +484,8 @@ face(f + 44, "smile")
 for r_ in (vA, vB, vC):
     r_.key(f + 30, head=(-4, 0, 0)); r_.key(f + 38, head=(6, 0, 0)); r_.key(f + 46, head=(-2, 0, 0))   # nods
 EVENTS.append((f + 40, "hmm", {"rig": "VillagerA"}))
-RLA, RLL = hfcam((3.0, 0.3, 1.6), 296, 4.6, 45, dz=1.1)
-shot("relight", RLA, RLL, *push(RLA, RLL, 0.04), lens0=40)
+RLA, RLL = hfcam((2.95, 0.4, 1.6), 244, 4.4, 26, dz=1.3)
+shot("relight", RLA, RLL, *push(RLA, RLL, 0.04), lens0=26)
 shot_lights("relight", HEAD_C, RLA, side=1, kmul=0.8, rmul=1.0, subj2=V((2.0, -0.82, 1.7)), r2mul=0.5)
 
 # ---------------- 19 CLEAR (2.2 s, low from the south looking up): the rain stops, the clouds part, stars: everyone looks up
@@ -562,8 +563,8 @@ for r_ in (vA, vB, vC):
     r_.key(f + 26, head=(-8, 0, 0)); r_.key(f + 38, head=(-40, 0, 4))
 baby.key(f + 28, head=(-40, 0, 0)); cat.key(f + 30, head=(-34, 0, 0))
 golem.key(f + 30, head=(-26, 0, 0))
-FWA, FWL = V((3.15, -2.4, 0.7)), V((3.0, 0.6, 3.4))
-shot("firework", FWA, FWL, FWA + V((-0.04, 0.05, 0.04)), FWL, lens0=18)
+FWA, FWL = V((3.9, -2.2, 1.25)), V((2.6, 0.3, 2.6))
+shot("firework", FWA, FWL, FWA + V((-0.04, 0.05, 0.04)), FWL, lens0=20)
 shot_lights("firework", V((3.0, 0.2, 1.6)), FWA, side=1, kmul=0.7, rmul=0.8, dist=2.8)
 
 # ---------------- 22 FINAL (4 s, rock steady, eases onto the hook's framing): candle light, his smile, the poppy, the baby beside him
@@ -578,8 +579,12 @@ snap(golem, f, loc=GOLEM_STAND, yaw=GOLEM_YAW); rest(golem, f, arm_r=(-18, 0, 4)
 for r_ in (vA, vB, vC):
     r_.key(f, head=(-4, 0, 0))
 cat.key(f, head=(0, 0, 0))
-FA0, FL0 = hfcam((2.7, 0.6, 1.65), 296, 3.0, 50, dz=0.55)
-shot("final", FA0, FL0, FIN_A, FIN_L, lens0=50)
+FA0, FL0 = V((2.6, -1.3, 2.7)), V((2.5, 0.72, 1.75))               # v4: close on him + the baby (camera east of villager B) ...
+shot("final", FA0, FL0, FIN_A, FIN_L, lens0=28, lens1=26)
+ck(f + 44, FA0 + V((0.03, -0.06, 0.02)), FL0, 28)                       # ... hold the smile, then pull back up and over B
+_fm = 0.5
+ck(f + 80, FA0.lerp(FIN_A, _fm) + V((0, 0, 0.45)), FL0.lerp(FIN_L, _fm), 27)
+ck(E("final") - 10, FIN_A, FIN_L, 26)                                    # settles on the hook framing (loop)
 shot_lights("final", HEAD_C, FIN_A, side=1, kmul=0.7, rmul=0.8, subj2=BABY_HEAD, r2mul=0.5)
 lkey(TABLE_POOL, f, 26)
 
