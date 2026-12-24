@@ -1495,7 +1495,7 @@ for q, o in enumerate(CLOCKS):
     hide(o, f + 12 if q == 0 else 0, q != 0 or False)
 hide(CLOCKS[0], 0, True); hide(CLOCKS[0], f + 12, False)
 EVENTS.append((f + 12, "swap", None))
-hero.key(f + 20, arm_r=(-70, 0, -22), head=(6, 0, -30), body=(6, 0, 0))   # brings it up beside the cake (eased, overlaps the head)
+hero.key(f + 20, arm_r=(-60, 0, -45), head=(6, 0, -30), body=(6, 0, 0))   # brings it up beside the cake (eased, overlaps the head)
 hero.key(f + 28, arm_r=(-110, 0, -40), head=(7, 0, -44), body=(5, 0, 0))
 hero.key(f + 44, arm_r=(-111, 0, -40), head=(8, 0, -48))
 CLOCK_P = V((0.8, -0.7, 1.5)); FACE_P = V((0.52, -0.15, 1.53))
@@ -1582,11 +1582,11 @@ _cp = CAKES[1]["tip"] - V((0, 0, 0.2))
 okey(CANDLE_ITEM, f + 24, loc=_cp, rot=(0, 0, 0)); okey(CANDLE_ITEM, f + 26, loc=_cp + V((0, 0, 0.18)), rot=(0, 0, 60))
 okey(CANDLE_ITEM, f + 28, loc=V((0.4, 0.0, 1.2)), rot=(0, 0, 120), scale=1.0); okey(CANDLE_ITEM, f + 29, scale=0.3)
 EVENTS.append((f + 27, "pop", None))
-hero.key(f + 30, arm_r=(-118, 0, 30), head=(8, 0, 0))              # to his mouth
+hero.key(f + 30, arm_r=(-124, 0, 12), head=(8, 0, 0))              # to his mouth
 for k in (30, 36, 42):
     burst(f + k, HEAD_C + V((0.3, -0.02, -0.12)), 4, CRUMB_MAT, spread=0.25, up=0.5, size=0.025, life=10, floor=1.0)
     EVENTS.append((f + k, "eat", None))
-hero.key(f + 38, arm_r=(-112, 0, 28), head=(10, 0, 0))
+hero.key(f + 38, arm_r=(-120, 0, 12), head=(10, 0, 0))
 hero.key(f + 44, arm_r=(-60, 0, 10), head=(14, 0, 0))
 EA_, EL_ = V((1.62, -0.42, 1.88)), V((0.5, -0.08, 1.52))
 shot("eat", EA_, EL_, *push(EA_, EL_, 0.06), lens0=26)
@@ -1942,7 +1942,7 @@ shot_lights("firework", V((2.6, -0.8, 1.6)), FWA, side=1, kmul=0.6, rmul=0.8, di
 
 # ---------------- 14 FINAL: rock steady, the camera of shot 1: candle light, his smile, the poppy, the baby beside him
 f = S("final")
-snap(hero, f, loc=HERO_SEAT, yaw=90); sit_pose(hero, f, body=(2, 0, 0), head=(6, 0, 48), arm_l=(-80, 0, 18), arm_r=(-14, 0, 0))
+snap(hero, f, loc=HERO_SEAT, yaw=90); sit_pose(hero, f, body=(2, 0, 0), head=(6, 0, 48), arm_l=(-86, 0, 34), arm_r=(-14, 0, 0))
 face(f, "smile"); eyes(f, 2.6); eyeglow(f, 0.9)
 hero.key(f + 40, head=(5, 0, 50)); hero.key(f + 80, head=(7, 0, 46)); hero.key(E("final"), head=(7, 0, 47))
 FB = V((0.68, 0.9, 0))
