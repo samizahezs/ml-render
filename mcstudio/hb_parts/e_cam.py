@@ -57,7 +57,9 @@ cam = mc.camera(lens=24)
 cam.data.clip_start = 0.03
 cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 36.0
 INTERP = {}
+CK_LOG = []
 def ck(f, loc, look, lens=None, interp="BEZIER"):
+    CK_LOG.append((f, tuple(V(loc)), tuple(V(look)), lens))
     prev = cam.rotation_euler.copy()
     cam.location = loc
     q = (V(look) - V(loc)).to_track_quat("-Z", "Y")

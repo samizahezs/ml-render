@@ -29,7 +29,7 @@ for x in (2, 4):
 for (cx, cy), fc in CHAIRS.values():
     mb.add((cx, cy, 0), STAIRS, rot=stair_rot(fc))
 # lantern posts at the corners of the party, bridge rails
-LANTERN_POSTS = [(0, -2), (6, -2), (0, 2), (7, 3)]
+LANTERN_POSTS = [(-1, -3), (7, -2), (0, 2), (7, 3)]       # v3b: (0,-2) stood in the bread shot, (6,-2) in the firework shot
 for (x, y) in LANTERN_POSTS:
     mb.add((x, y, 0), FENCE_POST); mb.add((x, y, 1), FENCE_POST)
 for j in range(RIVER_Y[0], RIVER_Y[1] + 1):

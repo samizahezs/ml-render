@@ -213,7 +213,7 @@ def audit():
         for gname, obs in groups.items():
             vv = [o for o in obs if not o.hide_render and o.type == "MESH"]
             T[gname] = [(o, tree(o, 0.94)) for o in vv]
-        pt = [(o, tree(o, 0.999)) for o in props if not o.hide_render]
+        pt = [(o, tree(o, None)) for o in props if not o.hide_render]      # exact (a 0.999 shrink about a far centroid shifted props ~6 mm)
         names = list(T)
         for i in range(len(names)):
             for j in range(i + 1, len(names)):

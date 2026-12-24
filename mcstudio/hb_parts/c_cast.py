@@ -146,7 +146,7 @@ def cat_pose(f, sitting, head=(0, 0, 0)):
     for p_ in CAT:
         rot, d = CAT_SIT.get(p_, ((0, 0, 0), (0, 0, 0)))
         if not sitting:
-            rot, d = ((55, 0, 0), (0, 0, 0)) if p_ == "tail2" else ((0, 0, 0), (0, 0, 0))
+            rot, d = ((90, 0, 0), (0, 0, 0)) if p_ == "tail2" else ((0, 0, 0), (0, 0, 0))
         if p_ == "head":
             rot = head
         cat.key(f, **{p_: rot}); ploc(cat, p_, f, d)
@@ -333,15 +333,17 @@ def clear_after(rig, a, b):
 
 # ---- seating: Java riding pose (legs forward and splayed, hips on the stair step)
 SEAT_Z = 0.5
-HERO_SEAT = V((3.0, 0.86, SEAT_Z + 0.185 - 0.75))          # north chair (3,1), facing south (yaw 0), the cake right in front
-_VZ = SEAT_Z + 0.17 - 0.705
-SEATS = {"W": (V((1.2, 0.0, _VZ)), 90), "E": (V((4.8, 0.0, _VZ)), 270), "S2": (V((2.0, -0.8, _VZ)), 180)}
+HERO_SEAT = V((3.0, 0.845, SEAT_Z + 0.185 - 0.75))          # north chair (3,1), facing south (yaw 0), the cake right in front
+_VZ = SEAT_Z + 0.17 - 0.705 + 0.23              # v3b: robe hem ON the seat (legs angled down under the table edge)
+SEATS = {"W": (V((1.2, 0.0, _VZ)), 90), "E": (V((4.8, 0.0, _VZ)), 270), "S2": (V((2.12, -0.8, _VZ)), 180)}
 def guest_seat(k):
     return SEATS[k][0]
-BABY_SEAT = V((2.0, 0.80, SEAT_Z + 0.0625 + 0.03 - 0.375))  # baby sits on chair (2,1) beside him
-CAT_SEAT = V((4.0, 0.80, SEAT_Z + 0.07))                     # cat sits on the step of chair (4,1), his left
+BABY_SEAT = V((2.0, 0.72, SEAT_Z + 0.0625 + 0.03 - 0.375 + 0.13))  # v3b: robe hem on the seat  # baby sits on chair (2,1) beside him
+CAT_SEAT = V((4.3, 1.47, 1.105))                            # v3b: cat sits on the high back step of chair (4,1), his left
 def sit_pose(rig, f, splay=14, **extra):
     kw = {"leg_r": (-84, 0, -splay), "leg_l": (-84, 0, splay)}
+    if "arms" in rig.parts and rig.name != "Baby":
+        kw = {"leg_r": (-54, 0, 0), "leg_l": (-54, 0, 0)}     # adult villager: robe hem on the seat, legs under the table edge
     if "arm_r" in rig.parts:
         kw.update({"arm_r": (-24, 0, 0), "arm_l": (-24, 0, 0)})
     if "body" in rig.parts:
