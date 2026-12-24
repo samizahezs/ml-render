@@ -9,14 +9,14 @@ def area(name, loc, size, energy, color, look=None):
 # soft cold sky bounce over the hill + warm pool over the table (candles alone are too small at 10 spp)
 SKY_FILL = area("SkyFill", (3.5, 1.0, 9.0), 14.0, 160, (0.45, 0.55, 0.85), look=(3.5, 0.0, 0.0))
 TABLE_POOL = area("TablePool", (3.5, 0.0, 3.2), 6.0, 40, (1.0, 0.66, 0.36), look=(3.5, 0.0, 0.0))
-VILL_FILL = area("VillageFill", (3.5, -8.0, 10.0), 30.0, 320, (0.4, 0.5, 0.85), look=(3.5, -14.0, 0.0))
+VILL_FILL = area("VillageFill", (3.5, -6.0, 9.0), 30.0, 1100, (0.42, 0.52, 0.88), look=(3.5, -14.0, 0.0))
 def spot(name):
     l = bpy.data.lights.new(name, "SPOT"); l.energy = 0; l.spot_size = R(70); l.spot_blend = 0.9; l.shadow_soft_size = 0.4
     return link(bpy.data.objects.new(name, l))
 KEY, RIM, FILL, RIM2 = spot("Key"), spot("Rim"), spot("Fill"), spot("Rim2")
 SET_LIGHT = {
     "R": {"key": ((1.0, 0.74, 0.48), 55), "rim": ((0.55, 0.7, 1.0), 150), "fill": ((0.4, 0.48, 0.7), 16)},
-    "V": {"key": ((1.0, 0.74, 0.48), 0), "rim": ((0.55, 0.7, 1.0), 0), "fill": ((0.4, 0.48, 0.7), 0)},
+    "V": {"key": ((0.75, 0.82, 1.0), 70), "rim": ((1.0, 0.7, 0.4), 60), "fill": ((0.4, 0.48, 0.7), 20)},
     "C": {"key": ((1.0, 0.78, 0.55), 60), "rim": ((0.7, 0.8, 1.0), 120), "fill": ((0.5, 0.52, 0.72), 22)},
 }
 def _rot2(v, deg):

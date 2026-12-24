@@ -1,4 +1,21 @@
 
+# ================================================================== rain: drop streaks near any camera (they read as big white bars)
+CAM_PTS = []
+for n_, (a_, la_, l_) in CAMS.items():
+    CAM_PTS.append(V(a_))
+for fc in cam.animation_data.action.fcurves:
+    pass
+def _near_cam(x, y, r=1.6):
+    return any((x - c.x) ** 2 + (y - c.y) ** 2 < r * r for c in CAM_PTS)
+for o, (Vv, F) in zip(RAIN_OBJS, list(RAIN_DATA.values())):
+    keepF = [fc for fc in F if not _near_cam(Vv[fc[0]][0], Vv[fc[0]][1])]
+    used = sorted({i for fc in keepF for i in fc}); remap = {old: k for k, old in enumerate(used)}
+    me = bpy.data.meshes.new("RainF"); me.from_pydata([Vv[i] for i in used], [], [[remap[i] for i in fc] for fc in keepF]); me.update()
+    me.materials.append(RAIN_MAT); o.data = me
+for o, (sx_, sy_) in zip(SPLASHES, SPLASH_XY):
+    if _near_cam(sx_, sy_, 0.9):
+        o.hide_render = True; o.hide_viewport = True
+
 # ================================================================== post: holds at cuts, interpolation, flicker, sprites
 def _cyclic(a):
     return any(fc.modifiers for fc in a.fcurves)

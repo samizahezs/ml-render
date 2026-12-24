@@ -16,11 +16,11 @@ CLEAR = wn.new("ShaderNodeValue"); CLEAR.outputs[0].default_value = 0.0
 skymix = wn.new("ShaderNodeMixRGB"); wl.new(CLEAR.outputs[0], skymix.inputs[0])
 wl.new(r_rain.outputs[0], skymix.inputs[1]); wl.new(r_clear.outputs[0], skymix.inputs[2])
 # stars: high-frequency noise thresholded, only above the horizon, faded in with CLEAR
-nz = wn.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 420.0; nz.inputs["Detail"].default_value = 0.0
+nz = wn.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 240.0; nz.inputs["Detail"].default_value = 0.0
 wl.new(tcw.outputs["Generated"], nz.inputs["Vector"])
 sr = wn.new("ShaderNodeValToRGB"); sr.color_ramp.interpolation = "CONSTANT"
 sr.color_ramp.elements[0].position = 0.0; sr.color_ramp.elements[0].color = (0, 0, 0, 1)
-sr.color_ramp.elements[1].position = 0.735; sr.color_ramp.elements[1].color = (2.2, 2.2, 2.4, 1)
+sr.color_ramp.elements[1].position = 0.762; sr.color_ramp.elements[1].color = (2.2, 2.2, 2.4, 1)
 wl.new(nz.outputs["Fac"], sr.inputs[0])
 up = wn.new("ShaderNodeMath"); up.operation = "GREATER_THAN"; up.inputs[1].default_value = 0.08
 wl.new(sep.outputs["Z"], up.inputs[0])
@@ -41,7 +41,16 @@ MOON.data.angle = R(1.5)
 def moon_key(f, e):
     MOON.data.energy = e; MOON.data.keyframe_insert("energy", frame=f)
 # moon disc far in the south-west sky (above the cloud layer: revealed when the clouds part)
-MOON_MAT = tex_mat("environment/celestial/moon/full_moon.png", alpha=True, emission=6.0, key="moon")
+MOON_MAT = bpy.data.materials.new("MoonMat"); MOON_MAT.use_nodes = True
+_mn = MOON_MAT.node_tree; _mn.nodes.remove(_mn.nodes["Principled BSDF"])
+_mt = _mn.nodes.new("ShaderNodeTexImage"); _mt.image = mc._img("environment/celestial/moon/full_moon.png"); _mt.interpolation = "Closest"
+_me = _mn.nodes.new("ShaderNodeEmission"); _me.inputs[1].default_value = 5.0; _mn.links.new(_mt.outputs["Color"], _me.inputs[0])
+_mtr = _mn.nodes.new("ShaderNodeBsdfTransparent"); _mmx = _mn.nodes.new("ShaderNodeMixShader")
+_mbw = _mn.nodes.new("ShaderNodeRGBToBW"); _mn.links.new(_mt.outputs["Color"], _mbw.inputs[0])
+_mgt = _mn.nodes.new("ShaderNodeMath"); _mgt.operation = "GREATER_THAN"; _mgt.inputs[1].default_value = 0.08
+_mn.links.new(_mbw.outputs[0], _mgt.inputs[0]); _mn.links.new(_mgt.outputs[0], _mmx.inputs[0])
+_mn.links.new(_mtr.outputs[0], _mmx.inputs[1]); _mn.links.new(_me.outputs[0], _mmx.inputs[2])
+_mn.links.new(_mmx.outputs[0], _mn.nodes["Material Output"].inputs[0])
 _md = V((math.sin(R(215)) * -1, math.cos(R(215)) * -1, 0)).normalized()
 moon_disc = sprite("MoonDisc", MOON_MAT, 16.0)
 moon_disc.location = V((3, 0, 0)) + V((-0.62, -0.78, 0)) * 150 + V((0, 0, 82))
@@ -78,6 +87,7 @@ RAIN_A = _rm.inputs[0]; RAIN_A.default_value = 0.42
 _rl.new(_rt.outputs[0], _rm.inputs[1]); _rl.new(_re.outputs[0], _rm.inputs[2]); _rl.new(_rm.outputs[0], _rn["Material Output"].inputs[0])
 RAIN_SPEED = 0.48                     # m per frame
 RAIN_OBJS = []
+RAIN_DATA = {}
 def rain_volume(name, cx, cy, sx, sy, n, z0=-1.0, h=20.0, seed=1):
     rnd = random.Random(seed)
     Vv, F = [], []
@@ -92,6 +102,7 @@ def rain_volume(name, cx, cy, sx, sy, n, z0=-1.0, h=20.0, seed=1):
                 F.append([k, k + 1, k + 2, k + 3])
     me = bpy.data.meshes.new(name); me.from_pydata(Vv, [], F); me.update(); me.materials.append(RAIN_MAT)
     o = link(bpy.data.objects.new(name, me))
+    RAIN_DATA[name] = (Vv, F)
     o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
     per = int(round(h / RAIN_SPEED))
     o.location = (0, 0, 0); o.keyframe_insert("location", index=2, frame=0)
@@ -112,6 +123,7 @@ def rain_alpha(f, a):
 
 SPLASH_MATS = [tex_mat(f"particle/splash_{i}.png", alpha=True, emission=0.9, key=f"splash{i}") for i in range(4)]
 SPLASHES = []
+SPLASH_XY = []
 def splash_field(pts, size=0.14, seed=5):
     rnd = random.Random(seed)
     for (x, y, z) in pts:
@@ -124,7 +136,7 @@ def splash_field(pts, size=0.14, seed=5):
             for k in fc.keyframe_points:
                 k.interpolation = "LINEAR"
             m_ = fc.modifiers.new("CYCLES")
-        SPLASHES.append(o)
+        SPLASHES.append(o); SPLASH_XY.append((x, y))
 _rs = random.Random(9)
 _sp = []
 for _ in range(70):                                            # table top + cakes

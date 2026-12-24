@@ -3,7 +3,7 @@
 HEAD_C = V((0.32, 0.0, 1.62))                  # Herobrine's face (seated)
 WALK_Y = 0.66                                  # north walkway (in front of the table's north edge)
 BREAD_POS = V((0.6, -0.24, 1.0 + 0.012))       # in the bite gap of his cake, the bite faces him (west side)
-FIN_A, FIN_L = V((3.25, 1.32, 1.86)), V((1.05, -0.32, 1.42))      # shot 1 start == final frame (loop)
+FIN_A, FIN_L = V((2.3, 1.55, 2.15)), V((0.6, 0.3, 1.35))      # shot 1 start == final frame (loop)
 def guest_head(x):
     return V((x, -0.76, 1.62))
 
@@ -56,7 +56,7 @@ for x in GUEST_X:                                         # the guest candles ar
 
 # ---------------- 2 WIDE: long table in the rain, 5 empty chairs, lit candle cakes, Herobrine alone at the head
 f = S("wide")
-WA, WL = V((10.2, 4.6, 5.0)), V((2.9, -0.6, 0.6))
+WA, WL = V((8.6, 3.0, 4.3)), V((2.9, -0.6, 0.6))
 shot("wide", WA, WL, WA + V((-0.25, -0.12, -0.08)), WL, lens0=22)
 shot_lights("wide", HEAD_C, WA, side=1, kmul=0.9, rmul=0.9, fmul=0.6, dist=2.4)
 lkey(TABLE_POOL, f, 40)
@@ -71,9 +71,9 @@ root(vB, f - 1, loc=(6, -12.85, 0), yaw=180)
 vB.key(f, head=(-4, 0, 12)); vB.key(f + 12, head=(-2, 0, 14))
 vB.key(f + 20, head=(6, 0, -10))                          # turns away
 hero.key(f, head=(-2, 0, -62), body=(6, 0, -6))
-OTS_A, OTS_L = V((-0.42, 1.02, 1.98)), V((6.0, -11.6, 1.45))
-shot("shut1", OTS_A, OTS_L, OTS_A + V((0.04, -0.04, 0)), OTS_L, lens0=46)
-shot_lights("shut1", HEAD_C, OTS_A, side=-1, kmul=0.0, rmul=0.0, fmul=0.0)
+OTS_A, OTS_L = V((-0.45, 1.55, 2.35)), V((5.0, -11.0, 0.6))
+shot("shut1", OTS_A, OTS_L, OTS_A + V((0.04, -0.04, 0)), OTS_L, lens0=55)
+shot_lights("shut1", V((6.0, -12.6, 1.7)), OTS_A, side=-1)
 shutter("H3_6", f + 22)
 vB.key(f + 30, head=(10, 0, -20))
 hero.key(f + 40, head=(0, 0, -60))
@@ -84,7 +84,7 @@ hide(vC, f, False)
 vC.key(f, head=(-6, 0, 22)); vC.key(f + 14, head=(-4, 0, 24)); vC.key(f + 20, head=(8, 0, 0))
 S2A, S2L = V((7.6, -3.6, 1.7)), V((12.0, -11.6, 1.5))
 shot("shut2", S2A, S2L, S2A + V((0.08, -0.2, 0)), S2L, lens0=70)
-shot_lights("shut2", S2L, S2A, kmul=0, rmul=0, fmul=0)
+shot_lights("shut2", V((12.0, -12.6, 1.7)), S2A)
 shutter("H4_12", f + 18)
 hide(vB, f, True)                                         # back inside (out of sight behind the closed shutter)
 
@@ -99,16 +99,16 @@ for q, o in enumerate(CLOCKS):
     hide(o, f + 12 if q == 0 else 0, q != 0 or False)
 hide(CLOCKS[0], 0, True); hide(CLOCKS[0], f + 12, False)
 EVENTS.append((f + 12, "swap", None))
-hero.key(f + 26, arm_r=(-78, 0, 30), head=(24, 0, -14), body=(10, 0, 0))
-hero.key(f + 44, arm_r=(-80, 0, 30), head=(26, 0, -14))
-CA_, CL_ = fcam(V((0.4, 0.0, 1.45)), 38, 1.9, 24, dz=0.15)
+hero.key(f + 26, arm_r=(-132, 0, 34), head=(8, 0, -14), body=(10, 0, 0))
+hero.key(f + 44, arm_r=(-134, 0, 34), head=(9, 0, -14))
+CA_, CL_ = V((1.55, 1.15, 2.15)), V((0.5, 0.0, 1.5))
 shot("clock", CA_, CL_, CA_ + V((-0.05, -0.03, 0)), CL_, lens0=24)
 shot_lights("clock", HEAD_C, CA_, side=1, kmul=0.9)
 
 # ---------------- 4b CLOCKCU: insert on the clock in his hand, the hands turning: time passes; the rain gets heavier
 f = S("clockcu")
-hero.key(f, arm_r=(-80, 0, 30), head=(26, 0, -14), body=(10, 0, 0))
-hero.key(E("clockcu"), arm_r=(-82, 0, 30), head=(28, 0, -14))
+hero.key(f, arm_r=(-134, 0, 34), head=(9, 0, -14), body=(10, 0, 0))
+hero.key(E("clockcu"), arm_r=(-136, 0, 34), head=(10, 0, -14))
 step_ = 3
 for k, ff in enumerate(range(f, E("clockcu") + 1, step_)):
     q = (k + 1) % 16
@@ -182,7 +182,7 @@ for k in (30, 36, 42):
     EVENTS.append((f + k, "eat", None))
 hero.key(f + 38, arm_r=(-112, 0, 28), head=(20, 0, 0))
 hero.key(f + 44, arm_r=(-60, 0, 10), head=(26, 0, 0))
-EA_, EL_ = fcam(V((0.45, 0.0, 1.42)), 34, 1.75, 24, dz=0.1)
+EA_, EL_ = V((1.55, 1.2, 2.2)), V((0.5, 0.0, 1.4))
 shot("eat", EA_, EL_, *push(EA_, EL_, 0.06), lens0=24)
 shot_lights("eat", HEAD_C, EA_, side=1, kmul=0.8)
 
@@ -199,8 +199,8 @@ hero.key(f + 28, arm_r=(-40, 0, 0), body=(10, 0, 0), head=(26, 0, 0))
 hero.key(f + 32, arm_r=(-148, 0, 6), body=(14, 0, 0))
 candle(3, f + 33, False, snd="extinguish"); smoke(f + 33, CAKES[3]["tip"] + V((0, 0, 0.08)))
 hero.key(E("snuff"), arm_r=(-140, 0, 6))
-SNA, SNL = V((4.6, -2.5, 2.55)), V((2.35, 0.55, 1.45))
-shot("snuff", SNA, SNL, SNA + V((-0.15, 0.05, 0)), SNL + V((0.25, 0, 0)), lens0=24)
+SNA, SNL = V((4.0, -2.2, 3.0)), V((2.6, 0.45, 1.5))
+shot("snuff", SNA, SNL, SNA + V((0.1, 0.05, 0)), SNL + V((0.35, 0, 0)), lens0=32)
 shot_lights("snuff", V((2.3, WALK_Y, 1.55)), SNA, side=-1, kmul=0.9, rmul=1.0)
 
 # ---------------- 6c DARK: the last candles go out; lightning; the darkest frame
@@ -234,7 +234,7 @@ baby.key(f, arms=(-55, 0, 0))
 lkey(INTERIOR["H2"], f, 180); lkey(INTERIOR["H2"], f + 8, 320)
 DRA, DRL = V((1.6, -4.3, 1.25)), V((0.0, -11.8, 0.95))
 shot("door", DRA, DRL, DRA + V((-0.05, -0.12, 0)), DRL, lens0=50)
-shot_lights("door", DRL, DRA, kmul=0, rmul=0, fmul=0)
+shot_lights("door", V((0.0, -11.6, 1.0)), DRA, kmul=0.8, rmul=0.0)
 
 # ---------------- 7b BACK: he walks back to his seat, head down; he does not look up
 f = S("back")
@@ -246,11 +246,11 @@ shot_lights("back", V((3.5, WALK_Y, 1.5)), BKA, side=-1, kmul=0.6, rmul=1.2)
 
 # ---------------- 8a RUN: the baby runs through the rain across the bridge, bread in its arms
 f = S("run")
-snap(baby, f, loc=(3.5, -12.2, 0), yaw=180)
-walk(baby, f, E("run"), (3.5, -12.2, 0), (3.5, -6.4, 0), yaw=180, period=8, amp=40, arms=False, bob=0.05, lean=6)
+snap(baby, f, loc=(3.5, -10.8, 0), yaw=180)
+walk(baby, f, E("run"), (3.5, -10.8, 0), (3.5, -5.6, 0), yaw=180, period=8, amp=40, arms=False, bob=0.05, lean=6)
 baby.key(f, arms=(-55, 0, 0)); baby.key(E("run"), arms=(-55, 0, 0))
-RNA, RNL = V((3.25, -4.3, 0.42)), V((3.5, -9.0, 0.75))
-shot("run", RNA, RNL, RNA + V((0, 0.1, 0)), V((3.5, -7.5, 0.7)), lens0=26)
+RNA, RNL = V((3.1, -3.5, 0.5)), V((3.5, -8.5, 0.75))
+shot("run", RNA, RNL, RNA + V((0, 0.1, 0)), V((3.5, -7.0, 0.7)), lens0=24)
 shot_lights("run", V((3.5, -8.0, 0.6)), RNA, side=1, kmul=0.8, rmul=1.2)
 # Herobrine got back to his seat during the run
 snap(hero, f, loc=HERO_SEAT, yaw=90); sit_pose(hero, f, body=(14, 0, 0), head=(32, 0, 0))
@@ -276,8 +276,8 @@ root(baby, f + 49, yaw=near(90, 180))
 baby.key(f + 49, head=(-6, 0, 30))
 hero.key(f, body=(14, 0, 0), head=(32, 0, 0))
 hero.key(E("bread"), body=(15, 0, 0), head=(33, 0, 0))
-BRA, BRL = V((2.75, -2.95, 1.2)), V((0.75, -0.45, 1.0))
-shot("bread", BRA, BRL, BRA + V((-0.08, 0.05, 0)), BRL, lens0=25)
+BRA, BRL = V((0.15, -2.7, 2.5)), V((0.65, -0.45, 1.0))
+shot("bread", BRA, BRL, BRA + V((0.1, 0.05, 0)), BRL, lens0=24)
 shot_lights("bread", V((0.8, -0.7, 1.0)), BRA, side=-1, kmul=0.9, rmul=1.0, subj2=HEAD_C, r2mul=0.8)
 lkey(TABLE_POOL, f, 8.0)
 
@@ -293,14 +293,14 @@ hero.key(f + 52, head=(2, 0, -26), body=(6, 0, -4))               # lifts his he
 face(f + 30, "soft"); eyes(f + 36, 11.0); eyeglow(f + 36, 3.0)
 hero.key(E("lift"), head=(0, 0, -26))
 baby.key(f, head=(-6, 0, 30)); baby.key(f + 40, head=(-6, 0, 34))
-LFA, LFL = fcam(V((0.42, -0.06, 1.55)), -38, 1.55, 24, dz=0.05)
+LFA, LFL = V((1.35, -1.0, 2.05)), V((0.42, -0.08, 1.5))
 shot("lift", LFA, LFL, *push(LFA, LFL, 0.2), lens0=24)
 shot_lights("lift", HEAD_C, LFA, side=-1, kmul=1.0, rmul=1.0)
 
 # ---------------- 9b BABY: the baby tilts its big head at him
 f = S("baby")
 baby.key(f, head=(-6, 0, 34)); baby.key(f + 8, head=(-10, 18, 36)); baby.key(f + 20, head=(-10, 20, 36))
-BYA, BYL = fcam(V((2.0, -0.74, 1.42)), 118, 1.5, 24, dz=0.55, look_dz=-0.05)
+BYA, BYL = V((1.35, 0.45, 2.25)), V((2.0, -0.65, 1.35))
 shot("baby", BYA, BYL, BYA + V((-0.03, -0.03, 0)), BYL, lens0=24)
 shot_lights("baby", V((2.0, -0.74, 1.4)), BYA, side=1, kmul=0.9, rmul=1.0)
 hero.key(f, head=(0, 0, -26))
@@ -321,7 +321,7 @@ quad_walk(cat, f + 6, E("doors"), (0, -12.6, 0), (2.0, -10.6, 0), period=10, amp
 EVENTS.append((f + 14, "meow", None))
 DSA, DSL = V((16.6, -8.4, 2.1)), V((3.0, -12.3, 0.9))
 shot("doors", DSA, DSL, DSA + V((-0.2, 0, 0)), DSL, lens0=28)
-shot_lights("doors", DSL, DSA, kmul=0, rmul=0, fmul=0)
+shot_lights("doors", V((10.0, -11.2, 1.5)), DSA, kmul=1.4, rmul=0.0, fmul=1.0, dist=3.0)
 
 # ---------------- 10b GOLEM: the iron golem walks in from the village square holding a poppy
 f = S("golem")
@@ -333,7 +333,7 @@ for fs in range(f + 7, E("golem"), 15):
     EVENTS.append((fs, "golem_step", None))
 GLA, GLL = V((4.4, -10.6, 0.35)), V((3.5, -16.5, 2.3))
 shot("golem", GLA, GLL, GLA + V((0, 0.12, 0)), GLL, lens0=22)
-shot_lights("golem", V((3.5, -16.0, 2.0)), GLA, side=1, kmul=1.4, rmul=1.2)
+shot_lights("golem", V((3.5, -16.0, 2.0)), GLA, side=1, kmul=3.0, rmul=1.6, dist=3.0)
 for r_ in (vA, vB, vC):
     hide(r_, f, True)
 hide(cat, f, True)
@@ -362,7 +362,7 @@ EVENTS.append((f + 8, "hmm", {"rig": "VillagerA"}))
 baby.key(f, head=(-6, 0, 20))
 hero.key(f, head=(-6, 0, 30), body=(4, 0, 0))
 hero.key(f + 30, head=(-4, 0, 40))
-STA, STL = V((5.9, 3.7, 3.4)), V((4.0, -0.9, 0.95))
+STA, STL = V((7.4, 2.3, 2.9)), V((4.3, -0.85, 1.25))
 shot("sit", STA, STL, STA + V((-0.12, -0.06, 0)), STL, lens0=24)
 shot_lights("sit", V((4.5, -0.8, 1.5)), STA, side=1, kmul=1.0, rmul=1.0, subj2=HEAD_C, r2mul=0.5, dist=2.8)
 
@@ -387,8 +387,8 @@ strike(3, f + 34)
 vA.key(f + 36, head=(-8, 0, 0)); vA.key(f + 42, head=(6, 0, 0))
 EVENTS.append((f + 38, "hmm", {"rig": "VillagerA"}))
 baby.key(f + 10, head=(-12, 0, 0))
-RLA, RLL = V((8.7, 0.35, 1.95)), V((2.3, 0.05, 1.45))
-shot("relight", RLA, RLL, RLA + V((-0.35, 0.05, 0)), RLL, lens0=30)
+RLA, RLL = V((8.6, 1.1, 2.4)), V((2.6, -0.1, 1.45))
+shot("relight", RLA, RLL, RLA + V((-0.35, 0.0, 0)), RLL, lens0=28)
 shot_lights("relight", V((2.6, 0.0, 1.6)), RLA, side=1, kmul=0.7, rmul=0.9)
 
 # ---------------- 11b RELIGHT2: closer on the guests as candles 4-6 light; nods
@@ -430,7 +430,7 @@ for fs in range(f + 13, E("clear"), 15):
 for r_ in (vA, vB, vC):
     r_.key(f + 20, head=(-30, 0, 0))
 baby.key(f + 16, head=(-34, 0, 0))
-CLA, CLL = V((10.6, 5.2, 6.2)), V((3.0, -1.2, 1.4))
+CLA, CLL = V((8.0, 4.2, 5.8)), V((3.0, -1.2, 1.4))
 shot("clear", CLA, CLL, CLA + V((0, 0, 0.6)), CLL + V((0, 0, 1.4)), lens0=21)
 shot_lights("clear", V((4.0, 0.0, 1.5)), CLA, side=1, kmul=0.6, rmul=0.9, dist=2.6)
 lkey(TABLE_POOL, f, 26)
@@ -444,8 +444,8 @@ cat.key(f, head=(-30, 0, 0))
 snap(hero, f, loc=(2.7, WALK_Y + 0.05, 0), yaw=270)
 walk(hero, f, E("stars"), (2.7, WALK_Y + 0.05, 0), (0.9, WALK_Y + 0.05, 0), yaw=270, period=16, amp=22, head=(-20, 0, 0))
 walk(golem, f, E("stars"), (5.6, 2.6, 0), (2.0, 2.75, 0), period=30, amp=20, arm_hold=(-30, 0, 4), arm_amp=0.6, lean=2, sound=False)
-SRA, SRL = V((4.1, 1.55, 0.95)), V((3.6, -1.6, 3.6))
-shot("stars", SRA, SRL, SRA + V((0, 0, 0.08)), SRL + V((0, 0, 0.5)), lens0=20)
+SRA, SRL = V((7.2, 1.2, 1.95)), V((3.6, -1.0, 3.6))
+shot("stars", SRA, SRL, SRA + V((0, 0, 0.08)), SRL + V((0, 0, 0.5)), lens0=18)
 shot_lights("stars", V((4.0, -0.8, 1.6)), SRA, side=1, kmul=0.8, rmul=0.8)
 
 # ---------------- 13a POPPY: the golem offers its poppy; Herobrine takes it in his left hand
@@ -466,8 +466,8 @@ hero.key(f + 30, arm_l=(-58, 0, 4), head=(-30, 0, 0))
 golem.key(f + 28, arm_r=(-40, 0, 0), body=(4, 0, 0))
 golem.key(f + 40, arm_r=(-14, 0, 4), body=(0, 0, 0), head=(16, 0, 0))
 face(f + 30, "smile")
-PPA, PPL = V((-1.35, 1.25, 0.75)), V((0.35, 1.9, 1.85))
-shot("poppy", PPA, PPL, PPA + V((0.06, 0.02, 0.02)), PPL, lens0=22)
+PPA, PPL = V((-1.9, 0.6, 1.0)), V((0.35, 1.9, 1.75))
+shot("poppy", PPA, PPL, PPA + V((0.06, 0.02, 0.02)), PPL, lens0=20)
 shot_lights("poppy", V((0.35, 1.9, 1.9)), PPA, side=-1, kmul=1.0, rmul=1.0, subj2=V((0.35, 1.05, 1.6)), r2mul=0.6)
 
 # ---------------- 13b FIREWORK: he sets off a firework rocket; it bursts over the table
@@ -487,17 +487,18 @@ shot_lights("firework", V((2.6, -0.8, 1.6)), FWA, side=1, kmul=0.6, rmul=0.8, di
 
 # ---------------- 14 FINAL: rock steady, the camera of shot 1: candle light, his smile, the poppy, the baby beside him
 f = S("final")
-snap(hero, f, loc=HERO_SEAT, yaw=90); sit_pose(hero, f, body=(4, 0, 0), head=(-4, 0, -26), arm_l=(-58, 0, -10), arm_r=(-34, 0, 0))
+snap(hero, f, loc=HERO_SEAT, yaw=90); sit_pose(hero, f, body=(4, 0, 0), head=(16, 0, 48), arm_l=(-58, 0, -10), arm_r=(-34, 0, 0))
 face(f, "smile"); eyes(f, 8.0); eyeglow(f, 2.5)
-hero.key(f + 40, head=(-2, 0, -30)); hero.key(f + 80, head=(-4, 0, -22)); hero.key(E("final"), head=(-4, 0, -24))
-snap(baby, f, loc=BABY_SPOT, yaw=180); rest(baby, f, head=(-6, 0, 48))
-baby.key(f + 50, head=(-8, 14, 50)); baby.key(f + 90, head=(-8, 14, 50))
+hero.key(f + 40, head=(14, 0, 50)); hero.key(f + 80, head=(16, 0, 46)); hero.key(E("final"), head=(16, 0, 47))
+FB = V((0.68, 0.9, 0))
+snap(baby, f, loc=FB, yaw=100); rest(baby, f, head=(-22, 0, -12), arms=(-43, 0, 0))
+baby.key(f + 50, head=(-26, 10, -16)); baby.key(f + 90, head=(-26, 10, -16))
 snap(golem, f, loc=(2.3, 2.9, 0), yaw=200); rest(golem, f, head=(18, 0, -10))
 for r_ in (vA, vB, vC):
     r_.key(f, head=(4, 0, -20))
 cat.key(f, head=(0, 0, -20))
 shot("final", FIN_A, FIN_L, FIN_A, FIN_L, lens0=28)
-shot_lights("final", HEAD_C, FIN_A, side=1, kmul=0.7, rmul=0.8, subj2=guest_head(2) + V((0, 0, -0.1)), r2mul=0.5)
+shot_lights("final", HEAD_C, FIN_A, side=1, kmul=0.8, rmul=0.8, subj2=V((0.68, 0.9, 1.0)), r2mul=0.5)
 lkey(TABLE_POOL, f, 26)
 
 EVENTS.append((0, "meta", {"total": TOTAL, "cuts": CUTS, "names": [n for n, _ in SHOT_LIST], "sets": SET_OF}))
