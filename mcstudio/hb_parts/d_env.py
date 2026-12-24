@@ -1,0 +1,288 @@
+
+# ================================================================== sky (follows his heart): rain night -> clear starry night
+world_sky = bpy.data.worlds.new("Sky"); sc.world = world_sky; world_sky.use_nodes = True
+wn = world_sky.node_tree.nodes; wl = world_sky.node_tree.links
+bg = wn["Background"]
+tcw = wn.new("ShaderNodeTexCoord"); sep = wn.new("ShaderNodeSeparateXYZ"); mr = wn.new("ShaderNodeMapRange")
+wl.new(tcw.outputs["Generated"], sep.inputs[0]); wl.new(sep.outputs["Z"], mr.inputs[0])
+mr.inputs[1].default_value = -0.05; mr.inputs[2].default_value = 0.6
+def _ramp(c0, c1):
+    r = wn.new("ShaderNodeValToRGB")
+    r.color_ramp.elements[0].color = (*mc.srgb(c0), 1); r.color_ramp.elements[1].color = (*mc.srgb(c1), 1)
+    wl.new(mr.outputs[0], r.inputs[0]); return r
+r_rain = _ramp((0.13, 0.15, 0.21), (0.035, 0.045, 0.075))
+r_clear = _ramp((0.16, 0.22, 0.42), (0.02, 0.04, 0.13))
+CLEAR = wn.new("ShaderNodeValue"); CLEAR.outputs[0].default_value = 0.0
+skymix = wn.new("ShaderNodeMixRGB"); wl.new(CLEAR.outputs[0], skymix.inputs[0])
+wl.new(r_rain.outputs[0], skymix.inputs[1]); wl.new(r_clear.outputs[0], skymix.inputs[2])
+# stars: high-frequency noise thresholded, only above the horizon, faded in with CLEAR
+nz = wn.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 420.0; nz.inputs["Detail"].default_value = 0.0
+wl.new(tcw.outputs["Generated"], nz.inputs["Vector"])
+sr = wn.new("ShaderNodeValToRGB"); sr.color_ramp.interpolation = "CONSTANT"
+sr.color_ramp.elements[0].position = 0.0; sr.color_ramp.elements[0].color = (0, 0, 0, 1)
+sr.color_ramp.elements[1].position = 0.735; sr.color_ramp.elements[1].color = (2.2, 2.2, 2.4, 1)
+wl.new(nz.outputs["Fac"], sr.inputs[0])
+up = wn.new("ShaderNodeMath"); up.operation = "GREATER_THAN"; up.inputs[1].default_value = 0.08
+wl.new(sep.outputs["Z"], up.inputs[0])
+m1 = wn.new("ShaderNodeMath"); m1.operation = "MULTIPLY"; wl.new(up.outputs[0], m1.inputs[0]); wl.new(CLEAR.outputs[0], m1.inputs[1])
+stars = wn.new("ShaderNodeMixRGB"); stars.blend_type = "ADD"
+wl.new(m1.outputs[0], stars.inputs[0]); wl.new(skymix.outputs[0], stars.inputs[1]); wl.new(sr.outputs[0], stars.inputs[2])
+wl.new(stars.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
+SKY_STR = bg.inputs[1]
+def sky_key(f, clear=None, strength=None):
+    if clear is not None:
+        CLEAR.outputs[0].default_value = clear; CLEAR.outputs[0].keyframe_insert("default_value", frame=f)
+    if strength is not None:
+        SKY_STR.default_value = strength; SKY_STR.keyframe_insert("default_value", frame=f)
+world_sky.mist_settings.start = 4.0; world_sky.mist_settings.depth = 45.0; world_sky.mist_settings.falloff = "QUADRATIC"
+
+MOON = mc.sun(rot=(62, 0, 215), energy=0.55, color=(0.62, 0.72, 1.0), name="Moon")
+MOON.data.angle = R(1.5)
+def moon_key(f, e):
+    MOON.data.energy = e; MOON.data.keyframe_insert("energy", frame=f)
+# moon disc far in the south-west sky (above the cloud layer: revealed when the clouds part)
+MOON_MAT = tex_mat("environment/celestial/moon/full_moon.png", alpha=True, emission=6.0, key="moon")
+_md = V((math.sin(R(215)) * -1, math.cos(R(215)) * -1, 0)).normalized()
+moon_disc = sprite("MoonDisc", MOON_MAT, 16.0)
+moon_disc.location = V((3, 0, 0)) + V((-0.62, -0.78, 0)) * 150 + V((0, 0, 82))
+
+# flat Minecraft cloud layer: during rain it covers everything (COVER=1); the halves slide apart when the sky clears
+CLOUD = bpy.data.materials.new("Clouds"); CLOUD.use_nodes = True
+cn_ = CLOUD.node_tree.nodes; cl_ = CLOUD.node_tree.links
+cb = cn_["Principled BSDF"]; cb.inputs["Base Color"].default_value = (*mc.srgb((0.3, 0.32, 0.38)), 1)
+cb.inputs["Emission Color"].default_value = (*mc.srgb((0.42, 0.45, 0.55)), 1); cb.inputs["Emission Strength"].default_value = 0.16
+ct = cn_.new("ShaderNodeTexImage"); ct.image = mc._img("environment/clouds.png"); ct.interpolation = "Closest"
+ctc = cn_.new("ShaderNodeTexCoord"); cmp_ = cn_.new("ShaderNodeMapping"); cmp_.inputs["Scale"].default_value = (0.2, 0.2, 1)
+cl_.new(ctc.outputs["UV"], cmp_.inputs[0]); cl_.new(cmp_.outputs[0], ct.inputs[0])
+COVER = cn_.new("ShaderNodeValue"); COVER.outputs[0].default_value = 1.0
+cmax = cn_.new("ShaderNodeMath"); cmax.operation = "MAXIMUM"
+cl_.new(ct.outputs["Color"], cmax.inputs[0]); cl_.new(COVER.outputs[0], cmax.inputs[1])
+cout = cn_["Material Output"]; ctr = cn_.new("ShaderNodeBsdfTransparent"); cmix = cn_.new("ShaderNodeMixShader")
+cl_.new(cmax.outputs[0], cmix.inputs[0]); cl_.new(ctr.outputs[0], cmix.inputs[1]); cl_.new(cb.outputs[0], cmix.inputs[2])
+cl_.new(cmix.outputs[0], cout.inputs[0])
+CLOUD_W = plane("CloudsW", -300, -300, 4, 300, 48, CLOUD, uv_tile=1 / 600)
+CLOUD_E = plane("CloudsE", 4, -300, 300, 300, 48, CLOUD, uv_tile=1 / 600)
+for o in (CLOUD_W, CLOUD_E):
+    o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = True
+    okey(o, 0, loc=(0, 0, 0))
+def cover_key(f, v):
+    COVER.outputs[0].default_value = v; COVER.outputs[0].keyframe_insert("default_value", frame=f)
+cover_key(0, 1.0)
+
+# ================================================================== rain: falling streak volumes (cyclic), splashes
+RAIN_MAT = bpy.data.materials.new("Rain"); RAIN_MAT.use_nodes = True
+_rn = RAIN_MAT.node_tree.nodes; _rl = RAIN_MAT.node_tree.links
+_re = _rn.new("ShaderNodeEmission"); _re.inputs[0].default_value = (*mc.srgb((0.66, 0.74, 0.9)), 1); _re.inputs[1].default_value = 0.9
+_rt = _rn.new("ShaderNodeBsdfTransparent"); _rm = _rn.new("ShaderNodeMixShader")
+RAIN_A = _rm.inputs[0]; RAIN_A.default_value = 0.42
+_rl.new(_rt.outputs[0], _rm.inputs[1]); _rl.new(_re.outputs[0], _rm.inputs[2]); _rl.new(_rm.outputs[0], _rn["Material Output"].inputs[0])
+RAIN_SPEED = 0.48                     # m per frame
+RAIN_OBJS = []
+def rain_volume(name, cx, cy, sx, sy, n, z0=-1.0, h=20.0, seed=1):
+    rnd = random.Random(seed)
+    Vv, F = [], []
+    for copy in (0, 1):
+        for _ in range(n):
+            x = cx + rnd.uniform(-sx / 2, sx / 2); y = cy + rnd.uniform(-sy / 2, sy / 2); z = z0 + copy * h + rnd.uniform(0, h)
+            L = rnd.uniform(0.32, 0.5); w = 0.011
+            for a in (0, 90):
+                c, s_ = math.cos(R(a)) * w, math.sin(R(a)) * w
+                k = len(Vv)
+                Vv += [(x - c, y - s_, z), (x + c, y + s_, z), (x + c + 0.04, y + s_, z + L), (x - c + 0.04, y - s_, z + L)]
+                F.append([k, k + 1, k + 2, k + 3])
+    me = bpy.data.meshes.new(name); me.from_pydata(Vv, [], F); me.update(); me.materials.append(RAIN_MAT)
+    o = link(bpy.data.objects.new(name, me))
+    o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
+    per = int(round(h / RAIN_SPEED))
+    o.location = (0, 0, 0); o.keyframe_insert("location", index=2, frame=0)
+    o.location = (0, 0, -h); o.keyframe_insert("location", index=2, frame=per)
+    fc = o.animation_data.action.fcurves[0]
+    for k in fc.keyframe_points:
+        k.interpolation = "LINEAR"
+    fc.modifiers.new("CYCLES")
+    o["cyclic"] = 1
+    RAIN_OBJS.append(o)
+    return o
+RAIN1 = rain_volume("RainHill", 3.5, 0.0, 30, 26, 2600, seed=1)
+RAIN2 = rain_volume("RainHeavy", 3.5, 0.0, 22, 20, 2200, seed=2)          # heavier rain from the clock insert on
+RAIN3 = rain_volume("RainVillage", 3.5, -15.0, 40, 16, 2200, seed=3)
+RAIN4 = rain_volume("RainRiver", 3.5, -7.5, 40, 7, 900, seed=4)
+def rain_alpha(f, a):
+    RAIN_A.default_value = a; RAIN_A.keyframe_insert("default_value", frame=f)
+
+SPLASH_MATS = [tex_mat(f"particle/splash_{i}.png", alpha=True, emission=0.9, key=f"splash{i}") for i in range(4)]
+SPLASHES = []
+def splash_field(pts, size=0.14, seed=5):
+    rnd = random.Random(seed)
+    for (x, y, z) in pts:
+        o = sprite("Splash", SPLASH_MATS[rnd.randrange(4)], size * rnd.uniform(0.7, 1.2))
+        o.location = (x, y, z + size * 0.35)
+        per = rnd.randint(14, 34); ph = rnd.randint(0, per - 1)
+        for ff, s_ in ((0, 0.0), (ph, 0.0), (ph + 1, 1.0), (ph + 4, 0.7), (ph + 6, 0.0), (per, 0.0)):
+            o.scale = (s_,) * 3; o.keyframe_insert("scale", frame=ff)
+        for fc in o.animation_data.action.fcurves:
+            for k in fc.keyframe_points:
+                k.interpolation = "LINEAR"
+            m_ = fc.modifiers.new("CYCLES")
+        SPLASHES.append(o)
+_rs = random.Random(9)
+_sp = []
+for _ in range(70):                                            # table top + cakes
+    x = _rs.uniform(0.6, 7.4); y = _rs.uniform(-0.45, 0.45)
+    z = 1.5 if (round(x) in CAKE_X and abs(x - round(x)) < 0.42 and abs(y) < 0.42) else 1.0
+    if not (round(x) == 1 and z == 1.5):
+        _sp.append((x, y, z))
+for _ in range(36):                                            # chair steps + backrests
+    x = _rs.choice(GUEST_X) + _rs.uniform(-0.4, 0.4); y = _rs.uniform(-1.45, -0.55)
+    _sp.append((x, y, 1.0 if y < -1.0 else 0.5))
+for _ in range(220):                                           # wet grass around the table
+    x = _rs.uniform(-4, 11); y = _rs.uniform(-5, 4)
+    if not (0.5 < x < 7.5 and -1.5 < y < 0.5):
+        _sp.append((x, y, 0.0))
+for _ in range(140):                                           # the river and the bridge
+    x = _rs.uniform(-12, 18); y = _rs.uniform(-10.4, -5.6)
+    _sp.append((x, y, 0.0 if BRIDGE_X[0] - 0.5 < x < BRIDGE_X[1] + 0.5 else -0.31))
+for _ in range(90):                                            # village street
+    _sp.append((_rs.uniform(-9, 16), _rs.uniform(-11.4, -10.6), 0.0))
+splash_field(_sp)
+
+# ================================================================== lightning
+FLASHES = []
+BOLT_MAT = bpy.data.materials.new("BoltMat"); BOLT_MAT.use_nodes = True
+_bn = BOLT_MAT.node_tree; _bn.nodes.remove(_bn.nodes["Principled BSDF"])
+_be = _bn.nodes.new("ShaderNodeEmission"); _be.inputs[0].default_value = (0.78, 0.86, 1.0, 1); _be.inputs[1].default_value = 30
+_bn.links.new(_be.outputs[0], _bn.nodes["Material Output"].inputs[0])
+def bolt(frame, target, height=40, life=3, seed=0, flash=9000):
+    rnd = random.Random(seed)
+    pts = [V(target) + V((0, 0, height))]
+    while pts[-1].z > target[2] + 0.5:
+        p = pts[-1]
+        pts.append(V((target[0] + rnd.uniform(-1.5, 1.5) * (p.z - target[2]) / height * 3,
+                      target[1] + rnd.uniform(-1.5, 1.5) * (p.z - target[2]) / height * 3, p.z - rnd.uniform(1.5, 3.5))))
+    pts[-1] = V(target)
+    Vv, F = [], []
+    for a, b in zip(pts[:-1], pts[1:]):
+        d = b - a; L = d.length; q = d.to_track_quat("Z", "Y"); w = 0.14
+        cs = [V((-w, -w, 0)), V((w, -w, 0)), V((w, w, 0)), V((-w, w, 0))]
+        n = len(Vv)
+        Vv += [tuple(a + q @ c) for c in cs] + [tuple(a + q @ (c + V((0, 0, L)))) for c in cs]
+        F += [[n, n + 1, n + 5, n + 4], [n + 1, n + 2, n + 6, n + 5], [n + 2, n + 3, n + 7, n + 6], [n + 3, n, n + 4, n + 7]]
+    me = bpy.data.meshes.new("Bolt"); me.from_pydata(Vv, [], F); me.materials.append(BOLT_MAT)
+    o = link(bpy.data.objects.new("Bolt", me))
+    hide(o, 0, True); hide(o, frame, False); hide(o, frame + life, True)
+    fl = mc.point_light(V(target) + V((0, 0, 12)), energy=0, color=(0.8, 0.88, 1.0), name="BoltFlash", size=6)
+    for ff, e in [(frame - 1, 0), (frame, flash), (frame + 1, flash * 0.3), (frame + 2, flash * 0.8), (frame + life + 3, 0)]:
+        lkey(fl, ff, e)
+    FLASHES.append(frame)
+    EVENTS.append((frame, "thunder", {"near": flash > 20000}))
+
+# ================================================================== particles
+def box(name, size, mat, loc, origin_bottom=True):
+    sx, sy, sz = size
+    z0 = 0 if origin_bottom else -sz / 2
+    vs = [(-sx / 2, -sy / 2, z0), (sx / 2, -sy / 2, z0), (sx / 2, sy / 2, z0), (-sx / 2, sy / 2, z0),
+          (-sx / 2, -sy / 2, z0 + sz), (sx / 2, -sy / 2, z0 + sz), (sx / 2, sy / 2, z0 + sz), (-sx / 2, sy / 2, z0 + sz)]
+    fs = [(0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7), (4, 5, 6, 7), (3, 2, 1, 0)]
+    me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); me.update()
+    uvl = me.uv_layers.new(name="UV")
+    for i in range(len(me.loops)):
+        uvl.data[i].uv = [(0, 0), (1, 0), (1, 1), (0, 1)][i % 4]
+    me.materials.append(mat)
+    o = link(bpy.data.objects.new(name, me)); o.location = loc; o.rotation_mode = "XYZ"
+    return o
+def cut_after(f):
+    return min([c for c in CUTS if c > f] or [TOTAL])
+def sprite_path(o, keys):
+    for f, loc, s in keys:
+        o.location = loc; o.scale = (s,) * 3
+        o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
+def burst(frame, origin, n, mat, spread=1.0, up=2.5, size=0.09, life=24, gravity=9.0, floor=0.0, seed=None):
+    rnd = random.Random(seed if seed is not None else frame)
+    nxt = cut_after(frame) - 1
+    for i in range(n):
+        o = box("p", (1, 1, 1), mat, (0, 0, 0), origin_bottom=False)
+        s = size * (0.6 + rnd.random() * 0.8)
+        vel = V((rnd.uniform(-1, 1) * spread, rnd.uniform(-1, 1) * spread, rnd.uniform(0.4, 1) * up))
+        o.scale = (0, 0, 0); o.keyframe_insert("scale", frame=frame - 1)
+        last = frame
+        for k in range(0, life + 1, 2):
+            if frame + k >= nxt:
+                break
+            tt = k / 30
+            o.location = V(origin) + vel * tt + V((0, 0, -gravity * tt * tt / 2))
+            o.location.z = max(o.location.z, floor + s / 2)
+            o.scale = (s * (1 - (k / life) ** 2 * 0.7),) * 3
+            o.rotation_euler = (k * 0.3, k * 0.2, 0)
+            for prop in ("location", "scale", "rotation_euler"):
+                o.keyframe_insert(prop, frame=frame + k)
+            last = frame + k
+        o.scale = (0, 0, 0); o.keyframe_insert("scale", frame=min(nxt, last + 1))
+SMOKE_MATS = [tex_mat(f"particle/big_smoke_{i}.png", alpha=True, emission=0.25, key=f"smoke{i}") for i in (0, 3, 6, 9)]
+def smoke(f, pos, n=4, size=0.16):
+    nxt = cut_after(f) - 1
+    for q in range(n):
+        o = sprite("Smoke", SMOKE_MATS[q % 4], size)
+        p0 = V(pos) + V((random.uniform(-0.03, 0.03), random.uniform(-0.03, 0.03), 0.0))
+        f0 = f + q * 2
+        keys = [(f0 - 1, p0, 0.0), (f0, p0, 0.6), (f0 + 10, p0 + V((0.03, 0, 0.3)), 1.0), (f0 + 22, p0 + V((0.06, 0, 0.6)), 0.0)]
+        keys = [k for k in keys if k[0] <= nxt]
+        if keys and keys[-1][2] > 0:
+            keys.append((nxt, keys[-1][1], 0.0))
+        sprite_path(o, keys)
+SPARK_MAT = flat_mat("Spark", (1.0, 0.85, 0.45), emission=14.0)
+def sparks(f, pos, n=8):
+    burst(f, pos, n, SPARK_MAT, spread=0.5, up=0.9, size=0.025, life=8, gravity=4.0, floor=1.0)
+CRUMB_MAT = mc.material(["block/cake_side.png"])
+EFFECT_MATS = [tex_mat(f"particle/effect_{i}.png", alpha=True, emission=2.0, tint=(0.85, 0.88, 0.95), key=f"eff{i}") for i in range(0, 8, 2)]
+def swirl(f, center, n=14, dur=26, r=0.45, h=2.0):
+    nxt = cut_after(f) - 1
+    for q in range(n):
+        o = sprite("Swirl", EFFECT_MATS[q % 4], 0.16)
+        a0 = q / n * 6.28; f0 = f + (q % 7) * 2
+        keys = [(f0 - 1, V(center), 0.0)]
+        for k in range(0, dur + 1, 3):
+            t = k / dur
+            a = a0 + t * 4.0
+            keys.append((f0 + k, V(center) + V((math.cos(a) * r, math.sin(a) * r, 0.2 + t * h)), 1.0 - t * 0.6))
+        keys.append((f0 + dur + 1, keys[-1][1], 0.0))
+        keys = [k for k in keys if k[0] <= nxt]
+        if keys[-1][2] > 0:
+            keys.append((nxt, keys[-1][1], 0.0))
+        sprite_path(o, keys)
+
+# firework: rocket climbs with a spark trail, then a big star burst with a coloured flash
+FW_COLS = [(1.0, 0.3, 0.25), (1.0, 0.82, 0.3), (0.45, 0.8, 1.0), (1.0, 0.45, 0.85)]
+FW_MATS = [flat_mat(f"FW{i}", c, emission=22.0) for i, c in enumerate(FW_COLS)]
+SPARK_SPR = [tex_mat(f"particle/spark_{i}.png", alpha=True, emission=9.0, tint=FW_COLS[i % 4], key=f"sprk{i}") for i in range(4)]
+ROCKET_F = item_obj("RocketFly", "item/firework_rocket.png", 0.024)
+hide(ROCKET_F, 0, True)
+FW_LIGHT = mc.point_light((0, 0, 0), energy=0, color=(1.0, 0.7, 0.6), name="FireworkFlash", size=2.0)
+def firework(f_launch, base, apex, f_burst, n=90):
+    hide(ROCKET_F, f_launch, False); hide(ROCKET_F, f_burst, True)
+    base, apex = V(base), V(apex)
+    for k in range(0, f_burst - f_launch + 1):
+        t = k / max(1, f_burst - f_launch)
+        e = t * t * (3 - 2 * t) * 0.35 + t * 0.65
+        okey(ROCKET_F, f_launch + k, loc=base.lerp(apex, e), rot=(0, 0, k * 25))
+        if k % 2 == 0:
+            o = sprite("Trail", SPARK_SPR[1], 0.12)
+            p = base.lerp(apex, e) - V((0, 0, 0.25))
+            sprite_path(o, [(f_launch + k - 1, p, 0.0), (f_launch + k, p, 1.0), (f_launch + k + 6, p - V((0, 0, 0.3)), 0.0)])
+    EVENTS.append((f_launch, "fw_launch", None))
+    rnd = random.Random(42)
+    nxt = cut_after(f_burst) + 140
+    for i in range(n):
+        u = rnd.uniform(-1, 1); a = rnd.uniform(0, 6.283)
+        d = V((math.sqrt(1 - u * u) * math.cos(a), math.sqrt(1 - u * u) * math.sin(a), u))
+        o = sprite("Star", SPARK_SPR[i % 4], 0.5)
+        keys = [(f_burst - 1, apex, 0.0)]
+        for k in range(0, 46, 3):
+            t = k / 30
+            p = apex + d * (7.0 * (1 - math.exp(-t * 3.2))) + V((0, 0, -1.6 * t * t))
+            keys.append((f_burst + k, p, (1.0 - k / 50) * (0.7 + 0.5 * ((i + k) % 2))))
+        keys.append((f_burst + 48, keys[-1][1], 0.0))
+        sprite_path(o, keys)
+    FW_LIGHT.location = apex
+    for ff, e in ((f_burst - 1, 0), (f_burst, 60000), (f_burst + 6, 28000), (f_burst + 30, 4000), (f_burst + 46, 0)):
+        lkey(FW_LIGHT, ff, e)
+    EVENTS.append((f_burst, "fw_blast", None))
