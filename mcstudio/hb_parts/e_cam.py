@@ -14,6 +14,12 @@ def spot(name):
     l = bpy.data.lights.new(name, "SPOT"); l.energy = 0; l.spot_size = R(70); l.spot_blend = 0.9; l.shadow_soft_size = 0.4
     return link(bpy.data.objects.new(name, l))
 KEY, RIM, FILL, RIM2 = spot("Key"), spot("Rim"), spot("Fill"), spot("Rim2")
+CAM_FILL = mc.point_light((0, 0, -50), energy=0, color=mc.srgb((0.75, 0.82, 1.0)), name="CamFill", size=1.5)
+def cam_fill(n, loc, e):
+    CAM_FILL.location = loc; CAM_FILL.keyframe_insert("location", frame=S(n)); lkey(CAM_FILL, S(n), e)
+    nxt = E(n) + 1
+    if nxt < TOTAL:
+        lkey(CAM_FILL, nxt, 0.0)
 SET_LIGHT = {
     "R": {"key": ((1.0, 0.74, 0.48), 55), "rim": ((0.55, 0.7, 1.0), 150), "fill": ((0.4, 0.48, 0.7), 16)},
     "V": {"key": ((0.75, 0.82, 1.0), 70), "rim": ((1.0, 0.7, 0.4), 60), "fill": ((0.4, 0.48, 0.7), 20)},

@@ -35,7 +35,7 @@ for j in range(RIVER_Y[0], RIVER_Y[1] + 1):
     for x in (BRIDGE_X[0], BRIDGE_X[1]):
         mb.add((x, j, 0), FENCE_POST + fence_rail("y"))
 # village fences / lantern posts on the bank
-VLANT = [(-3, -11), (10, -11), (3, -19), (16, -11)]
+VLANT = [(-3, -11), (10, -11), (7, -18), (16, -11), (3, -11)]
 for (x, y) in VLANT:
     mb.add((x, y, 0), FENCE_POST); mb.add((x, y, 1), FENCE_POST)
 furniture = mb.build()
@@ -50,9 +50,7 @@ ml = MB("Lanterns")
 LANT_LIGHTS = []
 for (x, y) in LANTERN_POSTS + VLANT:
     ml.add((x, y, 2), LANTERN)
-    LANT_LIGHTS.append(mc.point_light((x, y, 2.3), energy=60, color=mc.srgb((1.0, 0.72, 0.38)), name="LanternL", size=0.15))
-ml.add((7, 0, 1), LANTERN)                       # lantern on the foot of the table
-LANT_LIGHTS.append(mc.point_light((7, 0, 1.3), energy=35, color=mc.srgb((1.0, 0.72, 0.38)), name="LanternT", size=0.12))
+    LANT_LIGHTS.append(mc.point_light((x, y, 2.3), energy=60 if y > -5 else 130, color=mc.srgb((1.0, 0.72, 0.38)), name="LanternL", size=0.15))
 lanterns = ml.build()
 
 # ---- candle cakes: full / bitten cake + candle (unlit / lit) + flame sprite + light, per cake

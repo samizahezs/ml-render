@@ -326,15 +326,15 @@ def clear_after(rig, a, b):
 
 # ---- seating: Java riding pose (legs forward and splayed, hips on the stair step)
 SEAT_Z = 0.5
-HERO_SEAT = V((0.15, 0.0, SEAT_Z + 0.125 - 0.75))
+HERO_SEAT = V((0.15, 0.0, SEAT_Z + 0.185 - 0.75))
 def guest_seat(x):
-    return V((x, -0.76, SEAT_Z + 0.125 - 0.75))
+    return V((x, -0.76, SEAT_Z + 0.17 - 0.705))
 BABY_SPOT = V((2.0, -0.74, SEAT_Z))             # stands on the step of chair 2
-CAT_SPOT = V((4.0, -1.25, 1.0))                 # sits on top of the backrest of chair 4
+CAT_SPOT = V((4.0, -1.25, 1.07))                 # sits on top of the backrest of chair 4
 def sit_pose(rig, f, splay=14, **extra):
-    kw = {"leg_r": (-81, 0, -splay), "leg_l": (-81, 0, splay)}
+    kw = {"leg_r": (-84, 0, -splay), "leg_l": (-84, 0, splay)}
     if "arm_r" in rig.parts:
-        kw.update({"arm_r": (-36, 0, 0), "arm_l": (-36, 0, 0)})
+        kw.update({"arm_r": (-24, 0, 0), "arm_l": (-24, 0, 0)})
     if "body" in rig.parts:
         kw["body"] = (0, 0, 0)
     kw.update(extra)
