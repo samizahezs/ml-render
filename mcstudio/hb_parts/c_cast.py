@@ -193,14 +193,14 @@ for q in range(16):
 ROCKET_H = item_obj("RocketHand", "item/firework_rocket.png", 0.024); ROCKET_H.parent = H_SOCK
 POPPY_H = item_obj("PoppyHero", "block/poppy.png", 0.024, grip=(7.5, 14.0)); POPPY_H.parent = H_LSOCK
 B_SOCK = socket(baby, "arms", "BabyArms", (0, -3.2, -4.0), (0, 0, 0))
-BREAD_B = item_obj("BreadBaby", "item/bread.png", 0.04); BREAD_B.parent = B_SOCK
+BREAD_B = item_obj("BreadBaby", "item/bread.png", 0.026); BREAD_B.parent = B_SOCK
 BREAD_T = item_obj("BreadTable", "item/bread.png", 0.022)                          # the bread laid on the table
 T_SOCK = socket(trader, "arms", "TraderArms", (0, -3.2, -3.5), (0, 0, 0))
 POTION = item_obj("Potion", "item/potion.png", 0.026); POTION.parent = T_SOCK
 POTION_L = item_obj("PotionLiquid", "item/potion_overlay.png", 0.026, grip=None, tint=(0.88, 0.9, 0.96)); POTION_L.parent = T_SOCK
 POTION_L.location = (0, -0.002, 0)
 G_SOCK = socket(golem, "arm_r", "GolemHand", (0, -3.6, -27.0), (0, 0, 0))
-POPPY_G = item_obj("PoppyGolem", "block/poppy.png", 0.04, grip=(7.5, 14.0)); POPPY_G.parent = G_SOCK
+POPPY_G = item_obj("PoppyGolem", "block/poppy.png", 0.034, grip=(7.5, 14.0)); POPPY_G.parent = G_SOCK
 CANDLE_ITEM = item_obj("CandleItem", "item/white_candle.png", 0.02)
 ATTACHED["Herobrine"] = [FLINT, ROCKET_H, POPPY_H] + CLOCKS
 ATTACHED["Baby"] = [BREAD_B]
@@ -333,11 +333,12 @@ def clear_after(rig, a, b):
 
 # ---- seating: Java riding pose (legs forward and splayed, hips on the stair step)
 SEAT_Z = 0.5
-HERO_SEAT = V((0.15, 0.0, SEAT_Z + 0.185 - 0.75))
+HERO_SEAT = V((3.0, 0.78, SEAT_Z + 0.185 - 0.75))          # north chair (3,1), facing south (yaw 0), the cake right in front
 def guest_seat(x):
-    return V((x, -0.76, SEAT_Z + 0.17 - 0.705))
-BABY_SPOT = V((2.0, -0.74, SEAT_Z))             # stands on the step of chair 2
-CAT_SPOT = V((4.0, -1.25, 1.07))                 # sits on top of the backrest of chair 4
+    """south chairs (x,-1), facing north (yaw 180); hips 0.18 behind the step centre so the feet clear the north sitters' feet."""
+    return V((x, -0.82, SEAT_Z + 0.17 - 0.705))
+BABY_SEAT = V((2.0, 0.84, SEAT_Z + 0.0625 + 0.03 - 0.375))  # baby sits on chair (2,1) beside him (head just above the table)
+CAT_SEAT = V((4.0, 0.80, SEAT_Z + 0.07))                     # cat sits on the step of chair (4,1), his left
 def sit_pose(rig, f, splay=14, **extra):
     kw = {"leg_r": (-84, 0, -splay), "leg_l": (-84, 0, splay)}
     if "arm_r" in rig.parts:

@@ -146,12 +146,12 @@ def face_cam(o, ranges):
             for k in fc.keyframe_points:
                 k.interpolation = "CONSTANT"
 for o in CLOCKS:
-    face_cam(o, [(S("clock"), E("clockcu"))])
+    face_cam(o, [(S("clock"), E("clock"))])
 face_cam(POPPY_G, [(S("golem"), E("golem")), (S("poppy"), E("poppy"))])
 face_cam(POPPY_H, [(S("poppy"), E("final"))])
 face_cam(POTION, [(S("vanish"), E("vanish"))]); face_cam(POTION_L, [(S("vanish"), E("vanish"))])
 face_cam(BREAD_B, [(S("door"), E("bread"))])
-face_cam(CANDLE_ITEM, [(S("eat"), E("eat"))])
+face_cam(FLINT, [(S("hook"), E("hook")), (S("snuff"), E("snuff")), (S("relight"), E("relight"))])
 
 for fc in cam.animation_data.action.fcurves:
     for k in fc.keyframe_points:
@@ -190,7 +190,7 @@ def audit():
             c = sum(vs, V((0, 0, 0))) / max(1, len(vs))
             vs = [c + (v - c) * shrink for v in vs]
         return BVHTree.FromPolygons(vs, [p.vertices[:] for p in me.polygons])
-    props = [furniture, lanterns] + [d["full"] for d in CAKES.values()] + [CAKES[1]["bit"]] + \
+    props = [furniture, lanterns] + [d[k] for d in CAKES.values() for k in ("full", "off", "on")] + \
             [c for h in DOOR_OB.values() for c in h.children] + [BREAD_T]
     wt = tree(world, None)
     hits = {}

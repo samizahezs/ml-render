@@ -1,11 +1,11 @@
 """Nobody Came to Herobrine's Birthday - wordless Minecraft short, 42 s, 1260 frames @ 30 fps, 1080x1920.
 Script: /workspace/work/herobrine_birthday_script.md, storyboard /workspace/work/herobrine_birthday_storyboard.md.
 Frame convention: Blender frame == video frame (0-based); the workflow passes 1-based START END, shifted by -1 here.
-PREVIEW=1 -> animatic (540x960, Cycles 10 spp). PREVIEW=2 -> animatic res, only frames in hb_frames.json.
+v3 (2026-12-24): ONE cake mid-table, Herobrine on the north side facing it. PREVIEW=1 -> animatic (540x960, Cycles 10 spp). PREVIEW=2 -> animatic res, only frames in hb_frames.json.
 PREVIEW=3 -> clip audit. PREVIEW=4 -> stills (hb_stills.json) at 1080x1920.
 World (1 block = 1 m, cell (i,j,k) = [i-.5,i+.5]x[j-.5,j+.5]x[k,k+1], ground top z=0):
-  HILL: trapdoor table on cells x 1..7, y 0 (top z 1.0); candle cakes on x 1..6. Herobrine's oak-stair chair at the head (0,0) facing +X.
-  Guest chairs (2..6,-1) facing +Y. North walkway y ~0.7. RIVER y -10.5..-5.5 (water z -0.3). BRIDGE x 2..5.
+  HILL: trapdoor table on cells x 1..5, y 0 (top z 1.0); ONE candle cake on cell (3,0). Oak-stair chairs: north row (2..4, 1) facing -Y
+  (baby, Herobrine at (3,1), cat), south row (2..4,-1) facing +Y (villagers A, C, B). RIVER y -10.5..-5.5 (water z -0.3). BRIDGE x 2..5.
   VILLAGE on the south bank (ground z 0), houses with north walls at y=-12, doors facing the river.
 Rigs face -Y at yaw 0; yaw 90 faces +X, 180 faces +Y, 270 faces -X.
 """
@@ -29,10 +29,10 @@ V = Vector
 def link(ob):
     sc.collection.objects.link(ob); return ob
 
-SHOT_LIST = [("hook", 60), ("wide", 60), ("look", 15), ("shut1", 30), ("shut2", 45), ("clock", 45), ("clockcu", 45),
-             ("trader", 48), ("vanish", 42), ("eat", 45), ("snuff", 35), ("dark", 40), ("door", 30), ("back", 30),
-             ("run", 40), ("bread", 28), ("breadin", 22), ("lift", 60), ("baby", 30), ("doors", 20), ("doorsB", 20), ("golem", 35), ("sit", 45),
-             ("relight", 45), ("relight2", 45), ("clear", 45), ("stars", 45), ("poppy", 45), ("firework", 45), ("final", 120)]
+SHOT_LIST = [("hook", 75), ("wide", 66), ("shut1", 45), ("shut2", 45), ("clock", 96), ("trader", 78), ("vanish", 66),
+             ("sad", 54), ("snuff", 84), ("door", 42), ("run", 45), ("bread", 96), ("lift", 66), ("babytilt", 45),
+             ("doors", 40), ("doorsB", 36), ("golem", 42), ("sit", 96), ("relight", 78), ("clear", 66), ("poppy", 90),
+             ("firework", 78), ("final", 120)]
 CUTS = [0]
 for _n, _d in SHOT_LIST:
     CUTS.append(CUTS[-1] + _d)
@@ -47,7 +47,7 @@ def shot_at(f):
         if CUTS[i] <= f < CUTS[i + 1]:
             return n
     return SHOT_LIST[-1][0]
-CLEAR_SHOTS = ("clear", "stars", "poppy", "firework", "final")
+CLEAR_SHOTS = ("poppy", "firework", "final")
 SET_OF = {n: ("C" if n in CLEAR_SHOTS else "R") for n, _ in SHOT_LIST}
 for n in ("shut1", "shut2", "door", "doors", "doorsB", "golem"):
     SET_OF[n] = "V"

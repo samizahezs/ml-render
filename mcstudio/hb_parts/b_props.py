@@ -16,19 +16,22 @@ def fence_rail(axis):
 TD_TOP = [((0, 13, 0), (16, 16, 16), {"up": (M_SPRUCE_TD, (0, 0, 16, 16)), "down": (M_SPRUCE_TD, (0, 0, 16, 16)),
                                       "north": (M_SPRUCE_TD, (0, 0, 16, 3)), "south": (M_SPRUCE_TD, (0, 0, 16, 3)),
                                       "east": (M_SPRUCE_TD, (0, 0, 16, 3)), "west": (M_SPRUCE_TD, (0, 0, 16, 3))})]
-TABLE_X = range(1, 8)
-CAKE_X = [1, 2, 3, 4, 5, 6]            # 1 = Herobrine's, 2..6 = the guests'
-GUEST_X = [2, 3, 4, 5, 6]
+TABLE_X = range(1, 6)                  # v3: a 5-block table, ONE cake in the middle (cell 3)
+CAKE_X = [3]
+NORTH_X = [2, 3, 4]                    # north chairs (face south, toward the village): baby, Herobrine (3), cat
+SOUTH_X = [2, 3, 4]                    # south chairs (face north): villagers A, C, B
+GUEST_X = [2, 4]
 mb = MB("Furniture")
 for x in TABLE_X:
     mb.add((x, 0, 0), TD_TOP)
-for x in (1, 7):
+for x in (1, 5):
     mb.add((x, 0, 0), [((6, 0, 6), (10, 13, 10), faces_all(M_OAK))])
-mb.add((0, 0, 0), STAIRS, rot=stair_rot("+X"))
-for x in GUEST_X:
+for x in NORTH_X:
+    mb.add((x, 1, 0), STAIRS, rot=stair_rot("-Y"))
+for x in SOUTH_X:
     mb.add((x, -1, 0), STAIRS, rot=stair_rot("+Y"))
 # lantern posts at the corners of the party, bridge rails
-LANTERN_POSTS = [(-1, -2), (8, -2), (-1, 2), (8, 2)]
+LANTERN_POSTS = [(0, -2), (6, -2), (0, 2), (6, 2)]
 for (x, y) in LANTERN_POSTS:
     mb.add((x, y, 0), FENCE_POST); mb.add((x, y, 1), FENCE_POST)
 for j in range(RIVER_Y[0], RIVER_Y[1] + 1):
@@ -105,8 +108,6 @@ for x in CAKE_X:
     cell = (x, 0, 1)
     d = {}
     m1 = MB(f"Cake{x}"); m1.add(cell, cake_elems(0)); d["full"] = m1.build()
-    if x == 1:
-        m2 = MB(f"Cake{x}_bit"); m2.add(cell, cake_elems(1)); d["bit"] = m2.build()
     c1 = MB(f"Candle{x}"); c1.add(cell, candle_elems(M_CANDLE)); d["off"] = c1.build()
     c2 = MB(f"CandleLit{x}"); c2.add(cell, candle_elems(M_CANDLE_LIT)); d["on"] = c2.build()
     fl = sprite(f"Flame{x}", FLAME_MAT, 0.16)
@@ -133,8 +134,6 @@ def candle_gone(x, f):
 for x in CAKE_X:
     d = CAKES[x]
     hide(d["full"], 0, False)
-    if "bit" in d:
-        hide(d["bit"], 0, True)
     lkey(d["light"], 0, 0.0)
     for o in (d["on"], d["flame"]):
         hide(o, 0, True)

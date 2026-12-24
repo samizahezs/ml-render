@@ -7,8 +7,8 @@ def area(name, loc, size, energy, color, look=None):
         o.rotation_euler = (V(look) - V(loc)).to_track_quat("-Z", "Y").to_euler()
     return o
 # soft cold sky bounce over the hill + warm pool over the table (candles alone are too small at 10 spp)
-SKY_FILL = area("SkyFill", (3.5, 1.0, 9.0), 14.0, 160, (0.45, 0.55, 0.85), look=(3.5, 0.0, 0.0))
-TABLE_POOL = area("TablePool", (3.5, 0.0, 3.2), 6.0, 40, (1.0, 0.66, 0.36), look=(3.5, 0.0, 0.0))
+SKY_FILL = area("SkyFill", (3.0, 1.0, 9.0), 12.0, 160, (0.45, 0.55, 0.85), look=(3.0, 0.0, 0.0))
+TABLE_POOL = area("TablePool", (3.0, 0.1, 3.0), 3.0, 30, (1.0, 0.66, 0.36), look=(3.0, 0.1, 0.0))
 VILL_FILL = area("VillageFill", (3.5, -6.0, 9.0), 30.0, 1100, (0.42, 0.52, 0.88), look=(3.5, -14.0, 0.0))
 def spot(name):
     l = bpy.data.lights.new(name, "SPOT"); l.energy = 0; l.spot_size = R(70); l.spot_blend = 0.9; l.shadow_soft_size = 0.4
