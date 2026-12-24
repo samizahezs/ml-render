@@ -1701,8 +1701,8 @@ root(baby, E("bread"), loc=BABY_SEAT, yaw=_y1)
 EVENTS.append((f + 82, "land", {"rig": "Baby"}))
 baby.key(E("bread"), head=(-12, 0, 26))
 hero.key(f, head=(18, 0, 0), body=(0, 0, 0)); hero.key(E("bread"), head=(19, 0, 0), body=(0, 0, 0))
-BRA, BRL = hfcam((0.9, -0.3, 1.45), 238, 4.2, 30, dz=1.9)          # high from the south-west, follows the baby round the table end
-BRA2, BRL2 = hfcam((2.0, 0.55, 1.6), 238, 4.2, 30, dz=1.9)
+BRA, BRL = hfcam((1.11, -0.43, 1.45), 238, 4.2, 30, dz=1.9)          # high from the south-west, follows the baby round the table end
+BRA2, BRL2 = hfcam((2.21, 0.42, 1.6), 238, 4.2, 30, dz=1.9)
 shot("bread", BRA, BRL, BRA2, BRL2, lens0=30)
 shot_lights("bread", V((1.1, 0.95, 0.9)), BRA, side=1, kmul=2.1, rmul=1.0, subj2=HEAD_C, r2mul=0.7, dist=2.3)
 key_light("bread", V((0.0, -0.8, 2.1)), V((1.2, 0.9, 0.8)), 80, (1.0, 0.8, 0.6), o=FILL)
@@ -1954,11 +1954,11 @@ snap(golem, f, loc=GOLEM_STAND, yaw=GOLEM_YAW); rest(golem, f, arm_r=(-18, 0, 4)
 for r_ in (vA, vB, vC):
     r_.key(f, head=(-4, 0, 0))
 cat.key(f, head=(0, 0, 0))
-FA0, FL0 = V((2.6, -1.3, 2.7)), V((2.5, 0.72, 1.75))               # v4: close on him + the baby (camera east of villager B) ...
-shot("final", FA0, FL0, FIN_A, FIN_L, lens0=28, lens1=26)
-ck(f + 44, FA0 + V((0.03, -0.06, 0.02)), FL0, 28)                       # ... hold the smile, then pull back up and over B
+FA0, FL0 = V((2.6, -1.3, 3.0)), V((2.5, 0.75, 1.85))               # v4: close on him + the baby (camera east of villager B) ...
+shot("final", FA0, FL0, FIN_A, FIN_L, lens0=26, lens1=26)
+ck(f + 44, FA0 + V((0.03, -0.06, 0.02)), FL0, 26)                       # ... hold the smile, then pull back up and over B
 _fm = 0.5
-ck(f + 80, FA0.lerp(FIN_A, _fm) + V((0, 0, 0.45)), FL0.lerp(FIN_L, _fm), 27)
+ck(f + 80, FA0.lerp(FIN_A, _fm) + V((0, 0, 0.35)), FL0.lerp(FIN_L, _fm), 26)
 ck(E("final") - 10, FIN_A, FIN_L, 26)                                    # settles on the hook framing (loop)
 shot_lights("final", HEAD_C, FIN_A, side=1, kmul=0.7, rmul=0.8, subj2=BABY_HEAD, r2mul=0.5)
 lkey(TABLE_POOL, f, 26)
