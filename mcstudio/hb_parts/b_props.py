@@ -16,22 +16,20 @@ def fence_rail(axis):
 TD_TOP = [((0, 13, 0), (16, 16, 16), {"up": (M_SPRUCE_TD, (0, 0, 16, 16)), "down": (M_SPRUCE_TD, (0, 0, 16, 16)),
                                       "north": (M_SPRUCE_TD, (0, 0, 16, 3)), "south": (M_SPRUCE_TD, (0, 0, 16, 3)),
                                       "east": (M_SPRUCE_TD, (0, 0, 16, 3)), "west": (M_SPRUCE_TD, (0, 0, 16, 3))})]
-TABLE_X = range(1, 6)                  # v3: a 5-block table, ONE cake in the middle (cell 3)
+TABLE_X = range(2, 5)                  # v3: a 3-block table, ONE cake in the middle (cell 3)
 CAKE_X = [3]
-NORTH_X = [2, 3, 4]                    # north chairs (face south, toward the village): baby, Herobrine (3), cat
-SOUTH_X = [2, 3, 4]                    # south chairs (face north): villagers A, C, B
+CHAIRS = {"N2": ((2, 1), "-Y"), "N3": ((3, 1), "-Y"), "N4": ((4, 1), "-Y"),      # baby, Herobrine, cat
+          "W": ((1, 0), "+X"), "E": ((5, 0), "-X"), "S2": ((2, -1), "+Y")}       # villagers A, C, B
 GUEST_X = [2, 4]
 mb = MB("Furniture")
 for x in TABLE_X:
     mb.add((x, 0, 0), TD_TOP)
-for x in (1, 5):
+for x in (2, 4):
     mb.add((x, 0, 0), [((6, 0, 6), (10, 13, 10), faces_all(M_OAK))])
-for x in NORTH_X:
-    mb.add((x, 1, 0), STAIRS, rot=stair_rot("-Y"))
-for x in SOUTH_X:
-    mb.add((x, -1, 0), STAIRS, rot=stair_rot("+Y"))
+for (cx, cy), fc in CHAIRS.values():
+    mb.add((cx, cy, 0), STAIRS, rot=stair_rot(fc))
 # lantern posts at the corners of the party, bridge rails
-LANTERN_POSTS = [(0, -2), (6, -2), (0, 2), (6, 2)]
+LANTERN_POSTS = [(0, -2), (6, -2), (0, 2), (7, 3)]
 for (x, y) in LANTERN_POSTS:
     mb.add((x, y, 0), FENCE_POST); mb.add((x, y, 1), FENCE_POST)
 for j in range(RIVER_Y[0], RIVER_Y[1] + 1):

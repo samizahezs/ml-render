@@ -333,11 +333,12 @@ def clear_after(rig, a, b):
 
 # ---- seating: Java riding pose (legs forward and splayed, hips on the stair step)
 SEAT_Z = 0.5
-HERO_SEAT = V((3.0, 0.78, SEAT_Z + 0.185 - 0.75))          # north chair (3,1), facing south (yaw 0), the cake right in front
-def guest_seat(x):
-    """south chairs (x,-1), facing north (yaw 180); hips 0.18 behind the step centre so the feet clear the north sitters' feet."""
-    return V((x, -0.82, SEAT_Z + 0.17 - 0.705))
-BABY_SEAT = V((2.0, 0.84, SEAT_Z + 0.0625 + 0.03 - 0.375))  # baby sits on chair (2,1) beside him (head just above the table)
+HERO_SEAT = V((3.0, 0.86, SEAT_Z + 0.185 - 0.75))          # north chair (3,1), facing south (yaw 0), the cake right in front
+_VZ = SEAT_Z + 0.17 - 0.705
+SEATS = {"W": (V((1.2, 0.0, _VZ)), 90), "E": (V((4.8, 0.0, _VZ)), 270), "S2": (V((2.0, -0.8, _VZ)), 180)}
+def guest_seat(k):
+    return SEATS[k][0]
+BABY_SEAT = V((2.0, 0.80, SEAT_Z + 0.0625 + 0.03 - 0.375))  # baby sits on chair (2,1) beside him
 CAT_SEAT = V((4.0, 0.80, SEAT_Z + 0.07))                     # cat sits on the step of chair (4,1), his left
 def sit_pose(rig, f, splay=14, **extra):
     kw = {"leg_r": (-84, 0, -splay), "leg_l": (-84, 0, splay)}

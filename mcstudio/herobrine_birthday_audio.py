@@ -14,7 +14,7 @@ def shot_of(f):
         if cuts[i] <= f < cuts[i + 1]:
             return names[i]
     return names[-1]
-CAM_NEAR = {"hook", "eat", "lift", "baby", "clock", "clockcu", "snuff", "bread", "breadin", "relight", "relight2", "final", "poppy", "look"}
+CAM_NEAR = {"hook", "sad", "lift", "babytilt", "clock", "snuff", "bread", "relight", "final", "poppy"}
 
 def build(events):
     n = {}
@@ -60,6 +60,8 @@ def build(events):
             s(f, "random/pop", 0.45, 1.5)
         elif kind == "pop_soft":
             s(f, "random/pop", 0.35, 1.2)
+        elif kind == "throw":
+            s(f, "random/pop", 0.3, 0.9)
         elif kind == "place":
             s(f, "step/wood3", 0.55, 1.4)
         elif kind == "swap":
@@ -95,13 +97,13 @@ def build(events):
         seg = 6.0
         last = f + int(seg * 30) >= t_end + 30
         d = min(seg + 0.5, (t_end + 32 - f) / 30.0)
-        heavy = S["clockcu"] <= f < S["lift"]
+        heavy = S["clock"] + 46 <= f < S["lift"]
         s(f, f"ambient/weather/rain{(k % 8) + 1}", 0.55 if heavy else 0.42, dur=d, fade_in=0.4 if k else 0.0, fade_out=1.0 if last else 0.4)
         f += int(seg * 30); k += 1
-    s(S["clockcu"], "ambient/weather/rain3", 0.35, 0.92, dur=(S["lift"] - S["clockcu"]) / 30.0, fade_in=0.6, fade_out=0.8)
-    for f0 in (S["wide"] + 10, S["eat"] + 2, S["final"] + 6, S["final"] + 70, S["relight2"] + 20):
+    s(S["clock"] + 46, "ambient/weather/rain3", 0.35, 0.92, dur=(S["lift"] - S["clock"] - 46) / 30.0, fade_in=0.6, fade_out=0.8)
+    for f0 in (S["wide"] + 10, S["sad"] + 2, S["final"] + 6, S["final"] + 70, S["relight"] + 40):
         s(f0, f"block/candle/ambient{nxt('ca', 9)}", 0.4)
-    s(S["lift"] + 30, "mob/villager/yes2", 0.32, 1.5)          # the baby's little "hm" as he looks up
+    s(S["babytilt"] + 8, "mob/villager/yes2", 0.32, 1.5)       # the baby's little "hm" as it tilts its head
 
 if __name__ == "__main__":
     ev, sdir, out = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]

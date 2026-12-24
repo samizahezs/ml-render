@@ -139,17 +139,16 @@ def splash_field(pts, size=0.14, seed=5):
         SPLASHES.append(o); SPLASH_XY.append((x, y))
 _rs = random.Random(9)
 _sp = []
-for _ in range(46):                                            # table top + the cake
-    x = _rs.uniform(0.6, 5.4); y = _rs.uniform(-0.45, 0.45)
+for _ in range(30):                                            # table top + the cake
+    x = _rs.uniform(1.6, 4.4); y = _rs.uniform(-0.45, 0.45)
     z = 1.5 if (abs(x - 3) < 0.42 and abs(y) < 0.42) else 1.0
     if not (abs(x - 3) < 0.12 and abs(y) < 0.12):
         _sp.append((x, y, z))
-for _ in range(30):                                            # chair steps + backrests (both rows)
-    x = _rs.choice((2, 3, 4)) + _rs.uniform(-0.4, 0.4); sgn = _rs.choice((-1, 1)); y = sgn * _rs.uniform(0.55, 1.45)
-    _sp.append((x, y, 1.0 if abs(y) > 1.0 else 0.5))
+for _ in range(24):                                            # chair steps (north row)
+    _sp.append((_rs.choice((2, 3, 4)) + _rs.uniform(-0.4, 0.4), _rs.uniform(0.55, 0.95), 0.5))
 for _ in range(220):                                           # wet grass around the table
     x = _rs.uniform(-4, 11); y = _rs.uniform(-5, 4)
-    if not (0.5 < x < 5.5 and -1.5 < y < 1.5):
+    if not (0.4 < x < 5.6 and -1.6 < y < 1.6):
         _sp.append((x, y, 0.0))
 for _ in range(140):                                           # the river and the bridge
     x = _rs.uniform(-12, 18); y = _rs.uniform(-10.4, -5.6)
