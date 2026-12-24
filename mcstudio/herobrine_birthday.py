@@ -1444,9 +1444,9 @@ f = S("look")
 hero.key(f, head=(2, 0, -26), body=(6, 0, 0))
 hero.key(f + 9, head=(-2, 0, -60), body=(6, 0, -6))                 # turns to the lit windows (eased, body follows)
 hero.key(E("look"), head=(-3, 0, -63), body=(6, 0, -7))
-LKA, LKL = V((0.0, 1.45, 1.98)), V((2.3, -7.5, 1.05))
-shot("look", LKA, LKL, LKA + V((0.04, -0.04, 0)), LKL, lens0=30)
-shot_lights("look", HEAD_C, LKA, side=-1, kmul=0.8, rmul=1.6, fmul=1.0, dist=1.6)
+LKA, LKL = V((1.62, -0.85, 1.85)), V((0.4, -0.08, 1.6))
+shot("look", LKA, LKL, *push(LKA, LKL, 0.06), lens0=30)
+shot_lights("look", HEAD_C, LKA, side=-1, kmul=1.0, rmul=1.4, fmul=1.0, dist=1.6)
 def key_light(n, loc, tgt, energy, color, size=45, o=None):
     """extra hand-placed key for one shot (keyed constant on its first frame)."""
     o = o or KEY
@@ -1454,7 +1454,7 @@ def key_light(n, loc, tgt, energy, color, size=45, o=None):
     o.keyframe_insert("location", frame=f0); o.keyframe_insert("rotation_euler", frame=f0)
     o.data.color = mc.srgb(color); o.data.energy = energy
     o.data.keyframe_insert("color", frame=f0); o.data.keyframe_insert("energy", frame=f0)
-key_light("look", HEAD_C + V((0.9, -1.1, 0.45)), HEAD_C, 140, (1.0, 0.72, 0.45), o=RIM2)   # warm candle/village edge on the face side   # cold kicker on cheek + hair edge
+key_light("look", HEAD_C + V((-0.9, 0.8, 0.6)), HEAD_C, 90, (0.62, 0.74, 1.0), o=RIM2)    # cold rim on the hair edge   # cold kicker on cheek + hair edge
 
 # ---------------- 3a SHUT1: his POV, telephoto on the H3 window: villager B looks straight at him, frowns, shuts the trapdoor
 def window_villager(r_, n, wx, look_yaw, t_look, t_away):
@@ -1571,7 +1571,7 @@ face(f, None); face(f + 8, "sad")
 eyes(f, 3.2); eyes(f + 20, 2.2); eyeglow(f, 1.0); eyeglow(f + 20, 0.7)
 hero.key(f, head=(-2, 0, -44), body=(4, 0, -4), arm_r=(-22, 0, 2))
 hero.key(f + 6, head=(4, 0, -30))
-hero.key(f + 18, head=(18, 0, -4), body=(6, 0, 0))                  # slow drop
+hero.key(f + 18, head=(12, 0, -4), body=(6, 0, 0))                  # slow drop
 hero.key(f + 16, arm_r=(-22, 0, 2))
 hero.key(f + 23, arm_r=(-74, 0, 14), body=(10, 0, 0))              # reaches into the cake
 hide(CAKES[1]["full"], f + 24, True); hide(CAKES[1]["bit"], f + 24, False)
@@ -1582,14 +1582,14 @@ _cp = CAKES[1]["tip"] - V((0, 0, 0.2))
 okey(CANDLE_ITEM, f + 24, loc=_cp, rot=(0, 0, 0)); okey(CANDLE_ITEM, f + 26, loc=_cp + V((0, 0, 0.18)), rot=(0, 0, 60))
 okey(CANDLE_ITEM, f + 28, loc=V((0.4, 0.0, 1.2)), rot=(0, 0, 120), scale=1.0); okey(CANDLE_ITEM, f + 29, scale=0.3)
 EVENTS.append((f + 27, "pop", None))
-hero.key(f + 30, arm_r=(-118, 0, 30), head=(12, 0, 0))              # to his mouth
+hero.key(f + 30, arm_r=(-118, 0, 30), head=(8, 0, 0))              # to his mouth
 for k in (30, 36, 42):
     burst(f + k, HEAD_C + V((0.3, -0.02, -0.12)), 4, CRUMB_MAT, spread=0.25, up=0.5, size=0.025, life=10, floor=1.0)
     EVENTS.append((f + k, "eat", None))
-hero.key(f + 38, arm_r=(-112, 0, 28), head=(15, 0, 0))
-hero.key(f + 44, arm_r=(-60, 0, 10), head=(20, 0, 0))
-EA_, EL_ = V((1.38, -1.0, 1.96)), V((0.48, -0.06, 1.5))
-shot("eat", EA_, EL_, *push(EA_, EL_, 0.06), lens0=24)
+hero.key(f + 38, arm_r=(-112, 0, 28), head=(10, 0, 0))
+hero.key(f + 44, arm_r=(-60, 0, 10), head=(14, 0, 0))
+EA_, EL_ = V((1.62, -0.42, 1.88)), V((0.5, -0.08, 1.52))
+shot("eat", EA_, EL_, *push(EA_, EL_, 0.06), lens0=26)
 shot_lights("eat", HEAD_C, EA_, side=-1, kmul=0.8)
 
 def side_step(f0, x, y0, y1, ya, yb):
@@ -1697,7 +1697,7 @@ hop(baby, f - 1, BB1, BB1, h=0.16, dur=6)
 baby.key(f + 2, arms=(-158, 0, 0), head=(-26, 0, 0))
 hide(BREAD_T, 0, True); hide(BREAD_T, f, False)
 okey(BREAD_T, f, loc=V((0.64, -0.7, 1.34)), rot=(60, 0, 90))
-okey(BREAD_T, f + 4, loc=BREAD_POS + V((0.02, -0.2, 0.24)), rot=(78, 0, 90))
+okey(BREAD_T, f + 4, loc=BREAD_POS + V((0.02, -0.2, 0.24)), rot=(75, 0, 90))
 okey(BREAD_T, f + 7, loc=BREAD_POS + V((0, 0, 0.03)), rot=(90, 0, 90))
 okey(BREAD_T, f + 9, loc=BREAD_POS, rot=(90, 0, 90))
 EVENTS.append((f + 7, "place", None))
@@ -1714,7 +1714,7 @@ hero.key(f, body=(6, 0, 0), head=(22, 0, 0))
 BIL = BREAD_POS + V((0.02, -0.06, 0.04)); BIA = V((0.22, -1.28, 2.08))
 shot("breadin", BIA, BIL, *push(BIA, BIL, 0.07), lens0=40)
 shot_lights("breadin", BREAD_POS, BIA, side=1, kmul=0.9, rmul=0.9)
-key_light("breadin", BREAD_POS + V((0.5, -0.9, 0.9)), BREAD_POS, 22, (1.0, 0.8, 0.6), o=FILL)
+key_light("breadin", BREAD_POS + V((0.3, -0.9, 0.8)), BREAD_POS, 55, (1.0, 0.8, 0.6), o=FILL)
 
 # ---------------- 9a LIFT: he slowly lifts his head, sees the bread, then the baby (slow push-in)
 f = S("lift")
@@ -1942,9 +1942,9 @@ shot_lights("firework", V((2.6, -0.8, 1.6)), FWA, side=1, kmul=0.6, rmul=0.8, di
 
 # ---------------- 14 FINAL: rock steady, the camera of shot 1: candle light, his smile, the poppy, the baby beside him
 f = S("final")
-snap(hero, f, loc=HERO_SEAT, yaw=90); sit_pose(hero, f, body=(4, 0, 0), head=(14, 0, 48), arm_l=(-80, 0, 18), arm_r=(-14, 0, 0))
+snap(hero, f, loc=HERO_SEAT, yaw=90); sit_pose(hero, f, body=(2, 0, 0), head=(6, 0, 48), arm_l=(-80, 0, 18), arm_r=(-14, 0, 0))
 face(f, "smile"); eyes(f, 2.6); eyeglow(f, 0.9)
-hero.key(f + 40, head=(12, 0, 50)); hero.key(f + 80, head=(14, 0, 46)); hero.key(E("final"), head=(14, 0, 47))
+hero.key(f + 40, head=(5, 0, 50)); hero.key(f + 80, head=(7, 0, 46)); hero.key(E("final"), head=(7, 0, 47))
 FB = V((0.68, 0.9, 0))
 snap(baby, f, loc=FB, yaw=100); rest(baby, f, head=(-22, 0, -12), arms=(-43, 0, 0))
 baby.key(f + 50, head=(-26, 10, -16)); baby.key(f + 90, head=(-26, 10, -16))
@@ -1952,7 +1952,7 @@ snap(golem, f, loc=(2.3, 2.9, 0), yaw=200); rest(golem, f, head=(18, 0, -10))
 for r_, x in ((vA, 3), (vB, 5), (vC, 6)):
     snap(r_, f, loc=guest_seat(x) - V((0, 0.09, 0)), yaw=180); r_.key(f, head=(-2, 0, -20))        # noses clear of the cakes
 cat.key(f, head=(0, 0, -20))
-FA0, FL0 = push(FIN_A, FIN_L, 0.22)
+FA0, FL0 = push(FIN_A, FIN_L, 0.22); FA0 = FA0 + V((0, 0, 0.18)); FL0 = FL0 + V((0, 0, 0.08))
 shot("final", FA0, FL0, FIN_A, FIN_L, lens0=28)
 shot_lights("final", HEAD_C, FIN_A, side=1, kmul=0.8, rmul=0.8, subj2=V((0.68, 0.9, 1.0)), r2mul=0.5)
 lkey(TABLE_POOL, f, 26)
