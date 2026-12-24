@@ -309,8 +309,8 @@ def hop(rig, f0, p0, p1, h=0.45, dur=10, arms=True):
         t = k / dur
         p = p0.lerp(p1, t); p.z = p0.z * (1 - t) + p1.z * t + 4 * h * t * (1 - t)
         root(rig, f0 + k, loc=p)
-    root(rig, f0 - 3, loc=p0 - V((0, 0, 0.04)))
-    root(rig, f0 + dur + 2, loc=p1 - V((0, 0, 0.03)))
+    root(rig, f0 - 3, loc=p0)                       # (v2) no root dip: it pushed the feet into the ground
+    root(rig, f0 + dur + 2, loc=p1)
     root(rig, f0 + dur + 5, loc=p1)
     if "leg_r" in rig.parts:
         rig.key(f0 - 3, leg_r=(8, 0, 0), leg_l=(8, 0, 0))

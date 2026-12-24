@@ -14,7 +14,7 @@ def shot_of(f):
         if cuts[i] <= f < cuts[i + 1]:
             return names[i]
     return names[-1]
-CAM_NEAR = {"hook", "eat", "lift", "baby", "clock", "clockcu", "snuff", "bread", "relight", "relight2", "final", "poppy"}
+CAM_NEAR = {"hook", "eat", "lift", "baby", "clock", "clockcu", "snuff", "bread", "breadin", "relight", "relight2", "final", "poppy", "look"}
 
 def build(events):
     n = {}
@@ -47,7 +47,7 @@ def build(events):
         elif kind == "land":
             s(f, f"step/wood{nxt('lw', 6)}", 0.3, 1.3 if info["rig"] in ("Baby", "Cat") else 1.0)
         elif kind == "door_open":
-            s(f, f"block/wooden_door/open{nxt("do", 2)}", 0.9 if sh == "door" else 0.6, 0.92)
+            s(f, f"block/wooden_door/open{nxt("do", 2)}", 0.9 if sh in ("door", "doors", "doorsB") else 0.5, 0.92)
         elif kind == "trapdoor_close":
             s(f, f"block/wooden_trapdoor/close{nxt('tc', 3)}", 0.85)
         elif kind == "ignite":
@@ -61,7 +61,7 @@ def build(events):
         elif kind == "pop_soft":
             s(f, "random/pop", 0.35, 1.2)
         elif kind == "place":
-            s(f, "step/wood3", 0.4, 1.4)
+            s(f, "step/wood3", 0.55, 1.4)
         elif kind == "swap":
             s(f, "item/armor/equip_generic1", 0.25, 1.4)
         elif kind == "drink":
@@ -74,7 +74,7 @@ def build(events):
             else:
                 s(f + 12, f"ambient/weather/thunder{nxt('th', 3)}", 0.45, 0.9)
         elif kind == "hmm":
-            s(f, f"mob/villager/idle{nxt('vi', 3)}" if sh in ("doors",) else f"mob/villager/yes{nxt('vy', 3)}", 0.5)
+            s(f, f"mob/villager/idle{nxt('vi', 3)}" if sh in ("doors", "doorsB") else f"mob/villager/yes{nxt('vy', 3)}", 0.5)
         elif kind == "meow":
             s(f, f"mob/cat/meow{nxt('meow', 4)}", 0.6)
         elif kind == "purr":
