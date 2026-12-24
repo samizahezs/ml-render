@@ -64,7 +64,7 @@ def hfcam(center, az, H, lens, dz=0.0):
     return fcam(V(center), az, H, lens, dz=dz)
 
 # hook framing == the final's last frame (loop)
-FIN_A, FIN_L = hfcam((2.95, 0.45, 1.6), 244, 4.2, 26, dz=1.25)  # v4: his right-front (striking hand), high + close so villager B's head stays below his face
+FIN_A, FIN_L = hfcam((3.1, 0.45, 1.65), 250, 4.4, 26, dz=1.8)  # v4: his right-front (striking hand), high + close so villager B's head stays below his face
 
 # ================================================================== initial state
 for r_ in (hero, baby, vA, vB, vC, trader, golem):
@@ -484,7 +484,7 @@ face(f + 44, "smile")
 for r_ in (vA, vB, vC):
     r_.key(f + 30, head=(-4, 0, 0)); r_.key(f + 38, head=(6, 0, 0)); r_.key(f + 46, head=(-2, 0, 0))   # nods
 EVENTS.append((f + 40, "hmm", {"rig": "VillagerA"}))
-RLA, RLL = hfcam((2.95, 0.4, 1.6), 244, 4.4, 26, dz=1.3)
+RLA, RLL = hfcam((3.1, 0.45, 1.65), 250, 4.4, 26, dz=1.8)
 shot("relight", RLA, RLL, *push(RLA, RLL, 0.04), lens0=26)
 shot_lights("relight", HEAD_C, RLA, side=1, kmul=0.8, rmul=1.0, subj2=V((2.0, -0.82, 1.7)), r2mul=0.5)
 
