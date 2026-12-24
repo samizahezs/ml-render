@@ -194,6 +194,19 @@ def audit():
             [c for h in DOOR_OB.values() for c in h.children] + [BREAD_T]
     wt = tree(world, None)
     hits = {}
+    dbg_done = set()
+    def _dbg(f, o, other):
+        k = (o.name, other)
+        if k in dbg_done:
+            return
+        dbg_done.add(k)
+        vs = [o.matrix_world @ v.co for v in o.data.vertices]
+        lo = [round(min(v[i] for v in vs), 3) for i in range(3)]; hi = [round(max(v[i] for v in vs), 3) for i in range(3)]
+        rt = o
+        while rt.parent is not None:
+            rt = rt.parent
+        print("AUDIT_DBG", f, o.name, "x", other, "bbox", lo, hi, "rot", [round(math.degrees(a_), 1) for a_ in o.rotation_euler],
+              "root", [round(c_, 3) for c_ in rt.location], [round(math.degrees(a_), 1) for a_ in rt.rotation_euler])
     for f in range(START, END + 1, int(os.getenv("STEP") or 1)):
         sc.frame_set(f)
         T = {}
@@ -214,7 +227,7 @@ def audit():
                     hits.setdefault((o.name, "WORLD"), set()).add(f)
                 for po, ptree in pt:
                     if t_.overlap(ptree):
-                        hits.setdefault((o.name, po.name), set()).add(f)
+                        hits.setdefault((o.name, po.name), set()).add(f); _dbg(f, o, po.name)
     def ranges(fs):
         fs = sorted(fs); out = []; a = b = fs[0]
         for x in fs[1:]:

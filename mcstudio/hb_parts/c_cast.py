@@ -70,7 +70,7 @@ vA = mc.villager("VillagerA", profession="farmer")
 vB = mc.villager("VillagerB", profession="librarian")
 vC = mc.villager("VillagerC", profession="cleric")
 for v_ in (vA, vB, vC):
-    v_.root.scale = (0.94,) * 3           # heads clear the 2-block doors
+    v_.root.scale = (0.91,) * 3           # heads clear the 2-block door lintel
 _TRADER = dict(mc.VILLAGER)
 _TRADER["head"] = {"pivot": (0, 0, 0), "parent": "body", "boxes": mc.VILLAGER["head"]["boxes"] +
                    [{"box": (-4, -10, -4, 8, 10, 8), "uv": (32, 0), "inflate": 0.51, "overlay": True}]}
@@ -146,7 +146,7 @@ def cat_pose(f, sitting, head=(0, 0, 0)):
     for p_ in CAT:
         rot, d = CAT_SIT.get(p_, ((0, 0, 0), (0, 0, 0)))
         if not sitting:
-            rot, d = (0, 0, 0), (0, 0, 0)
+            rot, d = ((55, 0, 0), (0, 0, 0)) if p_ == "tail2" else ((0, 0, 0), (0, 0, 0))
         if p_ == "head":
             rot = head
         cat.key(f, **{p_: rot}); ploc(cat, p_, f, d)

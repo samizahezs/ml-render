@@ -662,7 +662,7 @@ vA = mc.villager("VillagerA", profession="farmer")
 vB = mc.villager("VillagerB", profession="librarian")
 vC = mc.villager("VillagerC", profession="cleric")
 for v_ in (vA, vB, vC):
-    v_.root.scale = (0.94,) * 3           # heads clear the 2-block doors
+    v_.root.scale = (0.91,) * 3           # heads clear the 2-block door lintel
 _TRADER = dict(mc.VILLAGER)
 _TRADER["head"] = {"pivot": (0, 0, 0), "parent": "body", "boxes": mc.VILLAGER["head"]["boxes"] +
                    [{"box": (-4, -10, -4, 8, 10, 8), "uv": (32, 0), "inflate": 0.51, "overlay": True}]}
@@ -738,7 +738,7 @@ def cat_pose(f, sitting, head=(0, 0, 0)):
     for p_ in CAT:
         rot, d = CAT_SIT.get(p_, ((0, 0, 0), (0, 0, 0)))
         if not sitting:
-            rot, d = (0, 0, 0), (0, 0, 0)
+            rot, d = ((55, 0, 0), (0, 0, 0)) if p_ == "tail2" else ((0, 0, 0), (0, 0, 0))
         if p_ == "head":
             rot = head
         cat.key(f, **{p_: rot}); ploc(cat, p_, f, d)
@@ -1555,7 +1555,7 @@ hide(trader, f, False); hide(llama1, f, False); hide(llama2, f, False)
 hide(POTION, f, True); hide(POTION_L, f, True)
 walk(trader, f, f + 34, (8.0, -3.0, 0), TR_STOP, yaw=270, period=18, amp=26, arms=False)
 quad_walk(llama1, f, f + 36, (9.8, -2.85, 0), (5.5, -2.85, 0), yaw=270)
-quad_walk(llama2, f, f + 38, (11.6, -3.25, 0), (7.3, -3.25, 0), yaw=270)
+quad_walk(llama2, f, f + 38, (12.4, -3.25, 0), (8.1, -3.25, 0), yaw=270)
 root(trader, f + 36, loc=TR_STOP, yaw=270); root(trader, f + 44, loc=TR_STOP, yaw=near(270, yaw_to(TR_STOP, HEAD_C)))
 trader.key(f + 36, head=(0, 0, 0)); trader.key(f + 46, head=(-14, 0, 0))   # turns and looks up at the table
 hero.key(f + 30, head=(2, 0, -10))
@@ -1581,7 +1581,7 @@ hide(trader, f + 33, True)
 EVENTS.append((f + 33, "vanish", None))
 llama1.key(f + 33, head=(0, 0, 0)); llama1.key(f + 40, head=(10, 0, -25))
 llama2.key(f + 35, head=(0, 0, 0)); llama2.key(f + 42, head=(6, 0, 20))
-quad_walk(llama2, f, f + 20, (7.3, -3.25, 0), (5.8, -3.25, 0), yaw=270)
+quad_walk(llama2, f, f + 20, (8.1, -3.25, 0), (7.3, -3.25, 0), yaw=270)
 VA_, VL_ = V((2.45, -1.55, 1.9)), V((3.85, -3.0, 1.35))
 shot("vanish", VA_, VL_, VA_ + V((0.04, -0.04, 0)), VL_, lens0=27)
 shot_lights("vanish", TR_STOP + V((0, 0, 1.6)), VA_, side=1, kmul=1.0, rmul=1.0)
@@ -1662,7 +1662,7 @@ baby.key(f + 58, arms=(-150, 0, 0))                                         # ..
 B_REL = f + 57
 hide(BREAD_B, B_REL + 1, True)
 hide(BREAD_T, B_REL + 1, False)
-_b0 = BB2 + V((0.17, -0.12, 0.95))
+_b0 = BB2 + (BREAD_POS - BB2).normalized() * 0.0 + V((0.22, -0.23, 1.02))
 _ap = (_b0 + BREAD_POS) / 2 + V((0, 0, 0.5))
 for k in range(0, 11):
     t = k / 10
@@ -1726,7 +1726,7 @@ def door_step(r_, n, hn, p0, p1, d0, look_yaw):
     r_.key(E(n) - 6, head=(-4, 0, look_yaw * 0.5)); r_.key(E(n), head=(-8, 0, look_yaw))
     EVENTS.append((f0 + d0 + 7, "hmm", {"rig": r_.name}))
 f = S("doors")
-door_step(vB, "doors", "H3", (7.15, -12.9, 0), (7.15, -10.85, 0), 1, 24)
+door_step(vB, "doors", "H3", (7.05, -12.9, 0), (7.05, -10.85, 0), 1, 24)
 door("H1", S("doorsB") + 4, True, dur=7); lkey(INTERIOR["H1"], S("doorsB") + 4, 180); lkey(INTERIOR["H1"], S("doorsB") + 10, 320)
 EVENTS.append((S("doorsB") + 9, "hmm", {"rig": "VillagerA"}))
 DSA, DSL = V((7.75, -7.55, 1.55)), V((7.0, -11.3, 1.12))
@@ -1735,11 +1735,11 @@ shot_lights("doors", V((7.0, -11.0, 1.5)), DSA, side=1, kmul=1.8, rmul=0.0, fmul
 
 # ---------------- 15 DOORSB (1.2 s): frontal on H4: villager C comes out too; the cat trots out of the baby's house behind
 f = S("doorsB")
-door_step(vC, "doorsB", "H4", (13.15, -12.9, 0), (13.15, -10.9, 0), 0, 40)
+door_step(vC, "doorsB", "H4", (13.05, -12.9, 0), (13.05, -10.9, 0), 0, 40)
 hide(vB, f, True)
 hide(cat, f, False)
-snap(cat, f, loc=(0, -12.6, 0), yaw=180)
-quad_walk(cat, f + 2, E("doorsB"), (0, -12.6, 0), (0, -10.9, 0), period=10, amp=34)
+snap(cat, f, loc=(0, -12.6, 0.015), yaw=180)
+quad_walk(cat, f + 2, E("doorsB"), (0, -12.6, 0.015), (0, -10.9, 0.015), period=10, amp=34)
 EVENTS.append((f + 8, "meow", None))
 DBA, DBL = V((12.3, -7.7, 1.55)), V((13.0, -11.3, 1.12))
 shot("doorsB", DBA, DBL, DBA + V((0.05, -0.12, 0)), DBL, lens0=24)
@@ -1786,7 +1786,7 @@ sit_pose(vC, f + 40, splay=6, head=(-6, 0, 0))
 root(vC, f + 44, loc=guest_seat("E"), yaw=_e1)
 EVENTS.append((f + 40, "sit", None)); EVENTS.append((f + 44, "hmm", {"rig": "VillagerC"}))
 hide(cat, f, False)
-CT0 = V((5.25, 0.78, 0))
+CT0 = V((5.25, 0.78, 0.015))
 snap(cat, f, loc=CT0, yaw=270); cat_pose(f, False)
 cat_pose(f + 50, False)
 for k in range(0, 9, 2):
@@ -2127,6 +2127,19 @@ def audit():
             [c for h in DOOR_OB.values() for c in h.children] + [BREAD_T]
     wt = tree(world, None)
     hits = {}
+    dbg_done = set()
+    def _dbg(f, o, other):
+        k = (o.name, other)
+        if k in dbg_done:
+            return
+        dbg_done.add(k)
+        vs = [o.matrix_world @ v.co for v in o.data.vertices]
+        lo = [round(min(v[i] for v in vs), 3) for i in range(3)]; hi = [round(max(v[i] for v in vs), 3) for i in range(3)]
+        rt = o
+        while rt.parent is not None:
+            rt = rt.parent
+        print("AUDIT_DBG", f, o.name, "x", other, "bbox", lo, hi, "rot", [round(math.degrees(a_), 1) for a_ in o.rotation_euler],
+              "root", [round(c_, 3) for c_ in rt.location], [round(math.degrees(a_), 1) for a_ in rt.rotation_euler])
     for f in range(START, END + 1, int(os.getenv("STEP") or 1)):
         sc.frame_set(f)
         T = {}
@@ -2147,7 +2160,7 @@ def audit():
                     hits.setdefault((o.name, "WORLD"), set()).add(f)
                 for po, ptree in pt:
                     if t_.overlap(ptree):
-                        hits.setdefault((o.name, po.name), set()).add(f)
+                        hits.setdefault((o.name, po.name), set()).add(f); _dbg(f, o, po.name)
     def ranges(fs):
         fs = sorted(fs); out = []; a = b = fs[0]
         for x in fs[1:]:
