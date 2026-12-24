@@ -29,9 +29,9 @@ V = Vector
 def link(ob):
     sc.collection.objects.link(ob); return ob
 
-SHOT_LIST = [("hook", 60), ("wide", 60), ("shut1", 45), ("shut2", 45), ("clock", 45), ("clockcu", 45),
+SHOT_LIST = [("hook", 60), ("wide", 60), ("look", 15), ("shut1", 30), ("shut2", 45), ("clock", 45), ("clockcu", 45),
              ("trader", 48), ("vanish", 42), ("eat", 45), ("snuff", 35), ("dark", 40), ("door", 30), ("back", 30),
-             ("run", 40), ("bread", 50), ("lift", 60), ("baby", 30), ("doors", 40), ("golem", 35), ("sit", 45),
+             ("run", 40), ("bread", 28), ("breadin", 22), ("lift", 60), ("baby", 30), ("doors", 20), ("doorsB", 20), ("golem", 35), ("sit", 45),
              ("relight", 45), ("relight2", 45), ("clear", 45), ("stars", 45), ("poppy", 45), ("firework", 45), ("final", 120)]
 CUTS = [0]
 for _n, _d in SHOT_LIST:
@@ -49,7 +49,7 @@ def shot_at(f):
     return SHOT_LIST[-1][0]
 CLEAR_SHOTS = ("clear", "stars", "poppy", "firework", "final")
 SET_OF = {n: ("C" if n in CLEAR_SHOTS else "R") for n, _ in SHOT_LIST}
-for n in ("shut1", "shut2", "door", "doors"):
+for n in ("shut1", "shut2", "door", "doors", "doorsB", "golem"):
     SET_OF[n] = "V"
 sc.frame_end = TOTAL - 1
 END = min(END, TOTAL - 1)

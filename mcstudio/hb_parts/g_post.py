@@ -16,6 +16,30 @@ for o, (sx_, sy_) in zip(SPLASHES, SPLASH_XY):
     if _near_cam(sx_, sy_, 0.9):
         o.hide_render = True; o.hide_viewport = True
 
+# ================================================================== overlap: heads trail the body by 2 frames (less mechanical motion)
+def overlap_heads(rigs, lag=2):
+    cuts = sorted(CUTS)
+    for rg in rigs:
+        ob = rg["head"]
+        ad = ob.animation_data
+        if not (ad and ad.action):
+            continue
+        for fc in ad.action.fcurves:
+            kps = sorted(fc.keyframe_points, key=lambda k: k.co.x)
+            upper = None
+            for k in reversed(kps):
+                f0 = k.co.x
+                c_next = min([c for c in cuts if c > f0 + 1e-3] or [TOTAL])
+                if any(abs(f0 - c) < 1e-3 for c in cuts) or f0 >= c_next - 4:
+                    upper = f0; continue
+                tgt = min(f0 + lag, c_next - 4, (upper - 1) if upper is not None else 1e9)
+                if tgt > f0:
+                    d_ = tgt - f0
+                    k.co.x = tgt; k.handle_left.x += d_; k.handle_right.x += d_
+                upper = k.co.x
+            fc.update()
+overlap_heads([hero, baby, vA, vB, vC, trader, golem])
+
 # ================================================================== post: holds at cuts, interpolation, flicker, sprites
 def _cyclic(a):
     return any(fc.modifiers for fc in a.fcurves)
@@ -228,8 +252,9 @@ if MODE == "3":
     sys.exit(0)
 if MODE in ("2", "4"):
     want = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hb_frames.json" if MODE == "2" else "hb_stills.json")))
-    for f in want:
-        if START <= f <= END:
+    span_ = max(1, END - START + 1); n_ = max(1, round(TOTAL / span_)); c_ = round(START / span_)
+    for i_, f in enumerate(want):
+        if (i_ % n_) == c_ if MODE == "2" else START <= f <= END:     # mode 2: frames dealt round-robin to all runners
             sc.frame_set(f)
             sc.render.filepath = os.path.abspath(f"frames/f_{f:04d}.png")
             bpy.ops.render.render(write_still=True)

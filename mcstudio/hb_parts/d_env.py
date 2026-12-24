@@ -164,7 +164,9 @@ BOLT_MAT = bpy.data.materials.new("BoltMat"); BOLT_MAT.use_nodes = True
 _bn = BOLT_MAT.node_tree; _bn.nodes.remove(_bn.nodes["Principled BSDF"])
 _be = _bn.nodes.new("ShaderNodeEmission"); _be.inputs[0].default_value = (0.78, 0.86, 1.0, 1); _be.inputs[1].default_value = 30
 _bn.links.new(_be.outputs[0], _bn.nodes["Material Output"].inputs[0])
-def bolt(frame, target, height=40, life=3, seed=0, flash=9000):
+FLASH_SUN = mc.sun(rot=(38, 0, 160), energy=0.0, color=(0.62, 0.74, 1.0), name="BoltSun")
+FLASH_SUN.data.angle = R(0.6)
+def bolt(frame, target, height=40, life=3, seed=0, flash=9000, sun=None, sun_rot=None):
     rnd = random.Random(seed)
     pts = [V(target) + V((0, 0, height))]
     while pts[-1].z > target[2] + 0.5:
@@ -185,8 +187,14 @@ def bolt(frame, target, height=40, life=3, seed=0, flash=9000):
     fl = mc.point_light(V(target) + V((0, 0, 12)), energy=0, color=(0.8, 0.88, 1.0), name="BoltFlash", size=6)
     for ff, e in [(frame - 1, 0), (frame, flash), (frame + 1, flash * 0.3), (frame + 2, flash * 0.8), (frame + life + 3, 0)]:
         lkey(fl, ff, e)
+    if sun:
+        # a hard, cold, very short strike light (2 pulses, 4 frames): reads as lightning, not daylight
+        if sun_rot:
+            FLASH_SUN.rotation_euler = [R(a) for a in sun_rot]; FLASH_SUN.keyframe_insert("rotation_euler", frame=frame - 1)
+        for ff, e in [(frame - 1, 0.0), (frame, sun), (frame + 1, sun * 0.2), (frame + 2, sun * 0.65), (frame + 3, 0.0)]:
+            lkey(FLASH_SUN, ff, e)
     FLASHES.append(frame)
-    EVENTS.append((frame, "thunder", {"near": flash > 20000}))
+    EVENTS.append((frame, "thunder", {"near": bool(flash > 20000 or sun)}))
 
 # ================================================================== particles
 def box(name, size, mat, loc, origin_bottom=True):
@@ -295,6 +303,7 @@ def firework(f_launch, base, apex, f_burst, n=90):
         keys.append((f_burst + 48, keys[-1][1], 0.0))
         sprite_path(o, keys)
     FW_LIGHT.location = apex
-    for ff, e in ((f_burst - 1, 0), (f_burst, 60000), (f_burst + 6, 28000), (f_burst + 30, 4000), (f_burst + 46, 0)):
+    c_ = cut_after(f_burst)                     # the flash must die at the cut (v1 lit the final's first frames like daylight)
+    for ff, e in ((f_burst - 1, 0), (f_burst, 60000), (f_burst + 5, 22000), (min(f_burst + 13, c_ - 1), 3000), (c_ - 1, 1500), (c_, 0)):
         lkey(FW_LIGHT, ff, e)
     EVENTS.append((f_burst, "fw_blast", None))

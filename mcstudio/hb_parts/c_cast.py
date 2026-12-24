@@ -43,16 +43,23 @@ def face_variants(rig, skin, folder, variants):
     return socks
 _SK = (0xAA, 0x72, 0x59); _SKD = (0x9B, 0x63, 0x49); _BR = (0x2B, 0x1E, 0x0D); _MO = (0x42, 0x1D, 0x0A); _LIP = (0x77, 0x42, 0x35)
 _TEETH = (0xF4, 0xEC, 0xE2)
+def _px_edits(rows):
+    """rows: {y: "8 chars for x 8..15"}; codes: B brow, M mouth, T teeth, S skin, D dark skin, . keep."""
+    cmap = {"B": _BR, "M": _MO, "T": _TEETH, "S": _SK, "D": _SKD}
+    out = []
+    for y, row in rows.items():
+        for i, ch in enumerate(row):
+            if ch in cmap:
+                out.append(((8 + i, y), cmap[ch]))
+    return out
+# bold faces that read at phone size (v2): 2-px slanted brows, mouth shapes 4 px wide, the dark beard row cleared to skin
 HERO_FACES = face_variants(hero, "entity/player/herobrine.png", "entity/player", {
-    # sad: brows slanted up in the middle (inner brow row 10, outer row 11 down), mouth corners pulled down
-    "sad": [((10, 10), _BR), ((13, 10), _BR), ((9, 11), _BR), ((14, 11), _BR), ((10, 11), _SK), ((13, 11), _SK),
-            ((10, 14), _SK), ((13, 14), _SK), ((11, 14), _MO), ((12, 14), _MO), ((10, 15), _MO), ((13, 15), _MO), ((11, 15), _SKD), ((12, 15), _SKD)],
-    # soft: both brows lifted (surprise / tenderness), small open mouth
-    "soft": [((9, 10), _BR), ((10, 10), _BR), ((13, 10), _BR), ((14, 10), _BR), ((9, 11), _SK), ((14, 11), _SK),
-             ((10, 14), _SK), ((13, 14), _SK), ((11, 14), _MO), ((12, 14), _MO), ((10, 15), _SKD), ((13, 15), _SKD), ((11, 15), _MO), ((12, 15), _MO)],
-    # smile: corners up (row 13), open smile with teeth, relaxed brows
-    "smile": [((10, 13), _MO), ((13, 13), _MO), ((10, 14), _MO), ((13, 14), _MO), ((11, 14), _TEETH), ((12, 14), _TEETH),
-              ((11, 15), _MO), ((12, 15), _MO), ((10, 15), _SKD), ((13, 15), _SKD), ((10, 10), _SKD), ((13, 10), _SKD)],
+    # sad: brows slant up toward the middle, big frown (arch) with the corners dropping to row 15
+    "sad": _px_edits({10: "S.BSSB.S", 11: "SBSSSSBS", 13: ".S....S.", 14: "SSMMMMSS", 15: "SMSSSSMS"}),
+    # soft: both brows raised high, small round open mouth (surprise / tenderness)
+    "soft": _px_edits({10: "SBBSSBBS", 11: "SSSSSSSS", 14: "SSSMMSSS", 15: "SSSMMSSS"}),
+    # smile: relaxed raised brows, wide U smile with teeth (corners up on row 13)
+    "smile": _px_edits({10: "SBBSSBBS", 11: "SSSSSSSS", 13: ".M....M.", 14: "SSMTTMSS", 15: "SSSMMSSS"}),
 })
 def face(f, which=None):
     for k_, s_ in HERO_FACES.items():

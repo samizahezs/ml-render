@@ -35,7 +35,7 @@ for j in range(RIVER_Y[0], RIVER_Y[1] + 1):
     for x in (BRIDGE_X[0], BRIDGE_X[1]):
         mb.add((x, j, 0), FENCE_POST + fence_rail("y"))
 # village fences / lantern posts on the bank
-VLANT = [(-3, -11), (10, -11), (7, -18), (16, -11), (3, -11)]
+VLANT = [(-3, -11), (10, -11), (7, -18), (16, -11), (1, -11)]   # (3,-11) moved to (1,-11): it stood dead centre of the golem shot
 for (x, y) in VLANT:
     mb.add((x, y, 0), FENCE_POST); mb.add((x, y, 1), FENCE_POST)
 furniture = mb.build()

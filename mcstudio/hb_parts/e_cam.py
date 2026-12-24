@@ -16,7 +16,8 @@ def spot(name):
 KEY, RIM, FILL, RIM2 = spot("Key"), spot("Rim"), spot("Fill"), spot("Rim2")
 CAM_FILL = mc.point_light((0, 0, -50), energy=0, color=mc.srgb((0.75, 0.82, 1.0)), name="CamFill", size=1.5)
 def cam_fill(n, loc, e):
-    CAM_FILL.location = loc; CAM_FILL.keyframe_insert("location", frame=S(n)); lkey(CAM_FILL, S(n), e)
+    CAM_FILL.location = loc; CAM_FILL.keyframe_insert("location", frame=S(n)); CAM_FILL.keyframe_insert("location", frame=E(n)); lkey(CAM_FILL, S(n), e)
+    lkey(CAM_FILL, E(n), e)
     nxt = E(n) + 1
     if nxt < TOTAL:
         lkey(CAM_FILL, nxt, 0.0)
