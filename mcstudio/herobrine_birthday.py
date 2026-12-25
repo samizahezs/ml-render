@@ -423,7 +423,10 @@ TD_TOP = [((0, 13, 0), (16, 16, 16), {"up": (M_SPRUCE_TD, (0, 0, 16, 16)), "down
                                       "east": (M_SPRUCE_TD, (0, 0, 16, 3)), "west": (M_SPRUCE_TD, (0, 0, 16, 3))})]
 TABLE_X = range(2, 5)                  # v3: a 3-block table, ONE cake in the middle (cell 3)
 CAKE_X = [3]
-CAKE_S = 0.6                           # v4: the user reads a true-scale cake as BIG: 0.6 scale, top at z 1.30 (seated chin 1.44)
+CAKE_S = 0.42                          # v5c (user rule): the cake must read SMALL (<= 25-30 % of the frame width): 0.42 scale, top at z 1.21
+CANDLE_S = 0.5                         # the candle a touch bigger than the cake scale so it stays readable; base on the cake top
+CANDLE_DZ = 0.5 * (CAKE_S - CANDLE_S)
+WICK_Z = 1.0 + 15 / 16 * CANDLE_S + CANDLE_DZ
 CHAIRS = {"N2": ((1.65, 1), "-Y"),     # v5: the baby's chair 0.35 m further west: his right arm can rise past the baby
            "N3": ((3, 1), "-Y"), "N4": ((4, 1), "-Y"),      # baby, Herobrine, cat
           "W": ((0.6, 0), "+X"), "E": ((5, 0), "-X")}   # v5: A's chair 0.4 m west (it stood in front of the baby from every south camera)       # villagers A, C (v5: no south chair: B STANDS behind the north row, so no guest ever turns his back to the lens)
@@ -513,14 +516,14 @@ for x in CAKE_X:
     cell = (x, 0, 1)
     d = {}
     m1 = MB(f"Cake{x}"); m1.add(cell, cake_elems(0), scale=CAKE_S); d["full"] = m1.build()
-    c1 = MB(f"Candle{x}"); c1.add(cell, candle_elems(M_CANDLE), scale=CAKE_S); d["off"] = c1.build()
-    c2 = MB(f"CandleLit{x}"); c2.add(cell, candle_elems(M_CANDLE_LIT), scale=CAKE_S); d["on"] = c2.build()
-    fl = sprite(f"Flame{x}", FLAME_MAT, 0.16 * CAKE_S)
-    fl.location = (x, 0, 1.0 + (15.5 / 16 + 0.05) * CAKE_S)
+    c1 = MB(f"Candle{x}"); c1.add(cell, candle_elems(M_CANDLE), scale=CANDLE_S, dz=CANDLE_DZ); d["off"] = c1.build()
+    c2 = MB(f"CandleLit{x}"); c2.add(cell, candle_elems(M_CANDLE_LIT), scale=CANDLE_S, dz=CANDLE_DZ); d["on"] = c2.build()
+    fl = sprite(f"Flame{x}", FLAME_MAT, 0.16 * CANDLE_S)
+    fl.location = (x, 0, WICK_Z + (0.5 / 16 + 0.05) * CANDLE_S)
     d["flame"] = fl
-    lt = mc.point_light((x, 0.0, 1.0 + 1.08 * CAKE_S), energy=0, color=mc.srgb((1.0, 0.62, 0.28)), name=f"CandleL{x}", size=0.05)
+    lt = mc.point_light((x, 0.0, WICK_Z + 0.08), energy=0, color=mc.srgb((1.0, 0.62, 0.28)), name=f"CandleL{x}", size=0.05)
     d["light"] = lt
-    d["tip"] = V((x, 0, 1.0 + 15 / 16 * CAKE_S))
+    d["tip"] = V((x, 0, WICK_Z))
     CAKES[x] = d
 CANDLE_E = 26.0
 def candle(x, f, lit, snd=None):
@@ -1183,8 +1186,7 @@ for _ in range(30):                                            # table top + the
     z = 1.0 + 0.5 * CAKE_S if (abs(x - 3) < _ch and abs(y) < _ch) else 1.0
     if abs(x - 3) < _ch + 0.06 and abs(y) < _ch + 0.06 and not (abs(x - 3) < _ch and abs(y) < _ch):
         continue                                                 # (and none hanging off the cake edge)
-    if not (abs(x - 3) < 0.12 and abs(y) < 0.12):
-        _sp.append((x, y, z))
+    pass                                                         # v5c: no splashes on the table top (read as blue specks)
 for _ in range(24):                                            # chair steps (north row)
     _sp.append((_rs.choice((2, 3, 4)) + _rs.uniform(-0.4, 0.4), _rs.uniform(0.55, 0.95), 0.5))
 for _ in range(220):                                           # wet grass around the table
@@ -1295,10 +1297,10 @@ def sparks(f, pos, n=8):
 CRUMB_MAT = mc.material(["block/cake_side.png"])
 DRINK_MAT = flat_mat("Drink", (0.55, 0.58, 0.78), emission=1.2)
 EFFECT_MATS = [tex_mat(f"particle/effect_{i}.png", alpha=True, emission=2.0, tint=(0.85, 0.88, 0.95), key=f"eff{i}") for i in range(0, 8, 2)]
-def swirl(f, center, n=14, dur=26, r=0.45, h=2.0):
+def swirl(f, center, n=14, dur=26, r=0.45, h=2.0, size=0.16):
     nxt = cut_after(f) - 1
     for q in range(n):
-        o = sprite("Swirl", EFFECT_MATS[q % 4], 0.16)
+        o = sprite("Swirl", EFFECT_MATS[q % 4], size)
         a0 = q / n * 6.28; f0 = f + (q % 7) * 2
         keys = [(f0 - 1, V(center), 0.0)]
         for k in range(0, dur + 1, 3):
@@ -1480,11 +1482,11 @@ for n, _ in SHOT_LIST:
 # its target (hb5/sol3.py).
 HEAD_C = V((3.0, 0.845, 1.69))
 FACE_C = V((3.0, 0.605, 1.66))
-FLAME_C = V((3.0, 0.0, 1.61))
-WICK = V((3.0, 0.0, 1.565))
+FLAME_C = V((3.0, 0.0, WICK_Z + 0.045))           # v5c: 0.42 cake + 0.5 candle (wick 1.429)
+WICK = V((3.0, 0.0, WICK_Z))
 BREAD_POS = V((2.37, 0.23, 1.0 + 0.012))          # in front of his right hand, west of the cake
 ROCKET_POS = V((2.37, 0.23, 1.0))
-CAT_TABLE = V((1.98, -0.3, 1.17)); CAT_YAW = 180   # v5: on the table's west end, by the baby, facing him (tail over the south edge)  # v5: the cat sits on the table's east end (off every poppy / face line)
+CAT_TABLE = V((3.86, -0.3, 1.17)); CAT_YAW = 180   # v5c: the cat sits on the table's EAST end (at the west end it was low-left foreground in relight/sing2)   # v5: on the table's west end, by the baby, facing him (tail over the south edge)  # v5: the cat sits on the table's east end (off every poppy / face line)
 GOLEM_SIDE = V((5.1, 2.2, 0.0)); GOLEM_YAW = -45    # v5: the golem stands at his LEFT side (not looming behind his head)
 G_GIVE = (-70, 0, 26)                              # golem right hand ~(4.10, 1.12, 1.56): the poppy offered at his chest height
 G_PATH = [(-22, 0, -6), (-95, 0, -6)]              # straight up first, then in (clears the empty chair's back; fk-checked)
@@ -1494,12 +1496,12 @@ L_PLACE_PATH = [(-30, -30, 30), (-45, -45, 45), (-90, -30, 45)]
 L_PLACE = (-82, 0, 24)                             # left hand over the table at (3.63, 0.23, 1.20): lays the poppy down
 A_REST = (-14, 0, 0); A_TL = (-14, 0, 0)           # v5: hands in the lap (7 cm under the table edge)
 B_REST = (0, 0, 0)
-UP_R = [(-30, 45, -30), (-45, 60, -30)]            # out of the lap (planned)
-STRIKE_PATH = UP_R + [(-105, 45, -15), (-120, 15, 15)]
-A_STRIKE = (-112, 10, 20); B_STRIKE = (5, 0, 0)    # striker tip 1.7 cm from the wick (sparks spawn there)
-STRIKE_TIP = V((2.96, 0.03, 1.585))
-PINCH_PATH = UP_R + [(-105, 60, -15), (-120, 45, 0)]
-A_PINCH = (-118, 30, 12); B_PINCH = (8, 0, 0)      # fingertip on the flame
+UP_R = [(-15, 60, 0), (-30, 75, 0)]                # out of the lap (planned, v5c aplan for the lower wick)
+STRIKE_PATH = UP_R + [(-75, 60, 0)]
+A_STRIKE = (-102, 0, 24); B_STRIKE = (4, 0, 0)    # v5c: striker tip 1.7 cm from the lower wick (sparks spawn there)
+STRIKE_TIP = V((2.963, 0.015, 1.46))
+PINCH_PATH = list(UP_R)
+A_PINCH = (-118, 60, 0); B_PINCH = (8, 0, 0)       # v5c: fingertip on the lower flame (3.02, 0.0, 1.47)
 CLOCK_PATH = [(-30, 30, -30), (-45, 45, -45), (-60, 45, -45), (-75, 45, -30)]
 A_CLOCK = (-86, 30, -6)                            # hand (2.56, 0.20, 1.33): clock held low in front of his chest
 PICK_PATH = [(-30, 30, -30), (-45, 45, -45), (-90, 30, -45)]
@@ -1641,8 +1643,8 @@ for k, ff in enumerate(range(f, E("clock") + 1, step_)):
         hide(o, ff, qq != q)
 hide(RAIN2, f + 30, False)
 EVENTS.append((f + 30, "rain_heavy", None))
-CKA, CKL = hfcam((2.74, 0.40, 1.45), 248, 3.0, 40, dz=1.25)
-shot("clock", CKA, CKL, *push(CKA, CKL, 0.06), lens0=40)
+CKA, CKL = hfcam((2.74, 0.40, 1.45), 248, 3.3, 40, dz=1.35)      # v5c: a touch wider + gentler push: cake <= 27 %
+shot("clock", CKA, CKL, *push(CKA, CKL, 0.03), lens0=40)
 shot_lights("clock", HEAD_C, CKA, side=-1, kmul=1.0, rmul=1.1)
 face_fill("clock", CKA, 40)
 
@@ -1658,14 +1660,14 @@ hide(trader, f, False); hide(llama1, f, False); hide(llama2, f, False)
 hide(POTION, f, True); hide(POTION_L, f, True)
 TR_STOP = V((3.55, -3.2, 0))
 walk(trader, f, f + 34, (3.45, -6.6, 0), TR_STOP, yaw=180, period=18, amp=26, arms=False)
-quad_walk(llama1, f, f + 36, (2.72, -8.2, 0), (2.5, -4.4, 0), yaw=180)
-quad_walk(llama2, f, f + 38, (4.2, -8.7, 0), (4.5, -4.5, 0), yaw=180)
+quad_walk(llama1, f, f + 36, (2.72, -8.2, 0), (2.68, -4.7, 0), yaw=180)     # v5c: both llamas stop inside the frame
+quad_walk(llama2, f, f + 38, (4.2, -8.7, 0), (4.32, -4.8, 0), yaw=180)
 TR_YAW = near(180, yaw_to(TR_STOP, HEAD_C))
 root(trader, f + 36, loc=TR_STOP, yaw=TR_YAW)
 trader.key(f + 34, head=(0, 0, 0)); trader.key(f + 42, head=(-12, 0, 0))    # stops and looks up at him
 trader.key(E("trader"), head=(-12, 0, 0))
-TA_ = V((3.2, 0.52, 1.86)); TL_ = V((3.5, -4.6, 1.3))
-shot("trader", TA_, TL_, TA_ + V((0, -0.08, 0)), TL_, lens0=40)
+TA_ = V((3.3, 0.45, 1.95)); TL_ = V((3.5, -4.6, 1.25))           # v5c: 32 mm: the trader whole, both llamas inside the frame
+shot("trader", TA_, TL_, TA_ + V((0, -0.08, 0)), TL_, lens0=32)
 shot_lights("trader", V((3.55, -3.2, 1.5)), TA_, side=-1, kmul=1.4, rmul=1.0, dist=2.2)
 
 # ---------------- 6 UNEASY (1.1 s): the trader looks at him, at the lone cake, glances away: uneasy (the motive for leaving)
@@ -1686,7 +1688,7 @@ face(f, None); face(f + 8, "soft")
 eyes(f, 2.6); eyes(f + 12, 3.4); eyeglow(f + 12, 1.2)
 hero.key(f, head=(-3, 0, 7), body=(0, 0, 0), arm_r=A_REST)
 hero.key(f + 12, head=(-8, 0, 10)); hero.key(E("hope"), head=(-9, 0, 11))
-HPA, HPL = hfcam((3.02, 0.70, 1.76), 300, 1.35, 70, dz=0.35)
+HPA, HPL = hfcam((3.02, 0.70, 1.81), 300, 1.35, 70, dz=0.35)    # v5c: framed 5 cm higher: no cake strip at the bottom edge
 shot("hope", HPA, HPL, *push(HPA, HPL, 0.06), lens0=70)
 shot_lights("hope", HEAD_C, HPA, side=1, kmul=1.0, rmul=1.0)
 face_fill("hope", HPA, 25)
@@ -1709,9 +1711,9 @@ EVENTS.append((f + 22, "drink", None))
 _mouth = TR_STOP + V((0.1, 0.25, 1.45))
 for q, fq in enumerate((f + 24, f + 28, f + 32)):
     burst(fq, _mouth, 4, DRINK_MAT, spread=0.25, up=0.6, size=0.025, life=10, gravity=6.0, floor=0.0, seed=fq)
-swirl(f + 30, TR_STOP + V((0, 0, 0.2)), n=9, dur=30, r=0.36, h=1.9)
+swirl(f + 30, TR_STOP + V((0, 0, 0.2)), n=7, dur=30, r=0.34, h=1.9, size=0.09)
 trader_fade(f + 34, f + 46)
-swirl(f + 48, TR_STOP + V((0, 0, 0.1)), n=6, dur=26, r=0.28, h=1.6)
+swirl(f + 48, TR_STOP + V((0, 0, 0.1)), n=5, dur=26, r=0.26, h=1.6, size=0.09)
 hide(trader, f + 47, True)
 EVENTS.append((f + 36, "vanish", None))
 llama1.key(f + 44, head=(0, 0, 0)); llama1.key(f + 52, head=(10, 0, 28))
@@ -1729,8 +1731,8 @@ hero.key(f, head=(-9, 0, 11), body=(0, 0, 0), arm_r=A_REST)
 hero.key(f + 12, head=(-6, 0, 9))
 hero.key(f + 36, head=(18, 0, 0))
 hero.key(E("sad"), head=(19, 0, 0))
-SDA, SDL = hfcam((3.0, 0.70, 1.80), 300, 1.3, 85, dz=0.3)
-shot("sad", SDA, SDL, SDA + V((0, 0, -0.06)), SDL + V((0, -0.04, -0.16)), lens0=85)
+SDA, SDL = hfcam((3.0, 0.70, 1.86), 300, 1.3, 85, dz=0.3)        # v5c: higher + a smaller tilt: the cake stays below the frame
+shot("sad", SDA, SDL, SDA + V((0, 0, -0.06)), SDL + V((0, -0.04, -0.06)), lens0=85)
 shot_lights("sad", HEAD_C, SDA, side=-1, kmul=0.9, rmul=1.0)
 face_fill("sad", SDA, 22)
 
@@ -1763,8 +1765,11 @@ hide(baby, E("window") + 1, True)
 WNL = V((1.0, -12.3, 1.78)); WNA = WNL + V((0.22, 0.975, 0)).normalized() * 5.6 + V((0, 0, 0.2))
 shot("window", WNA, WNL, WNA + V((0, -0.1, 0)), WNL, lens0=85)
 shot_lights("window", WNL, WNA, side=1, kmul=0.0, rmul=0.5, fmul=0.6, dist=1.4)
-key_light("window", V((1.2, -9.9, 2.2)), WNL + V((0, -0.3, -0.1)), 380, (0.85, 0.9, 1.0))
-face_fill("window", WNA, 110, up=0.3)
+WINKEY = spot("WinKey"); WINKEY.data.spot_size = R(13); WINKEY.data.spot_blend = 0.35; WINKEY.data.shadow_soft_size = 0.08   # v5c: a NARROW key on the
+lkey(WINKEY, 0, 0.0)                                              # baby only (the 70 deg key blew out the plank wall above the window)
+key_light("window", V((1.15, -9.9, 2.15)), V((1.0, -12.75, 1.86)), 420, (0.85, 0.9, 1.0), o=WINKEY)
+lkey(WINKEY, E("window") + 1, 0.0)
+face_fill("window", WNA, 30, up=0.3)
 lkey(INTERIOR["H2"], f, 180)
 
 # ---------------- 12 DOOR (1.2 s): the door of H2 opens; the baby steps out into the rain holding a loaf of bread
@@ -1795,7 +1800,7 @@ hero.key(f, head=(21, 0, 0), body=(0, 0, 0), arm_r=A_REST)
 # ---------------- 14 BREAD (2.3 s): the baby comes round the table end into frame (whole body), stops beside the chair, looks at him,
 # tosses the bread: it lands and slides to a stop right in front of HIS hand; the baby hops onto the chair beside him
 f = S("bread")
-BB0, BB1, BB2 = V((-0.4, -1.7, 0)), V((-0.4, 0.92, 0)), V((0.78, 0.92, 0))
+BB0, BB1, BB2 = V((-0.15, -1.7, 0)), V((-0.15, 0.92, 0)), V((0.78, 0.92, 0))   # v5c: rounds the table end 25 cm tighter (stays in the panning frame)
 snap(baby, f, loc=BB0, yaw=180)
 walk(baby, f, f + 16, BB0, BB1, period=8, amp=34, arms=False, bob=0.04)
 root(baby, f + 18, loc=BB1, yaw=near(180, 90))
@@ -1834,8 +1839,13 @@ root(baby, E("bread"), loc=BABY_HOP, yaw=_y1)
 baby.key(f + 64, head=(-14, 0, 20)); baby.key(E("bread"), head=(-16, 0, 26))
 EVENTS.append((f + 62, "land", {"rig": "Baby"}))
 hero.key(f, head=(21, 0, 0), body=(0, 0, 0), arm_r=A_REST); hero.key(E("bread"), head=(21, 0, 0), body=(0, 0, 0))
-BRA, BRL = hfcam((1.75, 0.45, 0.95), 276, 4.8, 24, dz=2.3)       # high front: the baby walks in from the left, tosses, hops up beside him
-shot("bread", BRA, BRL, *push(BRA, BRL, 0.06), lens0=24)
+# v5c: the camera follows the baby round the table end, then pans right onto both (Herobrine was cut at the right edge at 92-95 %)
+_BRK = [(f, (-0.2, -0.6, 0.95)), (f + 14, (0.3, 0.3, 0.95)), (f + 30, (2.0, 0.5, 0.95))]
+for _fk, _c in _BRK:
+    _a, _l = hfcam(_c, 254, 5.6, 24, dz=2.4); ck(_fk, _a, _l, 24)
+BRA, BRL = hfcam(_BRK[-1][1], 254, 5.6, 24, dz=2.4)
+ck(E("bread"), *push(BRA, BRL, 0.03), 24)
+CAMS["bread"] = (BRA, BRL, 24); CAMS["bread_a"] = (hfcam(_BRK[0][1], 254, 5.6, 24, dz=2.4)) + (24,)
 shot_lights("bread", V((1.12, 0.78, 0.9)), BRA, side=-1, kmul=2.2, rmul=1.0, subj2=HEAD_C, r2mul=0.7, dist=2.3)
 key_light("bread", V((2.0, -1.2, 2.1)), V((1.2, 0.8, 0.9)), 110, (1.0, 0.8, 0.6), o=FILL)
 face_fill("bread", BRA, 70)
@@ -1854,8 +1864,8 @@ hero.key(f + 38, head=(16, 0, -62))                                 # turns to t
 face(f + 30, "soft"); eyes(f + 32, 3.0); eyeglow(f + 32, 1.0)
 hero.key(E("lift"), head=(15, 0, -63))
 baby.key(f, head=(-12, 0, 24))
-LFA, LFL = hfcam((2.6, 0.5, 1.35), 254, 3.0, 32, dz=1.3)
-shot("lift", LFA, LFL, *push(LFA, LFL, 0.06), lens0=40)
+LFA, LFL = hfcam((2.6, 0.5, 1.45), 254, 2.16, 40, dz=1.0)        # v5c: same distance, framed higher: cake <= 27 %
+shot("lift", LFA, LFL, *push(LFA, LFL, 0.03), lens0=40)
 shot_lights("lift", HEAD_C, LFA, side=-1, kmul=1.0, rmul=1.0)
 face_fill("lift", LFA, 40)
 
@@ -1968,7 +1978,7 @@ hide(vC, f, False); snap(vC, f, loc=guest_seat("E"), yaw=SEATS["E"][1]); sit_pos
 vC.key(f + 20, head=(-6, 0, -16))
 EVENTS.append((f + 30, "hmm", {"rig": "VillagerC"}))
 hide(cat, f, False)
-CT0 = V((1.98, -1.5, 0.12))
+CT0 = V((3.86, -1.5, 0.12))
 snap(cat, f, loc=CT0, yaw=180); cat_pose(f, False)
 root(cat, f + 16, loc=CT0, yaw=180); root(cat, f + 20, loc=CT0, yaw=180)
 for k in range(0, 11, 2):
@@ -1978,7 +1988,7 @@ for k in range(0, 11, 2):
 cat.key(f + 21, fl=(0, 0, 0), fr=(0, 0, 0), hl=(0, 0, 0), hr=(0, 0, 0)); cat.key(f + 25, fl=(-40, 0, 0), fr=(-40, 0, 0), hl=(40, 0, 0), hr=(40, 0, 0))
 root(cat, f + 34, loc=CAT_TABLE, yaw=180)
 cat_pose(f + 36, True)
-root(cat, f + 39, loc=CAT_TABLE, yaw=180); root(cat, f + 45, loc=CAT_TABLE, yaw=90)   # v5b: turns to sit in PROFILE, facing him (its back read as a brown column from the south)
+root(cat, f + 39, loc=CAT_TABLE, yaw=180); root(cat, f + 45, loc=CAT_TABLE, yaw=270)   # v5b: turns to sit in PROFILE, facing him (its back read as a brown column from the south)
 EVENTS.append((f + 32, "land", {"rig": "Cat"})); EVENTS.append((f + 38, "meow", None))
 hide(vB, f, False)
 BW0 = V((-0.4, 3.6, 0))
@@ -2016,7 +2026,7 @@ hero.key(f + 17, head=(-4, 0, 30))
 hero.key(f + 26, head=(-6, 0, -32))                                # right: A, the baby, B
 hero.key(f + 35, head=(-6, -5, 18))                                # back toward the lens: the smile reads
 hero.key(E("joy"), head=(-6, -6, 20))
-JYA, JYL = hfcam((3.0, 0.75, 1.72), 292, 1.65, 55, dz=0.6)
+JYA, JYL = hfcam((3.0, 0.75, 1.80), 292, 1.65, 55, dz=0.6)      # v5c: 8 cm higher: no cake strip
 shot("joy", JYA, JYL, *push(JYA, JYL, 0.06), lens0=62)
 shot_lights("joy", HEAD_C, JYA, side=1, kmul=1.0, rmul=1.0)
 face_fill("joy", JYA, 28)
@@ -2040,8 +2050,8 @@ for r_ in (vA, vC, vB):
     r_.key(f + 26, head=(-4, 0, 0)); r_.key(f + 32, head=(8, 0, 0)); r_.key(f + 38, head=(-2, 0, 0))
 vA.key(f, head=(-6, 0, 10)); vC.key(f, head=(-6, 0, -10)); vB.key(f, head=(8, 0, 0))
 EVENTS.append((f + 34, "hmm", {"rig": "VillagerA"}))
-RLA, RLL = hfcam((3.0, 0.75, 1.45), 256, 3.6, 26, dz=1.35)
-shot("relight", RLA, RLL, *push(RLA, RLL, 0.04), lens0=26)
+RLA, RLL = hfcam((3.1, 0.8, 1.5), 238, 3.7, 28, dz=1.6)          # v5c: further on his acting side: golem whole in the upper right, no cat/guest in the foreground
+shot("relight", RLA, RLL, *push(RLA, RLL, 0.04), lens0=28)
 shot_lights("relight", HEAD_C, RLA, side=1, kmul=0.9, rmul=1.0, subj2=B_STAND + V((0, 0, 1.6)), r2mul=0.5)
 face_fill("relight", RLA, 90)
 # U-C rain fade: starts after the flame (f+34), heavy layer first, ends ~1.5 s into the sky insert
@@ -2067,8 +2077,8 @@ for o_, dx in ((CLOUD_W, -1.0), (CLOUD_E, 1.0)):
     okey(o_, S("moonlit") + 40, loc=(dx * 160, 0, 0)); okey(o_, S("poppy") + 10, loc=(dx * 220, 0, 0))
     hide(o_, S("poppy") + 11, True)
 okey(CLOUD_PAT, 0, loc=(0, 0, 0)); okey(CLOUD_PAT, TOTAL - 1, loc=(60, 0, 0))
-sky_key(f, clear=0.0); sky_key(f + 30, clear=1.0)
-cloud_light(f, 0.35, (0.2, 0.22, 0.28)); cloud_light(f + 30, 0.55, (0.36, 0.4, 0.52))
+sky_key(f, clear=0.0, strength=1.55); sky_key(f + 30, clear=1.0, strength=1.55)   # v5c: brighter night sky (the insert graded at luma 36)
+cloud_light(f, 0.6, (0.26, 0.28, 0.36)); cloud_light(f + 30, 0.85, (0.42, 0.46, 0.6))
 moon_key(f, 0.35)
 SKA = V((3.4, -0.9, 1.75)); SKL = SKA + (MOON_POS - SKA).normalized() * 10 + V((-0.6, 0, -1.6))
 shot("sky", SKA, SKL, SKA, SKL + V((0, 0, 0.5)), lens0=24)
@@ -2077,6 +2087,7 @@ shot_lights("sky", HEAD_C, SKA, kmul=0.0, rmul=0.0, fmul=0.0)
 # ---------------- 26 MOONLIT (1.5 s, frontal-high): everyone looks up; the cold moonlight sweeps over the faces, the table, the grass
 f = S("moonlit")
 moon_key(f, 0.35); moon_key(f + 22, 1.7)
+cloud_light(f, 0.55, (0.36, 0.4, 0.52))
 sky_key(f, strength=1.0); sky_key(f + 22, strength=1.25)
 lkey(SKY_FILL, f, 160); lkey(SKY_FILL, f + 22, 300)
 for r_, d in ((hero, 4), (vA, 2), (vB, 6), (vC, 3), (baby, 5), (golem, 8)):
@@ -2131,7 +2142,8 @@ face_fill("poppy", PPA, 55)
 # ---------------- 28 FIREWORK (1.9 s, close on his right hand): rocket in hand, he sets it on the table (it stands and fizzes for 9 frames),
 # it launches; the camera tilts up to a low coloured burst over the party
 f = S("firework")
-root(cat, S("firework"), loc=CAT_TABLE, yaw=0); root(cat, TOTAL - 1, loc=CAT_TABLE, yaw=0)   # v5b: from here on it faces the lens (in profile its head sat on the rocket and it lay across the sing2 frame)
+hide(CLOUD_PAT, 0, False); hide(CLOUD_PAT, f, True); hide(CLOUD_PAT, S("sing"), False)   # v5c: no flat cloud slabs in the tilt-up
+root(cat, S("firework"), loc=CAT_TABLE, yaw=360); root(cat, TOTAL - 1, loc=CAT_TABLE, yaw=360)   # v5b: from here on it faces the lens (in profile its head sat on the rocket and it lay across the sing2 frame)
 show_item(ROCKET_H, f, f + 16)
 hero.key(f, arm_r=(-45, 45, -45), head=(12, 0, -14), body=B_REST)
 arm_path(f, f + 18, list(reversed(L_PLACE_PATH)), A_TL, arm="arm_l", start=L_PLACE)
@@ -2203,14 +2215,14 @@ shot("sing", SGA, SGL, *push(SGA, SGL, 0.03), lens0=24)
 shot_lights("sing", V((3.0, 0.9, 1.5)), SGA, side=1, kmul=0.8, rmul=1.0, dist=2.8)
 face_fill("sing", SGA, 80)
 f = S("sing2")
-S2A, S2L = hfcam((2.3, 1.0, 1.5), 258, 3.8, 28, dz=1.8)
+S2A, S2L = hfcam((2.4, 1.1, 1.45), 262, 4.0, 28, dz=2.6)          # v5c: higher; cat now on the east end (was low foreground); Herobrine at ~73 %, not cut
 shot("sing2", S2A, S2L, *push(S2A, S2L, 0.03), lens0=28)
 shot_lights("sing2", V((2.0, 1.2, 1.4)), S2A, side=1, kmul=0.9, rmul=1.0)
 face_fill("sing2", S2A, 55)
 f = S("singcu")
 face(f, "soft"); face(f + 24, "smile"); eyes(f, 2.4); eyes(f + 30, 2.0); eyeglow(f + 30, 0.7)
 hero.key(f, head=(-4, 0, -28)); hero.key(f + 16, head=(-2, -6, 4)); hero.key(f + 40, head=(2, 6, 0)); hero.key(E("singcu"), head=(4, 6, 0))
-SCA, SCL = hfcam((3.0, 0.75, 1.72), 300, 1.6, 55, dz=0.75)
+SCA, SCL = hfcam((3.0, 0.75, 1.82), 300, 1.6, 55, dz=0.75)      # v5c: 10 cm higher: no cake strip
 shot("singcu", SCA, SCL, *push(SCA, SCL, 0.06), lens0=62)
 shot_lights("singcu", HEAD_C, SCA, side=1, kmul=1.0, rmul=1.0)
 face_fill("singcu", SCA, 26)
@@ -2224,8 +2236,8 @@ hero.key(LAST_NOTE + 8, head=(14, 0, 0), body=(9, 0, 0))            # leans in o
 BLOW = LAST_NOTE + 20
 for q in range(6):
     o = sprite("Breath", SMOKE_MATS[q % 4], 0.07)
-    p0 = V((3.0, 0.40, 1.50)) + V((random.uniform(-0.03, 0.03), 0, random.uniform(-0.02, 0.02)))
-    sprite_path(o, [(BLOW - 6 + q - 1, p0, 0.0), (BLOW - 6 + q, p0, 0.6), (BLOW - 6 + q + 6, V((3.0, 0.06, 1.6)), 0.9), (BLOW - 6 + q + 9, V((3.0, -0.08, 1.64)), 0.0)])
+    p0 = V((3.0, 0.40, 1.47)) + V((random.uniform(-0.03, 0.03), 0, random.uniform(-0.02, 0.02)))
+    sprite_path(o, [(BLOW - 6 + q - 1, p0, 0.0), (BLOW - 6 + q, p0, 0.6), (BLOW - 6 + q + 6, V((3.0, 0.06, WICK_Z + 0.04)), 0.9), (BLOW - 6 + q + 9, V((3.0, -0.08, WICK_Z + 0.08)), 0.0)])
 EVENTS.append((BLOW - 6, "blow", None))
 candle(3, BLOW, False, snd="extinguish"); smoke(BLOW, WICK + V((0, 0, 0.06)), n=7, size=0.18)
 lkey(TABLE_POOL, BLOW - 1, 32.0); lkey(TABLE_POOL, BLOW + 1, 12.0)

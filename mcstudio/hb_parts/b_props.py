@@ -18,7 +18,10 @@ TD_TOP = [((0, 13, 0), (16, 16, 16), {"up": (M_SPRUCE_TD, (0, 0, 16, 16)), "down
                                       "east": (M_SPRUCE_TD, (0, 0, 16, 3)), "west": (M_SPRUCE_TD, (0, 0, 16, 3))})]
 TABLE_X = range(2, 5)                  # v3: a 3-block table, ONE cake in the middle (cell 3)
 CAKE_X = [3]
-CAKE_S = 0.6                           # v4: the user reads a true-scale cake as BIG: 0.6 scale, top at z 1.30 (seated chin 1.44)
+CAKE_S = 0.42                          # v5c (user rule): the cake must read SMALL (<= 25-30 % of the frame width): 0.42 scale, top at z 1.21
+CANDLE_S = 0.5                         # the candle a touch bigger than the cake scale so it stays readable; base on the cake top
+CANDLE_DZ = 0.5 * (CAKE_S - CANDLE_S)
+WICK_Z = 1.0 + 15 / 16 * CANDLE_S + CANDLE_DZ
 CHAIRS = {"N2": ((1.65, 1), "-Y"),     # v5: the baby's chair 0.35 m further west: his right arm can rise past the baby
            "N3": ((3, 1), "-Y"), "N4": ((4, 1), "-Y"),      # baby, Herobrine, cat
           "W": ((0.6, 0), "+X"), "E": ((5, 0), "-X")}   # v5: A's chair 0.4 m west (it stood in front of the baby from every south camera)       # villagers A, C (v5: no south chair: B STANDS behind the north row, so no guest ever turns his back to the lens)
@@ -108,14 +111,14 @@ for x in CAKE_X:
     cell = (x, 0, 1)
     d = {}
     m1 = MB(f"Cake{x}"); m1.add(cell, cake_elems(0), scale=CAKE_S); d["full"] = m1.build()
-    c1 = MB(f"Candle{x}"); c1.add(cell, candle_elems(M_CANDLE), scale=CAKE_S); d["off"] = c1.build()
-    c2 = MB(f"CandleLit{x}"); c2.add(cell, candle_elems(M_CANDLE_LIT), scale=CAKE_S); d["on"] = c2.build()
-    fl = sprite(f"Flame{x}", FLAME_MAT, 0.16 * CAKE_S)
-    fl.location = (x, 0, 1.0 + (15.5 / 16 + 0.05) * CAKE_S)
+    c1 = MB(f"Candle{x}"); c1.add(cell, candle_elems(M_CANDLE), scale=CANDLE_S, dz=CANDLE_DZ); d["off"] = c1.build()
+    c2 = MB(f"CandleLit{x}"); c2.add(cell, candle_elems(M_CANDLE_LIT), scale=CANDLE_S, dz=CANDLE_DZ); d["on"] = c2.build()
+    fl = sprite(f"Flame{x}", FLAME_MAT, 0.16 * CANDLE_S)
+    fl.location = (x, 0, WICK_Z + (0.5 / 16 + 0.05) * CANDLE_S)
     d["flame"] = fl
-    lt = mc.point_light((x, 0.0, 1.0 + 1.08 * CAKE_S), energy=0, color=mc.srgb((1.0, 0.62, 0.28)), name=f"CandleL{x}", size=0.05)
+    lt = mc.point_light((x, 0.0, WICK_Z + 0.08), energy=0, color=mc.srgb((1.0, 0.62, 0.28)), name=f"CandleL{x}", size=0.05)
     d["light"] = lt
-    d["tip"] = V((x, 0, 1.0 + 15 / 16 * CAKE_S))
+    d["tip"] = V((x, 0, WICK_Z))
     CAKES[x] = d
 CANDLE_E = 26.0
 def candle(x, f, lit, snd=None):

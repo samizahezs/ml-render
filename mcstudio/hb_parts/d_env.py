@@ -186,8 +186,7 @@ for _ in range(30):                                            # table top + the
     z = 1.0 + 0.5 * CAKE_S if (abs(x - 3) < _ch and abs(y) < _ch) else 1.0
     if abs(x - 3) < _ch + 0.06 and abs(y) < _ch + 0.06 and not (abs(x - 3) < _ch and abs(y) < _ch):
         continue                                                 # (and none hanging off the cake edge)
-    if not (abs(x - 3) < 0.12 and abs(y) < 0.12):
-        _sp.append((x, y, z))
+    pass                                                         # v5c: no splashes on the table top (read as blue specks)
 for _ in range(24):                                            # chair steps (north row)
     _sp.append((_rs.choice((2, 3, 4)) + _rs.uniform(-0.4, 0.4), _rs.uniform(0.55, 0.95), 0.5))
 for _ in range(220):                                           # wet grass around the table
@@ -298,10 +297,10 @@ def sparks(f, pos, n=8):
 CRUMB_MAT = mc.material(["block/cake_side.png"])
 DRINK_MAT = flat_mat("Drink", (0.55, 0.58, 0.78), emission=1.2)
 EFFECT_MATS = [tex_mat(f"particle/effect_{i}.png", alpha=True, emission=2.0, tint=(0.85, 0.88, 0.95), key=f"eff{i}") for i in range(0, 8, 2)]
-def swirl(f, center, n=14, dur=26, r=0.45, h=2.0):
+def swirl(f, center, n=14, dur=26, r=0.45, h=2.0, size=0.16):
     nxt = cut_after(f) - 1
     for q in range(n):
-        o = sprite("Swirl", EFFECT_MATS[q % 4], 0.16)
+        o = sprite("Swirl", EFFECT_MATS[q % 4], size)
         a0 = q / n * 6.28; f0 = f + (q % 7) * 2
         keys = [(f0 - 1, V(center), 0.0)]
         for k in range(0, dur + 1, 3):
