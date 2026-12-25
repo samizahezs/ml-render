@@ -208,7 +208,7 @@ def audit():
         print("AUDIT_DBG", f, o.name, "x", other, "bbox", lo, hi, "rot", [round(math.degrees(a_), 1) for a_ in o.rotation_euler],
               "root", [round(c_, 3) for c_ in rt.location], [round(math.degrees(a_), 1) for a_ in rt.rotation_euler])
     for f in range(START, END + 1, int(os.getenv("STEP") or 1)):
-        sc.frame_set(f)
+        sc.frame_set(f); sc.render.motion_blur_shutter = SHUTTER.get(f, 0.3)
         T = {}
         for gname, obs in groups.items():
             vv = [o for o in obs if not o.hide_render and o.type == "MESH"]
@@ -268,11 +268,11 @@ if MODE in ("2", "4"):
     span_ = max(1, END - START + 1); n_ = max(1, round(TOTAL / span_)); c_ = round(START / span_)
     for i_, f in enumerate(want):
         if (i_ % n_) == c_ if MODE == "2" else START <= f <= END:     # mode 2: frames dealt round-robin to all runners
-            sc.frame_set(f)
+            sc.frame_set(f); sc.render.motion_blur_shutter = SHUTTER.get(f, 0.3)
             sc.render.filepath = os.path.abspath(f"frames/f_{f:04d}.png")
             bpy.ops.render.render(write_still=True)
 else:
     for f in range(START, END + 1, int(os.getenv("STEP") or 1)):
-        sc.frame_set(f)
+        sc.frame_set(f); sc.render.motion_blur_shutter = SHUTTER.get(f, 0.3)
         sc.render.filepath = os.path.abspath(f"frames/f_{f:04d}.png")
         bpy.ops.render.render(write_still=True)

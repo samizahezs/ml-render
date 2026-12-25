@@ -210,7 +210,7 @@ POPPY_H = item_obj("PoppyHero", "block/poppy.png", 0.024, grip=(7.5, 14.0)); POP
 B_SOCK = socket(baby, "arms", "BabyArms", (0, -3.2, -4.0), (0, 0, 0))
 BREAD_B = item_obj("BreadBaby", "item/bread.png", 0.026); BREAD_B.parent = B_SOCK
 BREAD_T = item_obj("BreadTable", "item/bread.png", 0.022)                          # the bread laid on the table
-T_SOCK = socket(trader, "arms", "TraderArms", (0, -6.5, 1.0), (0, 0, 0))   # v4: in FRONT of the crossed arms (was buried in them)
+T_SOCK = socket(trader, "arms", "TraderArms", (2.0, -3.2, -3.0), (0, 0, 0))   # v4b: in front of the crossed-arm bar (arms-local, below the pivot); (0,-6.5,1) put it behind the nose / inside the head
 POTION = item_obj("Potion", "item/potion.png", 0.027, grip=(7.5, 9.0)); POTION.parent = T_SOCK
 POTION_L = item_obj("PotionLiquid", "item/potion_overlay.png", 0.027, grip=(7.5, 9.0), tint=(0.50, 0.53, 0.70)); POTION_L.parent = T_SOCK
 # v4: classic grey-blue invisibility liquid (reads as a potion, not water); bottle and liquid share one grip so they line up

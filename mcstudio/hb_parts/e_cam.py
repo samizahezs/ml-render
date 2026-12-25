@@ -82,6 +82,7 @@ def push(a, la, k):
     """camera moved a fraction k toward its look point (slow push-in end key)."""
     return V(a).lerp(V(la), k), V(la)
 SHAKES = []
+SHUTTER = {}      # per-frame motion-blur shutter overrides (default 0.3)
 def shake(f, n=4, amt=0.04):
     SHAKES.append((f, f + n, amt))
 

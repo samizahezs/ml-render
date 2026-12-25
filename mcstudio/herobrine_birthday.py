@@ -803,7 +803,7 @@ POPPY_H = item_obj("PoppyHero", "block/poppy.png", 0.024, grip=(7.5, 14.0)); POP
 B_SOCK = socket(baby, "arms", "BabyArms", (0, -3.2, -4.0), (0, 0, 0))
 BREAD_B = item_obj("BreadBaby", "item/bread.png", 0.026); BREAD_B.parent = B_SOCK
 BREAD_T = item_obj("BreadTable", "item/bread.png", 0.022)                          # the bread laid on the table
-T_SOCK = socket(trader, "arms", "TraderArms", (0, -6.5, 1.0), (0, 0, 0))   # v4: in FRONT of the crossed arms (was buried in them)
+T_SOCK = socket(trader, "arms", "TraderArms", (2.0, -3.2, -3.0), (0, 0, 0))   # v4b: in front of the crossed-arm bar (arms-local, below the pivot); (0,-6.5,1) put it behind the nose / inside the head
 POTION = item_obj("Potion", "item/potion.png", 0.027, grip=(7.5, 9.0)); POTION.parent = T_SOCK
 POTION_L = item_obj("PotionLiquid", "item/potion_overlay.png", 0.027, grip=(7.5, 9.0), tint=(0.50, 0.53, 0.70)); POTION_L.parent = T_SOCK
 # v4: classic grey-blue invisibility liquid (reads as a potion, not water); bottle and liquid share one grip so they line up
@@ -1390,6 +1390,7 @@ def push(a, la, k):
     """camera moved a fraction k toward its look point (slow push-in end key)."""
     return V(a).lerp(V(la), k), V(la)
 SHAKES = []
+SHUTTER = {}      # per-frame motion-blur shutter overrides (default 0.3)
 def shake(f, n=4, amt=0.04):
     SHAKES.append((f, f + n, amt))
 
@@ -2005,6 +2006,8 @@ FWA1, FWL1 = V((2.4, -3.0, 1.7)), V((2.65, 0.3, 3.6))
 ck(f, FWA0, FWL0, 24); ck(f + 25, FWA0 + V((-0.02, 0.04, -0.02)), FWL0, 24)
 ck(f + 44, FWA1, FWL1, 18); ck(E("firework"), FWA1 + V((-0.02, -0.03, 0)), FWL1, 18)
 CAMS["firework"] = (FWA0, FWL0, 24)
+for _q in range(f + 24, E("firework") + 1):
+    SHUTTER[_q] = 0.03                                                   # v4b: the fast tilt smeared the stars into rain streaks
 shot_lights("firework", V((2.6, 0.4, 1.5)), FWA0, side=1, kmul=0.9, rmul=0.8, dist=2.2)
 
 # ---------------- 22 FINAL (4 s, rock steady, eases onto the hook's framing): candle light, his smile, the poppy, the baby beside him
@@ -2022,8 +2025,9 @@ cat.key(f, head=(0, 0, 0))
 FA0, FL0 = hfcam((2.5, 0.8, 1.6), 235, 2.6, 30, dz=0.9)              # v4: close on him + the baby from his right-front ...
 shot("final", FA0, FL0, FIN_A, FIN_L, lens0=30, lens1=26)
 ck(f + 44, FA0 + V((0.03, -0.06, 0.02)), FL0, 30)                       # ... hold the smile, then ease back to the hook framing
-_fm = 0.5
-ck(f + 80, FA0.lerp(FIN_A, _fm), FL0.lerp(FIN_L, _fm), 28)
+_fm = 0.4                                                                # v4b: mid key pulled back away from the cake and up, wide lens:
+_fmA = FA0.lerp(FIN_A, _fm); _fmD = V((_fmA.x - 3.0, _fmA.y - 0.0, 0)).normalized()   # the cake stays <= ~33 % of the width during the move (was 45 %)
+ck(f + 80, _fmA + _fmD * 1.5 + V((0, 0, 0.5)), FL0.lerp(FIN_L, _fm), 22)
 ck(E("final") - 10, FIN_A, FIN_L, 26)                                    # settles on the hook framing (loop)
 shot_lights("final", HEAD_C, FIN_A, side=1, kmul=0.7, rmul=0.8, subj2=BABY_HEAD, r2mul=0.5)
 lkey(TABLE_POOL, f, 26)
@@ -2239,7 +2243,7 @@ def audit():
         print("AUDIT_DBG", f, o.name, "x", other, "bbox", lo, hi, "rot", [round(math.degrees(a_), 1) for a_ in o.rotation_euler],
               "root", [round(c_, 3) for c_ in rt.location], [round(math.degrees(a_), 1) for a_ in rt.rotation_euler])
     for f in range(START, END + 1, int(os.getenv("STEP") or 1)):
-        sc.frame_set(f)
+        sc.frame_set(f); sc.render.motion_blur_shutter = SHUTTER.get(f, 0.3)
         T = {}
         for gname, obs in groups.items():
             vv = [o for o in obs if not o.hide_render and o.type == "MESH"]
@@ -2299,11 +2303,11 @@ if MODE in ("2", "4"):
     span_ = max(1, END - START + 1); n_ = max(1, round(TOTAL / span_)); c_ = round(START / span_)
     for i_, f in enumerate(want):
         if (i_ % n_) == c_ if MODE == "2" else START <= f <= END:     # mode 2: frames dealt round-robin to all runners
-            sc.frame_set(f)
+            sc.frame_set(f); sc.render.motion_blur_shutter = SHUTTER.get(f, 0.3)
             sc.render.filepath = os.path.abspath(f"frames/f_{f:04d}.png")
             bpy.ops.render.render(write_still=True)
 else:
     for f in range(START, END + 1, int(os.getenv("STEP") or 1)):
-        sc.frame_set(f)
+        sc.frame_set(f); sc.render.motion_blur_shutter = SHUTTER.get(f, 0.3)
         sc.render.filepath = os.path.abspath(f"frames/f_{f:04d}.png")
         bpy.ops.render.render(write_still=True)

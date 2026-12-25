@@ -580,6 +580,8 @@ FWA1, FWL1 = V((2.4, -3.0, 1.7)), V((2.65, 0.3, 3.6))
 ck(f, FWA0, FWL0, 24); ck(f + 25, FWA0 + V((-0.02, 0.04, -0.02)), FWL0, 24)
 ck(f + 44, FWA1, FWL1, 18); ck(E("firework"), FWA1 + V((-0.02, -0.03, 0)), FWL1, 18)
 CAMS["firework"] = (FWA0, FWL0, 24)
+for _q in range(f + 24, E("firework") + 1):
+    SHUTTER[_q] = 0.03                                                   # v4b: the fast tilt smeared the stars into rain streaks
 shot_lights("firework", V((2.6, 0.4, 1.5)), FWA0, side=1, kmul=0.9, rmul=0.8, dist=2.2)
 
 # ---------------- 22 FINAL (4 s, rock steady, eases onto the hook's framing): candle light, his smile, the poppy, the baby beside him
@@ -597,8 +599,9 @@ cat.key(f, head=(0, 0, 0))
 FA0, FL0 = hfcam((2.5, 0.8, 1.6), 235, 2.6, 30, dz=0.9)              # v4: close on him + the baby from his right-front ...
 shot("final", FA0, FL0, FIN_A, FIN_L, lens0=30, lens1=26)
 ck(f + 44, FA0 + V((0.03, -0.06, 0.02)), FL0, 30)                       # ... hold the smile, then ease back to the hook framing
-_fm = 0.5
-ck(f + 80, FA0.lerp(FIN_A, _fm), FL0.lerp(FIN_L, _fm), 28)
+_fm = 0.4                                                                # v4b: mid key pulled back away from the cake and up, wide lens:
+_fmA = FA0.lerp(FIN_A, _fm); _fmD = V((_fmA.x - 3.0, _fmA.y - 0.0, 0)).normalized()   # the cake stays <= ~33 % of the width during the move (was 45 %)
+ck(f + 80, _fmA + _fmD * 1.5 + V((0, 0, 0.5)), FL0.lerp(FIN_L, _fm), 22)
 ck(E("final") - 10, FIN_A, FIN_L, 26)                                    # settles on the hook framing (loop)
 shot_lights("final", HEAD_C, FIN_A, side=1, kmul=0.7, rmul=0.8, subj2=BABY_HEAD, r2mul=0.5)
 lkey(TABLE_POOL, f, 26)
