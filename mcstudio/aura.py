@@ -1331,9 +1331,9 @@ for q, yy in enumerate((22, -22, 20, -18)):
     pose(baby, f + 26 + 3 * q, head=(4, 0, yy))
 EVENTS.append((f + 26, "baby_no", None))
 pose(baby, f + 38, head=(0, 0, 0))
-BLA, BLL = fcam(V((1.0, 1.6, 0.55)), 328, 2.2, 24, dz=1.0)
+BLA, BLL = V((-1.9, 0.9, 1.5)), V((1.1, 1.5, 0.5))
 shot("blocked", BLA, BLL, lens0=24)
-cam_fill("blocked", BLA + V((0, 0, 0.5)), 30)
+cam_fill("blocked", V((-0.9, 1.0, 1.8)), 40)
 walk(baby, f + 36, S("clash") + 21, V((1.32, 1.4, 0)), B_EDGE0, period=8, amp=34, arms=False, lean=4)
 root(baby, S("clash") + 21, loc=B_EDGE0); root(baby, S("clash") + 25, loc=B_EDGE0, yaw=270)
 
@@ -1650,8 +1650,8 @@ cam_fill("golem", GOA + V((0.4, -0.2, 0.6)), 40)
 
 # ---------------- 26 GATHER (1.2 s): the villagers walk PAST 303 (>= 1.6 m, heads forward) and gather around Herobrine and the baby
 f = S("gather")
-VA_T = V((1.6, 0.15, 0.0)); VB_T = V((0.35, 1.55, 0.0)); VC_T = V((2.25, -0.25, 0.0))
-ROUTE = {"VillagerA": [V((-1.0, -1.3, 0)), V((1.3, -1.2, 0))], "VillagerB": [V((-1.3, 0.6, 0))], "VillagerC": [V((-1.0, -1.3, 0)), V((1.3, -1.2, 0))]}
+VA_T = V((1.6, 0.15, 0.0)); VB_T = V((-0.5, -2.0, 0.0)); VC_T = V((2.25, -0.25, 0.0))
+ROUTE = {"VillagerA": [V((-1.0, -1.3, 0)), V((1.3, -1.2, 0))], "VillagerB": [V((-2.8, -2.0, 0))], "VillagerC": [V((-1.0, -1.3, 0)), V((1.3, -1.2, 0))]}
 for r_, t_, f0, dur in ((vA, VA_T, S("doors") + 60, 62), (vB, VB_T, S("doors") + 70, 90), (vC, VC_T, S("doors") + 92, 72)):
     walk(r_, f0, f0 + 30, WPT1, WPT2, period=12, amp=32, arms=False)
     pts_ = [WPT2] + ROUTE[r_.name] + [t_]
@@ -1662,9 +1662,9 @@ for r_, t_, f0, dur in ((vA, VA_T, S("doors") + 60, 62), (vB, VB_T, S("doors") +
         fa = fb
     root(r_, f0 + 34 + dur, loc=t_, yaw=near(yaw_of(r_), yaw_to(t_, HS)))
     look(r_, f0 + 38 + dur, HS + V((0, 0, 1.6)), frm=t_, base_yaw=near(yaw_of(r_), yaw_to(t_, HS)))
-GAA, GAL = V((-1.2, -9.4, 7.2)), V((0.2, 0.2, 0.4))
+GAA, GAL = V((0.6, 4.0, 1.7)), V((-1.8, 1.0, 1.0))
 shot("gather", GAA, GAL, lens0=22)
-cam_fill("gather", V((0, -5, 4)), 0)
+cam_fill("gather", V((-0.2, 3.4, 2.0)), 40)
 
 # ---------------- 27 E_ALONE (1.5 s): 303 alone; the golem takes one heavy step toward him; he steps back
 f = S("e_alone")
@@ -1674,9 +1674,9 @@ look(ent, f, HS + V((0, 0, 1.6)), base_yaw=125, frm=E_STOP)
 YAW_EB = 125
 walk(ent, f + 26, f + 40, E_STOP, E_BACK, yaw=YAW_EB, period=14, amp=-22, lean=-3, head=(-4, 0, 0))
 eyes(ent, f + 26, 4.2); eyes(ent, f + 40, 2.6); face(ent, f + 26, "grim")
-EAL_A, EAL_L = V((-5.3, 1.2, 2.3)), V((0.2, 2.0, 1.2))
+EAL_A, EAL_L = V((-5.3, 0.4, 2.3)), V((0.2, 2.0, 1.2))
 shot("e_alone", EAL_A, EAL_L, lens0=20)
-cam_fill("e_alone", V((-3.4, 1.6, 2.4)), 50)
+cam_fill("e_alone", V((-3.6, 0.6, 2.4)), 50)
 
 # ---------------- 28 E_FADE (1.4 s): he turns away into the sun, his eyes die and he dissolves into grey smoke
 f = S("e_fade")
@@ -1701,7 +1701,7 @@ cam_fill("e_fade", EFA + V((0, 0, 0.5)), 20)
 f = S("final")
 face(hero, f + 10, "smile")
 look(hero, f + 6, B_FIN + V((0, 0, 0.8)), frm=HS); look(hero, f + 60, V((-2.0, 1.2, 1.4)), frm=HS)
-FNA, FNL = V((-2.18, -1.06, 0.8)), V((0.62, 0.75, 1.1))
+FNA, FNL = V((-2.18, -1.06, 0.8)), V((0.73, 0.58, 1.1))
 look(baby, f, HS + V((0, 0, 1.6)), frm=B_FIN)
 _by0 = yaw_of(baby); _by1 = near(_by0, (yaw_to(B_FIN, HS) + yaw_to(B_FIN, FNA)) / 2 if abs(yaw_to(B_FIN, HS) - yaw_to(B_FIN, FNA)) < 180 else yaw_to(B_FIN, FNA))
 root(baby, f + 40, loc=B_FIN, yaw=_by0); root(baby, f + 50, loc=B_FIN, yaw=_by1)
