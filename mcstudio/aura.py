@@ -1326,14 +1326,17 @@ for k_, yy in enumerate((2, 1)):
 burst(f + 13, V((0.05, 1.9, 0.1)), 10, AURA_W, spread=1.0, up=1.5, size=0.05, life=10, seed=21)
 EVENTS.append((f + 13, "crack_hiss", None))
 hop(baby, f + 16, V((0.86, 1.88, 0)), V((1.32, 1.4, 0)), h=0.3, dur=8)
-root(baby, f + 26, yaw=270 + 0); root(baby, f + 30, yaw=near(270, yaw_to(V((1.32, 1.4)), B_EDGE0)))
-for q, yy in enumerate((22, -22, 20, -18)):
-    pose(baby, f + 26 + 3 * q, head=(4, 0, yy))
+# lands, turns to face the lens (west, toward the crack) on landing, shakes "no" facing us, then turns for the edge path
+_P1 = V((1.32, 1.4, 0))
+root(baby, f + 26, loc=_P1, yaw=256); root(baby, f + 27, loc=_P1, yaw=270)
+root(baby, f + 29, loc=_P1, yaw=270); root(baby, f + 33, loc=_P1, yaw=270)
+for fq, yy in ((f + 26, 22), (f + 29, -22), (f + 32, 16)):
+    pose(baby, fq, head=(4, 0, yy))
 EVENTS.append((f + 26, "baby_no", None))
-pose(baby, f + 38, head=(0, 0, 0))
-BLA, BLL = V((-1.9, 0.9, 1.5)), V((1.1, 1.5, 0.5))
-shot("blocked", BLA, BLL, lens0=24)
-cam_fill("blocked", V((-0.9, 1.0, 1.8)), 40)
+pose(baby, f + 34, head=(0, 0, 0)); pose(baby, f + 38, head=(0, 0, 0))
+BLA, BLL = V((-1.1, 1.45, 1.1)), V((1.0, 1.55, 0.5))
+shot("blocked", BLA, BLL, *push(BLA, BLL, 0.05), lens0=26)
+cam_fill("blocked", V((-0.6, 1.2, 1.7)), 40)
 walk(baby, f + 36, S("clash") + 21, V((1.32, 1.4, 0)), B_EDGE0, period=8, amp=34, arms=False, lean=4)
 root(baby, S("clash") + 21, loc=B_EDGE0); root(baby, S("clash") + 25, loc=B_EDGE0, yaw=270)
 
@@ -1581,16 +1584,18 @@ for q, pp in enumerate((-14, 4, -12, 2)):
     pose(baby, F_TAKE + 12 + 4 * q, head=(pp, 0, 0))
 face(hero, F_TAKE + 8, "smile"); look(hero, F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
 GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
-GFA, GFL = fcam(V((1.96, -0.95, 0.95)), 225, 3.0, 24, dz=0.25)
-shot("gift", GFA, GFL, *push(GFA, GFL, 0.06), lens0=24)
+# camera WNW of the pair (on the side of his acting right arm): the baby's face 3/4 to the lens with the poppy held out, his reach in frame
+GFA, GFL = V((-0.58, 0.2, 1.35)), V((1.96, -0.8, 0.85))
+shot("gift", GFA, GFL, *push(GFA, GFL, 0.06), lens0=26)
 cam_fill("gift", GFA + V((0, 0, 0.6)), 35)
 
 # ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile (baby moves to his right side)
 f = S("h_smile")
 HAND_HOLD = hand_r(P_BACK, YAW_G, {"body": (4, 0, 0), "arm_r": A_HOLD})
-look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK); look(hero, f + 16, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
-HMA, HML = fcam(P_BACK + V((0, 0, 1.45)), 338, 1.8, 35, dz=-0.15)
-shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=24)
+look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-8, 0, 0)); look(hero, f + 16, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK, extra=(-12, 0, 0))
+# baby's-eye low angle just beside the baby (east of it): his lowered face looks almost into the lens, the smile reads from below
+HMA, HML = V((2.45, -1.2, 0.95)), V((1.9, -0.31, 1.42))
+shot("h_smile", HMA, HML, *push(HMA, HML, 0.06), lens0=30)
 cam_fill("h_smile", HMA + V((0, 0, 0.5)), 30)
 walk(golem, f + 15, S("golem") + 36, G2, G3, period=30, amp=22, bob=0.03, lean=3, arm_amp=0.5)
 B_AFTER = B_GIFT
@@ -1662,9 +1667,21 @@ for r_, t_, f0, dur in ((vA, VA_T, S("doors") + 60, 62), (vB, VB_T, S("doors") +
         fa = fb
     root(r_, f0 + 34 + dur, loc=t_, yaw=near(yaw_of(r_), yaw_to(t_, HS)))
     look(r_, f0 + 38 + dur, HS + V((0, 0, 1.6)), frm=t_, base_yaw=near(yaw_of(r_), yaw_to(t_, HS)))
-GAA, GAL = V((0.6, 4.0, 1.7)), V((-1.8, 1.0, 1.0))
-shot("gather", GAA, GAL, lens0=22)
-cam_fill("gather", V((-0.2, 3.4, 2.0)), 40)
+# 303 watches them walk past: body eased toward the street (yaw 80), head follows villager A across, then settles on Herobrine
+# (global 48, the same gaze e_alone opens on). High camera south of the street: A crosses the foreground below his face.
+f = S("gather")
+YAW_EG = 80
+root(ent, f - 1, loc=E_STOP, yaw=125); root(ent, f, loc=E_STOP, yaw=YAW_EG); root(ent, E("gather"), loc=E_STOP, yaw=YAW_EG)
+def _gaze(g, pitch=4):
+    rel = g - YAW_EG
+    return (pitch, 0, max(-90, min(60, rel)))
+pose(ent, f, head=_gaze(50))
+for ff_, g_ in ((f + 6, -10), (f + 12, -8), (f + 18, -1), (f + 24, 14), (f + 30, 36), (f + 35, 48)):
+    pose(ent, ff_, head=_gaze(g_, 5 if g_ < 20 else 2))
+root(ent, E("gather") + 1, loc=E_STOP, yaw=125)
+GAA, GAL = V((-1.3, -4.4, 2.9)), V((-1.2, 2.0, 0.9))
+shot("gather", GAA, GAL, *push(GAA, GAL, 0.06), lens0=32)
+cam_fill("gather", V((-1.0, 0.6, 2.4)), 40)
 
 # ---------------- 27 E_ALONE (1.5 s): 303 alone; the golem takes one heavy step toward him; he steps back
 f = S("e_alone")
