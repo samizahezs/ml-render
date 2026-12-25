@@ -2038,6 +2038,7 @@ show_item(FLINT, f + 12, f + 35)                                   # v5c: the fl
 face(f, "smile"); eyes(f, 2.4); eyeglow(f, 0.9)
 hero.key(f, head=(-2, 0, 0), body=B_REST, arm_r=A_REST)
 arm_path(f + 4, f + 22, STRIKE_PATH, A_STRIKE, body_end=B_STRIKE, start=A_REST)
+hero.key(f + 18, body=B_REST)                                    # final: lean only in the last 4 frames of the reach (CI audit hit arm_r x table at f+10 with the lean spread over the path)
 hero.key(f + 22, head=(14, 0, -2))
 sparks(f + 22, STRIKE_TIP, n=16)
 EVENTS.append((f + 22, "ignite", {"x": 3}))
@@ -2508,7 +2509,7 @@ def audit():
     print("AUDIT_END")
 
 # ================================================================== render
-mc.setup_render(preview=False, samples=40)
+mc.setup_render(preview=False, samples=32)          # final: 32 spp adaptive + OIDN (same as the posted golem final)
 sc.cycles.use_adaptive_sampling = True
 sc.cycles.adaptive_threshold = 0.03
 sc.cycles.max_bounces = 4
@@ -2538,6 +2539,19 @@ if MODE in ("2", "4"):
             sc.frame_set(f); sc.render.motion_blur_shutter = SHUTTER.get(f, 0.3)
             sc.render.filepath = os.path.abspath(f"frames/f_{f:04d}.png")
             bpy.ops.render.render(write_still=True)
+elif MODE == "0":
+    # FINAL: interleaved chunks (chunk k renders frames k, k+n, ...) so every runner gets the same mix of heavy/light shots
+    n_, k_ = 1, 0
+    for nn_ in range(1, 400):                       # recover (chunks, chunk index) from the workflow's S/E split: S = C*T//N + 1, E = (C+1)*T//N
+        kk_ = [c for c in range(nn_) if c * TOTAL // nn_ == START and (c + 1) * TOTAL // nn_ == END + 1]
+        if kk_ and abs((END - START + 1) - TOTAL / nn_) < 1.01:
+            n_, k_ = nn_, kk_[0]; break
+    print("FINAL_INTERLEAVE", n_, k_)
+    os.makedirs("frames", exist_ok=True)
+    for f in (range(k_, TOTAL, n_) if n_ > 1 else range(START, min(END, TOTAL - 1) + 1)):
+        sc.frame_set(f); sc.render.motion_blur_shutter = SHUTTER.get(f, 0.3)
+        sc.render.filepath = os.path.abspath(f"frames/f_{f:04d}.png")
+        bpy.ops.render.render(write_still=True)
 else:
     for f in range(START, END + 1, int(os.getenv("STEP") or 1)):
         sc.frame_set(f); sc.render.motion_blur_shutter = SHUTTER.get(f, 0.3)

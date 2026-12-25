@@ -53,6 +53,7 @@ jobs:
         run: python3 mcstudio/fetch_assets.py mc_assets
         env: {SOUND_FILTER: "none-needed-for-render"}
       - name: Render
+        timeout-minutes: 345
         env:
           PREVIEW: ${{ fromJson(needs.plan.outputs.job).preview }}
           STEP: ${{ fromJson(needs.plan.outputs.job).step }}
@@ -62,9 +63,11 @@ jobs:
           S=$(( C * T / N + 1 )); E=$(( (C + 1) * T / N ))
           ./blender/blender -b --python mcstudio/${{ fromJson(needs.plan.outputs.job).script }} -- $S $E 2>&1 | grep -v "^Fra:" | tail -60
       - uses: actions/upload-artifact@v4
+        if: always()
         with: {name: "frames-${{ matrix.chunk }}", path: frames/}
   collect:
     needs: [plan, render]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions: {contents: write}
     steps:
@@ -82,6 +85,8 @@ jobs:
           if git ls-remote --exit-code --heads origin mc-output >/dev/null; then git checkout -q mc-output; else git checkout -q --orphan mc-output && git rm -rfq . ; fi
           rm -rf $NAME && mkdir -p $NAME
           N=$(ls ../all/*.png | wc -l)
+          T=$(echo "$JOB" | jq -r '.frames'); : > $NAME/missing.txt
+          for i in $(seq 0 $((T-1))); do f=$(printf "../all/f_%04d.png" $i); [ -f "$f" ] || echo $i >> $NAME/missing.txt; done
           if [ "$N" -le 60 ]; then
             cp ../all/*.png $NAME/
           else
