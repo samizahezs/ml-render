@@ -1321,6 +1321,8 @@ walk(baby, f + 14, f + 44, B_PLAY, V((1.1, 1.62, 0)), period=10, amp=30, arms=Fa
 # ---------------- 9 BLOCKED (1.4 s): the white line shoots across in front of it: hop back, "no", it backs away
 f = S("blocked")
 walk(baby, f + 9, f + 14, V((1.1, 1.62, 0)), V((0.86, 1.88, 0)), period=10, amp=30, arms=False)
+pose(baby, f, head=(0, 0, 0)); pose(baby, f + 10, head=(0, 0, 0))       # eyes on its path home (3/4 face to the lens)
+look(baby, f + 15, V((0.0, 1.9, 0.0)), frm=V((0.86, 1.88, 0)), base_yaw=near(270, yaw_to(V((1.1, 1.62)), V((0.86, 1.88)))), extra=(-18, 0, 0))   # the crack: face to the lens
 for k_, yy in enumerate((2, 1)):
     crack_at(0, yy, f + 13 + 3 * k_, CRACK_W, seed=k_ + 9); crack_at(0, -yy, f + 13 + 3 * k_, CRACK_R, seed=k_ + 3)
 burst(f + 13, V((0.05, 1.9, 0.1)), 10, AURA_W, spread=1.0, up=1.5, size=0.05, life=10, seed=21)
@@ -1558,6 +1560,7 @@ root(baby, f, loc=B_GIFT, yaw=near(270, YAW_BG))
 look(baby, f, P_BACK + V((0, 0, 1.62)), frm=B_GIFT, base_yaw=near(270, YAW_BG))
 look(hero, f, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
 F_OFFER = f + 8; F_TAKE = f + 28
+okey(POPPY_B, f - 1, scale=(1, 1, 1)); okey(POPPY_B, f, scale=(1.3, 1.3, 1.3))   # the poppy reads bigger in its own shot only
 pose(baby, F_OFFER, arms=(-43, 0, 0)); pose(baby, F_OFFER + 10, arms=(-80, 0, 0))
 EVENTS.append((F_OFFER + 6, "baby_hmm", None))
 POP_PT = fk("villager", B_GIFT, near(270, YAW_BG), {"arms": (-80, 0, 0)}, "arms", (0.0, -2.5, -8.0), scale=0.5)
@@ -1586,16 +1589,16 @@ face(hero, F_TAKE + 8, "smile"); look(hero, F_TAKE + 14, B_GIFT + V((0, 0, 0.8))
 GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
 # camera WNW of the pair (on the side of his acting right arm): the baby's face 3/4 to the lens with the poppy held out, his reach in frame
 GFA, GFL = V((-0.58, 0.2, 1.35)), V((1.96, -0.8, 0.85))
-shot("gift", GFA, GFL, *push(GFA, GFL, 0.06), lens0=26)
+shot("gift", GFA, GFL, *push(GFA, GFL, 0.12), lens0=26)
 cam_fill("gift", GFA + V((0, 0, 0.6)), 35)
 
 # ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile (baby moves to his right side)
 f = S("h_smile")
 HAND_HOLD = hand_r(P_BACK, YAW_G, {"body": (4, 0, 0), "arm_r": A_HOLD})
 look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-8, 0, 0)); look(hero, f + 16, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK, extra=(-12, 0, 0))
-# baby's-eye low angle just beside the baby (east of it): his lowered face looks almost into the lens, the smile reads from below
-HMA, HML = V((2.45, -1.2, 0.95)), V((1.9, -0.31, 1.42))
-shot("h_smile", HMA, HML, *push(HMA, HML, 0.06), lens0=30)
+# low chest-up from the south-east (baby height): poppy in the foreground, his lowered face 3/4 above it, the smile reads
+HMA, HML = V((3.0, -1.3, 0.9)), V((1.95, -0.45, 1.3))
+shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=26)
 cam_fill("h_smile", HMA + V((0, 0, 0.5)), 30)
 walk(golem, f + 15, S("golem") + 36, G2, G3, period=30, amp=22, bob=0.03, lean=3, arm_amp=0.5)
 B_AFTER = B_GIFT
@@ -1679,9 +1682,9 @@ pose(ent, f, head=_gaze(50))
 for ff_, g_ in ((f + 6, -10), (f + 12, -8), (f + 18, -1), (f + 24, 14), (f + 30, 36), (f + 35, 48)):
     pose(ent, ff_, head=_gaze(g_, 5 if g_ < 20 else 2))
 root(ent, E("gather") + 1, loc=E_STOP, yaw=125)
-GAA, GAL = V((-1.3, -4.4, 2.9)), V((-1.2, 2.0, 0.9))
-shot("gather", GAA, GAL, *push(GAA, GAL, 0.06), lens0=32)
-cam_fill("gather", V((-1.0, 0.6, 2.4)), 40)
+GAA, GAL = V((-1.1, -3.4, 4.0)), V((-1.2, 2.2, 0.9))
+shot("gather", GAA, GAL, *push(GAA, GAL, 0.1), lens0=30)
+cam_fill("gather", V((-1.1, 0.2, 3.0)), 45)
 
 # ---------------- 27 E_ALONE (1.5 s): 303 alone; the golem takes one heavy step toward him; he steps back
 f = S("e_alone")
