@@ -1154,15 +1154,15 @@ B_PLAY = V((2.7, 0.5, 0.0))
 B_EDGE0 = V((2.05, -1.95, 0.0))         # on the gravel cell B3 (2,-2), the cobble rim B1 (3,-2) behind it, lava beyond
 B_TEETER = V((2.36, -1.95, 0.0))        # heels at the new edge (x 2.5) once the rim is gone
 B_SAFE = V((1.35, -1.9, 0.0))           # cell (1,-2): pulled clear before B3 drops
-B_GIFT = V((0.98, -1.32, 0.0))           # cell (1,-1): it steps up to him to give the poppy
+B_GIFT = V((1.14, -1.29, 0.0))           # cell (1,-1): it steps up to him to give the poppy
 KP = V((1.95, -1.15, 0.0))              # Herobrine kneels on cell (2,-1) (knees + shins behind him, away from the edge)
 RUN_END = V((1.72, -0.62, 0.0))
 E_STOP = V((-1.2, 2.4, 0.0)); E_BACK = V((-1.75, 3.05, 0.0))
-HS = V((1.5, -0.7, 0.0))                # Herobrine standing spot after the rescue
-G0 = V((9.3, -2.6, 0.0)); G1 = V((8.6, 1.4, 0.0)); G2 = V((6.3, 1.7, 0.0)); G3 = V((3.2, 1.25, 0.0)); G4 = V((2.85, 1.75, 0.0))
+HS = V((1.4, -0.5, 0.0))                # Herobrine standing spot after the rescue
+G0 = V((9.3, -2.6, 0.0)); G1 = V((8.6, 1.4, 0.0)); G2 = V((6.3, 1.7, 0.0)); G3 = V((3.06, 2.03, 0.0)); G4 = V((2.46, 2.08, 0.0))
 DOOR_H1_OUT = V((-6.10, 9.55, 0.0)); DOOR_H1_IN = V((-6.10, 12.35, 0.0))
 WPT1 = V((-5.6, 4.6, 0.0)); WPT2 = V((-4.6, -0.4, 0.0))
-VA_T = V((3.9, 0.55, 0.0)); VB_T = V((2.2, 0.4, 0.0)); VC_T = V((1.3, 1.0, 0.0))
+VA_T = V((-0.3, -2.3, 0.0)); VB_T = V((2.02, 0.75, 0.0)); VC_T = V((1.0, 3.6, 0.0))
 KNEEL = {"leg_l": (64, 0, 6), "leg_r": (64, 0, -6)}       # MC rigid legs: kneeling = legs angled back, hips low (head stays above the baby's)
 KNEEL_DZ = -0.30
 def pose(rig, f, **kw):
@@ -1231,7 +1231,7 @@ eyes(hero, S("axis"), 5.0); eyes(ent, S("axis"), 4.5)
 
 # ---------------- 3 AXIS (1.5 s): high behind Herobrine's right shoulder down the axis: 303 far, the baby with its poppy, lava pool
 f = S("axis")
-AXA = V((-2.3, 11.5, 4.2)); AXL = V((0.9, -1.4, 0.4))
+AXA = V((-0.6, 12.6, 4.4)); AXL = V((1.2, 0.1, 0.4))
 shot("axis", AXA, AXL, *push(AXA, AXL, 0.06), lens0=26)
 cam_fill("axis", HP0 + V((-1.5, 1.5, 2.0)), 80)
 look(baby, f, HERO_HEAD, frm=B_PLAY); look(baby, f + 16, ENT_HEAD, frm=B_PLAY); look(baby, f + 34, HERO_HEAD, frm=B_PLAY)
@@ -1255,7 +1255,7 @@ EVENTS.append((f + 22, "hmm_scared", {"rig": "VillagerB"}))
 f = S("flee")
 FLA, FLL = V((-2.7, 5.4, 1.45)), V((-6.0, 9.4, 1.0))
 shot("flee", FLA, FLL, FLA + V((-0.1, 0.12, 0)), FLL, lens0=20)
-cam_fill("flee", V((-3.5, 6.5, 2.5)), 0)
+cam_fill("flee", V((-3.6, 6.6, 2.4)), 160)
 
 # ---------------- 5 ALONE (1.1 s): the baby alone in the middle, poppy at its chest, looks from 303 to Herobrine
 f = S("alone")
@@ -1350,7 +1350,7 @@ crack_at(3, -1, f + 15, CRACK_R, z=0.004, parent=BREAK_OB["B2"], seed=1)
 EVENTS.append((f + 3, "crackle", {"n": 4}))
 look(baby, f, V((0, 0, 0.5)), frm=B_EDGE0, base_yaw=270)
 pose(baby, f + 10, head=(38, 0, 0)); pose(baby, f + 24, head=(34, 0, 8)); pose(baby, E("reach"), head=(10, 0, 30))
-RCA, RCL = V((0.05, -0.35, 0.95)), V((2.6, -1.6, 0.45))
+RCA, RCL = V((-0.75, -1.15, 0.95)), V((3.6, -2.1, 0.45))
 shot("reach", RCA, RCL, *push(RCA, RCL, 0.05), lens0=24)
 cam_fill("reach", V((0.3, -0.6, 1.3)), 40)
 
@@ -1498,7 +1498,7 @@ for o_ in (LAVA_OB[(2, -2)],):
     pass
 pose(hero, F_PULL + 10, arm_r=(-24, 0, 0), body=(14, 0, 0)); look(hero, F_PULL + 8, B_SAFE + V((0, 0, 0.7)), base_yaw=YAW_P, frm=KP)
 RSC = V((1.85, -1.65, 0.85))
-RSA, RSL = fcam(RSC, 225, 3.2, 24, dz=0.6)
+RSA, RSL = V((3.4, -3.6, 1.4)), V((1.85, -1.65, 0.85))
 shot("rescue", RSA, RSL, *push(RSA, RSL, 0.04), lens0=24)
 cam_fill("rescue", RSA + V((0, 0, 0.5)), 40)
 
@@ -1540,7 +1540,7 @@ pose(baby, F_OFFER, arms=(-43, 0, 0)); pose(baby, F_OFFER + 10, arms=(-82, 0, 0)
 EVENTS.append((F_OFFER + 6, "baby_hmm", None))
 POP_PT = fk("villager", B_GIFT, yaw_to(B_GIFT, KP), {"arms": (-82, 0, 0)}, "arms", (0.0, -3.6, -2.6), scale=0.5)
 _best = None
-for _ln in range(0, 41, 4):
+for _ln in range(0, 11, 2):
     _a, _e = solve_arm(KROOT, YAW_G, {"body": (_ln, 0, 0)}, POP_PT + V((0, 0, 0.05)) + (KP - B_GIFT).normalized() * 0.05, rz_rng=(-90, 90))
     if _best is None or _e < _best[1] - 0.004:
         _best = (_a, _e, _ln)
@@ -1569,11 +1569,11 @@ cam_fill("gift", GFA + V((0, 0, 0.6)), 35)
 
 # ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile
 f = S("h_smile")
-B_AFTER = V((0.72, -1.55, 0.0))
+B_AFTER = V((0.92, -1.33, 0.0))
 walk(baby, f + 6, f + 18, B_GIFT, B_AFTER, period=10, amp=24, arms=False, sound=False)
 root(baby, f + 20, loc=B_AFTER, yaw=yaw_to(B_AFTER, KP))
 look(hero, f, KP + V((0.25, -0.35, 0.75)), base_yaw=YAW_G, frm=KP); look(hero, f + 16, B_GIFT + V((0, 0, 0.75)), base_yaw=YAW_G, frm=KP)
-HMA, HML = fcam(KP + V((0, 0, 1.25)), 215, 1.5, 35, dz=0.05)
+HMA, HML = fcam(KP + V((-0.12, -0.02, 1.32)), 215, 1.75, 35, dz=0.05)
 shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=24)
 cam_fill("h_smile", HMA + V((0, 0, 0.5)), 30)
 walk(golem, f + 15, S("golem") + 36, G2, G3, period=30, amp=22, bob=0.03, lean=3, arm_amp=0.5)
@@ -1618,7 +1618,7 @@ root(golem, S("golem") + 36, loc=G3, yaw=near(yaw_of(golem), yaw_to(G3, E_STOP))
 shake(S("golem") + 36, 2, 0.03)
 EVENTS.append((S("golem") + 36, "golem_plant", None))
 look(golem, S("golem") + 40, E_STOP + V((0, 0, 1.6)), base_yaw=near(yaw_of(golem), yaw_to(G3, E_STOP)), frm=G3)
-GOA, GOL = V((-1.9, -1.9, 1.0)), V((2.0, 0.2, 1.3))
+GOA, GOL = V((-0.9, -2.9, 1.0)), V((2.6, 0.8, 1.3))
 shot("golem", GOA, GOL, GOA + V((0, 0, 0.3)), GOL, lens0=22)
 cam_fill("golem", V((-0.8, 0.5, 1.8)), 40)
 
@@ -1629,7 +1629,7 @@ for r_, t_, f0, dur in ((vA, VA_T, S("doors") + 60, 92), (vB, VB_T, S("doors") +
     walk(r_, f0 + 30, f0 + 30 + dur, WPT2, t_, period=14, amp=28, arms=False, head=(0, 0, 0))
     root(r_, f0 + 34 + dur, loc=t_, yaw=near(yaw_of(r_), yaw_to(t_, HS)))
     look(r_, f0 + 38 + dur, HS + V((0, 0, 1.6)), frm=t_, base_yaw=near(yaw_of(r_), yaw_to(t_, HS)))
-GAA, GAL = V((-0.5, -9.0, 6.3)), V((-0.3, 0.6, 0.4))
+GAA, GAL = V((-2.0, -10.5, 6.3)), V((0.45, -0.15, 0.4))
 shot("gather", GAA, GAL, lens0=21)
 cam_fill("gather", V((0, -5, 4)), 0)
 
@@ -1641,7 +1641,7 @@ look(ent, f, HS + V((0, 0, 1.6)), base_yaw=125, frm=E_STOP)
 YAW_EB = 125
 walk(ent, f + 26, f + 40, E_STOP, E_BACK, yaw=YAW_EB, period=14, amp=-22, lean=-3, head=(-4, 0, 0))
 eyes(ent, f + 26, 4.2); eyes(ent, f + 40, 2.6); face(ent, f + 26, "grim")
-EAL_A, EAL_L = V((5.8, -4.4, 5.8)), V((0.7, 1.2, 0.6))
+EAL_A, EAL_L = V((4.3, -5.15, 5.8)), V((1.45, 1.2, 0.6))
 shot("e_alone", EAL_A, EAL_L, lens0=21)
 cam_fill("e_alone", V((2.0, -1.0, 3.0)), 0)
 
@@ -1660,7 +1660,7 @@ EVENTS.append((f + 12, "fade", None))
 hide(ent, f + 36, True)
 for o_ in ATTACHED.get("Entity303_aura", []):
     hide(o_, f + 36, True)
-EFA, EFL = fcam(E_BACK + V((0, 0, 1.55)), 255, 1.9, 35, dz=0.0)
+EFA, EFL = fcam(E_BACK + V((0, 0, 1.55)), 165, 1.9, 35, dz=0.0)
 shot("e_fade", EFA, EFL, lens0=24)
 cam_fill("e_fade", EFA + V((0, 0, 0.5)), 20)
 
@@ -1673,7 +1673,7 @@ look(golem, f + 4, HS + V((0, 0, 1.4)), frm=G4)
 for r_ in (vA, vB, vC):
     look(r_, f + 8, HS + V((0, 0, 1.6)), frm=where(r_))
 EVENTS.append((f + 30, "baby_yes", None)); EVENTS.append((f + 70, "hmm", {"rig": "VillagerA"}))
-FNA, FNL = V((-3.25, -1.05, 1.0)), V((1.7, -0.45, 1.05))
+FNA, FNL = V((-3.75, -1.55, 1.0)), V((2.4, 0.45, 1.05))
 shot("final", FNA, FNL, *push(FNA, FNL, 0.05), lens0=24)
 cam_fill("final", FNA + V((0, 0, 0.6)), 30)
 EVENTS.append((0, "meta", {"total": TOTAL, "cuts": CUTS, "names": [n for n, _ in SHOT_LIST]}))
@@ -1797,8 +1797,8 @@ for fc in cam.animation_data.action.fcurves:
         f = int(round(k.co.x))
         if f + 1 in CUTS:
             k.interpolation = "CONSTANT"
-        elif INTERP.get(f) == "BEZIER":
-            k.interpolation = "BEZIER"; k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
+        elif False:
+            pass
         else:
             k.interpolation = "LINEAR"
     if fc.data_path == "location":
