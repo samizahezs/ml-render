@@ -10,7 +10,7 @@ FLAME_C = V((3.0, 0.0, WICK_Z + 0.045))           # v5c: 0.42 cake + 0.5 candle 
 WICK = V((3.0, 0.0, WICK_Z))
 BREAD_POS = V((2.37, 0.23, 1.0 + 0.012))          # in front of his right hand, west of the cake
 ROCKET_POS = V((2.37, 0.23, 1.0))
-CAT_TABLE = V((3.86, -0.3, 1.17)); CAT_YAW = 180   # v5c: the cat sits on the table's EAST end (at the west end it was low-left foreground in relight/sing2)   # v5: on the table's west end, by the baby, facing him (tail over the south edge)  # v5: the cat sits on the table's east end (off every poppy / face line)
+CAT_TABLE = V((4.25, 0.05, 1.17)); CAT_YAW = 180   # v5c: the cat sits at the table's far EAST end, facing the lens (on the west end it was a low-left foreground block in relight/sing2; nearer the front it sat in front of the joy/poppy lenses)   # v5: on the table's west end, by the baby, facing him (tail over the south edge)  # v5: the cat sits on the table's east end (off every poppy / face line)
 GOLEM_SIDE = V((5.1, 2.2, 0.0)); GOLEM_YAW = -45    # v5: the golem stands at his LEFT side (not looming behind his head)
 G_GIVE = (-70, 0, 26)                              # golem right hand ~(4.10, 1.12, 1.56): the poppy offered at his chest height
 G_PATH = [(-22, 0, -6), (-95, 0, -6)]              # straight up first, then in (clears the empty chair's back; fk-checked)
@@ -289,11 +289,11 @@ hide(baby, E("window") + 1, True)
 WNL = V((1.0, -12.3, 1.78)); WNA = WNL + V((0.22, 0.975, 0)).normalized() * 5.6 + V((0, 0, 0.2))
 shot("window", WNA, WNL, WNA + V((0, -0.1, 0)), WNL, lens0=85)
 shot_lights("window", WNL, WNA, side=1, kmul=0.0, rmul=0.5, fmul=0.6, dist=1.4)
-WINKEY = spot("WinKey"); WINKEY.data.spot_size = R(13); WINKEY.data.spot_blend = 0.35; WINKEY.data.shadow_soft_size = 0.08   # v5c: a NARROW key on the
-lkey(WINKEY, 0, 0.0)                                              # baby only (the 70 deg key blew out the plank wall above the window)
-key_light("window", V((1.15, -9.9, 2.15)), V((1.0, -12.75, 1.86)), 420, (0.85, 0.9, 1.0), o=WINKEY)
-lkey(WINKEY, E("window") + 1, 0.0)
-face_fill("window", WNA, 30, up=0.3)
+# v5c: the 70 deg key from outside blew out the plank wall above the window; the baby's key is now a small soft area light INSIDE the
+# window reveal, 0.3 m in front of its face (the outer wall face is behind the light, so it stays unlit)
+WINKEY = area("WinKey", (1.0, -12.42, 1.74), 0.22, 0.0, (0.88, 0.92, 1.0), look=(1.0, -12.72, 1.9))
+lkey(WINKEY, 0, 0.0); lkey(WINKEY, S("window"), 1.8); lkey(WINKEY, E("window") + 1, 0.0)
+face_fill("window", WNA, 60, up=0.3)
 lkey(INTERIOR["H2"], f, 180)
 
 # ---------------- 12 DOOR (1.2 s): the door of H2 opens; the baby steps out into the rain holding a loaf of bread
@@ -364,12 +364,12 @@ baby.key(f + 64, head=(-14, 0, 20)); baby.key(E("bread"), head=(-16, 0, 26))
 EVENTS.append((f + 62, "land", {"rig": "Baby"}))
 hero.key(f, head=(21, 0, 0), body=(0, 0, 0), arm_r=A_REST); hero.key(E("bread"), head=(21, 0, 0), body=(0, 0, 0))
 # v5c: the camera follows the baby round the table end, then pans right onto both (Herobrine was cut at the right edge at 92-95 %)
-_BRK = [(f, (-0.2, -0.6, 0.95)), (f + 14, (0.3, 0.3, 0.95)), (f + 30, (2.0, 0.5, 0.95))]
-for _fk, _c in _BRK:
-    _a, _l = hfcam(_c, 254, 5.6, 24, dz=2.4); ck(_fk, _a, _l, 24)
-BRA, BRL = hfcam(_BRK[-1][1], 254, 5.6, 24, dz=2.4)
+_BRK = [(f, (-0.2, -0.6, 0.95), 290), (f + 14, (0.3, 0.3, 0.95), 276), (f + 30, (2.0, 0.5, 0.95), 262)]   # (az swings 290 -> 262: the lens path stays clear of the lantern post at (-1, -3))
+for _fk, _c, _az in _BRK:
+    _a, _l = hfcam(_c, _az, 5.6, 24, dz=2.4); ck(_fk, _a, _l, 24)
+BRA, BRL = hfcam(_BRK[-1][1], 262, 5.6, 24, dz=2.4)
 ck(E("bread"), *push(BRA, BRL, 0.03), 24)
-CAMS["bread"] = (BRA, BRL, 24); CAMS["bread_a"] = (hfcam(_BRK[0][1], 254, 5.6, 24, dz=2.4)) + (24,)
+CAMS["bread"] = (BRA, BRL, 24); CAMS["bread_a"] = (hfcam(_BRK[0][1], 290, 5.6, 24, dz=2.4)) + (24,)
 shot_lights("bread", V((1.12, 0.78, 0.9)), BRA, side=-1, kmul=2.2, rmul=1.0, subj2=HEAD_C, r2mul=0.7, dist=2.3)
 key_light("bread", V((2.0, -1.2, 2.1)), V((1.2, 0.8, 0.9)), 110, (1.0, 0.8, 0.6), o=FILL)
 face_fill("bread", BRA, 70)
@@ -502,17 +502,17 @@ hide(vC, f, False); snap(vC, f, loc=guest_seat("E"), yaw=SEATS["E"][1]); sit_pos
 vC.key(f + 20, head=(-6, 0, -16))
 EVENTS.append((f + 30, "hmm", {"rig": "VillagerC"}))
 hide(cat, f, False)
-CT0 = V((3.86, -1.5, 0.12))
-snap(cat, f, loc=CT0, yaw=180); cat_pose(f, False)
-root(cat, f + 16, loc=CT0, yaw=180); root(cat, f + 20, loc=CT0, yaw=180)
+CT0 = V((4.05, 2.55, 0.12))                         # v5c: from behind the chair row, it leaps over the empty chair onto the table end, already facing the lens
+snap(cat, f, loc=CT0, yaw=0); cat_pose(f, False)
+root(cat, f + 16, loc=CT0, yaw=0); root(cat, f + 20, loc=CT0, yaw=0)
 for k in range(0, 11, 2):
     t = k / 10
-    p = CT0.lerp(CAT_TABLE, t); p.z = CT0.z * (1 - t) + CAT_TABLE.z * t + 4 * 0.85 * t * (1 - t)
-    root(cat, f + 22 + k, loc=p, yaw=180)
+    p = CT0.lerp(CAT_TABLE, t); p.z = CT0.z * (1 - t) + CAT_TABLE.z * t + 4 * 1.2 * t * (1 - t)   # v5c: high arc over the chair back
+    root(cat, f + 22 + k, loc=p, yaw=0)
 cat.key(f + 21, fl=(0, 0, 0), fr=(0, 0, 0), hl=(0, 0, 0), hr=(0, 0, 0)); cat.key(f + 25, fl=(-40, 0, 0), fr=(-40, 0, 0), hl=(40, 0, 0), hr=(40, 0, 0))
-root(cat, f + 34, loc=CAT_TABLE, yaw=180)
+root(cat, f + 34, loc=CAT_TABLE, yaw=0)
 cat_pose(f + 36, True)
-root(cat, f + 39, loc=CAT_TABLE, yaw=180); root(cat, f + 45, loc=CAT_TABLE, yaw=270)   # v5b: turns to sit in PROFILE, facing him (its back read as a brown column from the south)
+root(cat, f + 45, loc=CAT_TABLE, yaw=0)
 EVENTS.append((f + 32, "land", {"rig": "Cat"})); EVENTS.append((f + 38, "meow", None))
 hide(vB, f, False)
 BW0 = V((-0.4, 3.6, 0))
@@ -534,7 +534,7 @@ baby.key(f + 20, head=(-6, 0, -30)); baby.key(E("arrive"), head=(-8, 0, -36))
 snap(hero, f, loc=HERO_SEAT, yaw=0)
 hero.key(f, head=(20, 0, -20), body=B_REST, arm_r=A_REST, arm_l=A_TL)
 hero.key(E("arrive"), head=(18, 0, -16))
-ARA, ARL = hfcam((3.1, 0.7, 1.0), 268, 5.0, 24, dz=2.6)
+ARA, ARL = hfcam((3.2, 0.7, 1.0), 262, 6.6, 24, dz=2.6)        # v5c: wider: the cat (now on the east table end), B, the golem and the baby all inside the frame
 shot("arrive", ARA, ARL, *push(ARA, ARL, 0.03), lens0=24)
 shot_lights("arrive", V((3.0, 0.4, 1.4)), ARA, side=1, kmul=1.6, rmul=1.0, subj2=HEAD_C, r2mul=0.5, dist=3.0)
 key_light("arrive", V((3.2, -2.6, 3.6)), V((3.0, 0.8, 1.2)), 520, (1.0, 0.8, 0.6), o=FILL)
@@ -550,7 +550,7 @@ hero.key(f + 17, head=(-4, 0, 30))
 hero.key(f + 26, head=(-6, 0, -32))                                # right: A, the baby, B
 hero.key(f + 35, head=(-6, -5, 18))                                # back toward the lens: the smile reads
 hero.key(E("joy"), head=(-6, -6, 20))
-JYA, JYL = hfcam((3.0, 0.75, 1.80), 292, 1.65, 55, dz=0.6)      # v5c: 8 cm higher: no cake strip
+JYA, JYL = hfcam((3.0, 0.75, 1.76), 266, 1.65, 55, dz=0.6)      # v5c: frontal (the cat on the east table end sat in front of the 292 lens), 4 cm higher: no cake strip
 shot("joy", JYA, JYL, *push(JYA, JYL, 0.06), lens0=62)
 shot_lights("joy", HEAD_C, JYA, side=1, kmul=1.0, rmul=1.0)
 face_fill("joy", JYA, 28)
@@ -667,7 +667,7 @@ face_fill("poppy", PPA, 55)
 # it launches; the camera tilts up to a low coloured burst over the party
 f = S("firework")
 hide(CLOUD_PAT, 0, False); hide(CLOUD_PAT, f, True); hide(CLOUD_PAT, S("sing"), False)   # v5c: no flat cloud slabs in the tilt-up
-root(cat, S("firework"), loc=CAT_TABLE, yaw=360); root(cat, TOTAL - 1, loc=CAT_TABLE, yaw=360)   # v5b: from here on it faces the lens (in profile its head sat on the rocket and it lay across the sing2 frame)
+root(cat, S("firework"), loc=CAT_TABLE, yaw=0); root(cat, TOTAL - 1, loc=CAT_TABLE, yaw=0)   # v5b: from here on it faces the lens (in profile its head sat on the rocket and it lay across the sing2 frame)
 show_item(ROCKET_H, f, f + 16)
 hero.key(f, arm_r=(-45, 45, -45), head=(12, 0, -14), body=B_REST)
 arm_path(f, f + 18, list(reversed(L_PLACE_PATH)), A_TL, arm="arm_l", start=L_PLACE)
@@ -746,7 +746,7 @@ face_fill("sing2", S2A, 55)
 f = S("singcu")
 face(f, "soft"); face(f + 24, "smile"); eyes(f, 2.4); eyes(f + 30, 2.0); eyeglow(f + 30, 0.7)
 hero.key(f, head=(-4, 0, -28)); hero.key(f + 16, head=(-2, -6, 4)); hero.key(f + 40, head=(2, 6, 0)); hero.key(E("singcu"), head=(4, 6, 0))
-SCA, SCL = hfcam((3.0, 0.75, 1.82), 300, 1.6, 55, dz=0.75)      # v5c: 10 cm higher: no cake strip
+SCA, SCL = hfcam((3.0, 0.75, 1.77), 270, 1.6, 55, dz=0.75)      # v5c: frontal (cat now on the east end), 5 cm higher: no cake strip
 shot("singcu", SCA, SCL, *push(SCA, SCL, 0.06), lens0=62)
 shot_lights("singcu", HEAD_C, SCA, side=1, kmul=1.0, rmul=1.0)
 face_fill("singcu", SCA, 26)
