@@ -458,7 +458,7 @@ CB0, CB1 = V((16.2, -12.42, 0.035)), V((17.4, -10.15, 0.035))      # east of the
 CBM = V((16.2, -10.3, 0.035))      # straight out past the leaf tip (y -10.5) before turning east: the tail never sweeps the leaf
 snap(cat, f, loc=CB0, yaw=180); cat_pose(f, False)
 root(cat, f + 4, loc=CB0, yaw=180)
-quad_walk(cat, f + 4, f + 14, CB0, CBM, period=8, amp=34); quad_walk(cat, f + 14, f + 20, CBM, CB1, period=8, amp=34)
+quad_walk(cat, f + 4, f + 14, CB0, CBM, period=8, amp=34); quad_walk(cat, f + 16, f + 22, CBM, CB1, period=8, amp=34)   # turns on the spot at CBM (past the leaf tip)
 root(cat, f + 22, loc=CB1); cat_pose(f + 22, False)
 cat.key(f + 24, head=(0, 0, 0)); cat.key(f + 32, head=(-10, 0, 30))
 EVENTS.append((f + 12, "meow", None))
