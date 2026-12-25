@@ -54,12 +54,13 @@ def _px_edits(rows):
     return out
 # bold faces that read at phone size (v2): 2-px slanted brows, mouth shapes 4 px wide, the dark beard row cleared to skin
 HERO_FACES = face_variants(hero, "entity/player/herobrine.png", "entity/player", {
-    # sad: brows slant up toward the middle, big frown (arch) with the corners dropping to row 15
-    "sad": _px_edits({10: "S.BSSB.S", 11: "SBSSSSBS", 13: ".S....S.", 14: "SSMMMMSS", 15: "SMSSSSMS"}),
-    # soft: both brows raised high, small round open mouth (surprise / tenderness)
-    "soft": _px_edits({10: "SBBSSBBS", 11: "SSSSSSSS", 14: "SSSMMSSS", 15: "SSSMMSSS"}),
-    # smile: relaxed raised brows, wide U smile with teeth (corners up on row 13)
-    "smile": _px_edits({10: "SBBSSBBS", 11: "SSSSSSSS", 13: ".M....M.", 14: "SSMTTMSS", 15: "SSSMMSSS"}),
+    # v4 (user: the grin and the open sad mouth looked ridiculous): small closed Minecraft mouths, 2-4 px, no teeth
+    # sad: brows slant up toward the middle, small closed frown (2-px line, corners one row lower)
+    "sad": _px_edits({10: "S.BSSB.S", 11: "SBSSSSBS", 13: ".S....S.", 14: "SSSMMSSS", 15: "SSMSSMSS"}),
+    # soft: brows raised, small closed mouth (tender surprise)
+    "soft": _px_edits({10: "SBBSSBBS", 11: "SSSSSSSS", 14: "SSSMMSSS", 15: "SSSSSSSS"}),
+    # smile: default brows, small closed U smile (corners on row 14, centre on row 15)
+    "smile": _px_edits({14: "SSMSSMSS", 15: "SSSMMSSS"}),
 })
 def face(f, which=None):
     for k_, s_ in HERO_FACES.items():
@@ -77,6 +78,20 @@ _TRADER["head"] = {"pivot": (0, 0, 0), "parent": "body", "boxes": mc.VILLAGER["h
 _tm_ = mc.material(["entity/wandering_trader/wandering_trader.png"], alpha=True)
 trader = mc.Rig("Trader", _TRADER, _tm_, 64, 64, overlay_mat=_tm_)
 trader["arms"].rotation_euler.x = R(-43)
+# v4: the trader FADES out (invisibility): skin alpha x TR_FADE (hashed alpha in Cycles = a ghostly dissolve)
+_tnt = _tm_.node_tree; _tb_ = _tnt.nodes["Principled BSDF"]
+TR_FADE = _tnt.nodes.new("ShaderNodeValue"); TR_FADE.outputs[0].default_value = 1.0
+_tmul = _tnt.nodes.new("ShaderNodeMath"); _tmul.operation = "MULTIPLY"
+_alink = [l for l in _tnt.links if l.to_socket == _tb_.inputs["Alpha"]]
+if _alink:
+    _tnt.links.new(_alink[0].from_socket, _tmul.inputs[0])
+else:
+    _tmul.inputs[0].default_value = 1.0
+_tnt.links.new(TR_FADE.outputs[0], _tmul.inputs[1]); _tnt.links.new(_tmul.outputs[0], _tb_.inputs["Alpha"])
+def trader_fade(f0, f1):
+    TR_FADE.outputs[0].default_value = 1.0; TR_FADE.outputs[0].keyframe_insert("default_value", frame=f0)
+    TR_FADE.outputs[0].default_value = 0.0; TR_FADE.outputs[0].keyframe_insert("default_value", frame=f1)
+TR_FADE.outputs[0].keyframe_insert("default_value", frame=0)
 golem = mc.iron_golem("Golem")
 
 class RigX(mc.Rig):
@@ -197,7 +212,7 @@ BREAD_B = item_obj("BreadBaby", "item/bread.png", 0.026); BREAD_B.parent = B_SOC
 BREAD_T = item_obj("BreadTable", "item/bread.png", 0.022)                          # the bread laid on the table
 T_SOCK = socket(trader, "arms", "TraderArms", (0, -3.2, -3.5), (0, 0, 0))
 POTION = item_obj("Potion", "item/potion.png", 0.026); POTION.parent = T_SOCK
-POTION_L = item_obj("PotionLiquid", "item/potion_overlay.png", 0.026, grip=None, tint=(0.88, 0.9, 0.96)); POTION_L.parent = T_SOCK
+POTION_L = item_obj("PotionLiquid", "item/potion_overlay.png", 0.026, grip=None, tint=(0.50, 0.53, 0.70))   # v4: classic grey-blue invisibility (reads as a potion, not water); POTION_L.parent = T_SOCK
 POTION_L.location = (0, -0.002, 0)
 G_SOCK = socket(golem, "arm_r", "GolemHand", (0, -3.6, -27.0), (0, 0, 0))
 POPPY_G = item_obj("PoppyGolem", "block/poppy.png", 0.034, grip=(7.5, 14.0)); POPPY_G.parent = G_SOCK
@@ -335,7 +350,7 @@ def clear_after(rig, a, b):
 SEAT_Z = 0.5
 HERO_SEAT = V((3.0, 0.845, SEAT_Z + 0.185 - 0.75))          # north chair (3,1), facing south (yaw 0), the cake right in front
 _VZ = SEAT_Z + 0.17 - 0.705 + 0.23              # v3b: robe hem ON the seat (legs angled down under the table edge)
-SEATS = {"W": (V((1.2, 0.0, _VZ)), 90), "E": (V((4.8, 0.0, _VZ)), 270), "S2": (V((2.12, -0.8, _VZ)), 180)}
+SEATS = {"W": (V((1.2, 0.0, _VZ)), 90), "E": (V((4.8, 0.0, _VZ)), 270), "S2": (V((3.88, -0.8, _VZ)), 180)}
 def guest_seat(k):
     return SEATS[k][0]
 BABY_SEAT = V((2.0, 0.72, SEAT_Z + 0.0625 + 0.03 - 0.375 + 0.13))  # v3b: robe hem on the seat  # baby sits on chair (2,1) beside him

@@ -18,8 +18,9 @@ TD_TOP = [((0, 13, 0), (16, 16, 16), {"up": (M_SPRUCE_TD, (0, 0, 16, 16)), "down
                                       "east": (M_SPRUCE_TD, (0, 0, 16, 3)), "west": (M_SPRUCE_TD, (0, 0, 16, 3))})]
 TABLE_X = range(2, 5)                  # v3: a 3-block table, ONE cake in the middle (cell 3)
 CAKE_X = [3]
+CAKE_S = 0.6                           # v4: the user reads a true-scale cake as BIG: 0.6 scale, top at z 1.30 (seated chin 1.44)
 CHAIRS = {"N2": ((2, 1), "-Y"), "N3": ((3, 1), "-Y"), "N4": ((4, 1), "-Y"),      # baby, Herobrine, cat
-          "W": ((1, 0), "+X"), "E": ((5, 0), "-X"), "S2": ((2, -1), "+Y")}       # villagers A, C, B
+          "W": ((1, 0), "+X"), "E": ((5, 0), "-X"), "S2": ((4, -1), "+Y")}       # villagers A, C, B (v4: B moved to the south-EAST chair, out of the strike-side cameras)
 GUEST_X = [2, 4]
 mb = MB("Furniture")
 for x in TABLE_X:
@@ -105,15 +106,15 @@ CAKES = {}
 for x in CAKE_X:
     cell = (x, 0, 1)
     d = {}
-    m1 = MB(f"Cake{x}"); m1.add(cell, cake_elems(0)); d["full"] = m1.build()
-    c1 = MB(f"Candle{x}"); c1.add(cell, candle_elems(M_CANDLE)); d["off"] = c1.build()
-    c2 = MB(f"CandleLit{x}"); c2.add(cell, candle_elems(M_CANDLE_LIT)); d["on"] = c2.build()
-    fl = sprite(f"Flame{x}", FLAME_MAT, 0.16)
-    fl.location = (x, 0, 1.0 + 15.5 / 16 + 0.05)
+    m1 = MB(f"Cake{x}"); m1.add(cell, cake_elems(0), scale=CAKE_S); d["full"] = m1.build()
+    c1 = MB(f"Candle{x}"); c1.add(cell, candle_elems(M_CANDLE), scale=CAKE_S); d["off"] = c1.build()
+    c2 = MB(f"CandleLit{x}"); c2.add(cell, candle_elems(M_CANDLE_LIT), scale=CAKE_S); d["on"] = c2.build()
+    fl = sprite(f"Flame{x}", FLAME_MAT, 0.16 * CAKE_S)
+    fl.location = (x, 0, 1.0 + (15.5 / 16 + 0.05) * CAKE_S)
     d["flame"] = fl
-    lt = mc.point_light((x, 0.0, 2.08), energy=0, color=mc.srgb((1.0, 0.62, 0.28)), name=f"CandleL{x}", size=0.06)
+    lt = mc.point_light((x, 0.0, 1.0 + 1.08 * CAKE_S), energy=0, color=mc.srgb((1.0, 0.62, 0.28)), name=f"CandleL{x}", size=0.05)
     d["light"] = lt
-    d["tip"] = V((x, 0, 1.0 + 15 / 16))
+    d["tip"] = V((x, 0, 1.0 + 15 / 16 * CAKE_S))
     CAKES[x] = d
 CANDLE_E = 26.0
 def candle(x, f, lit, snd=None):

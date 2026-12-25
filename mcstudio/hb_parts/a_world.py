@@ -29,9 +29,9 @@ V = Vector
 def link(ob):
     sc.collection.objects.link(ob); return ob
 
-SHOT_LIST = [("hook", 75), ("wide", 66), ("shut1", 45), ("shut2", 45), ("clock", 96), ("trader", 78), ("vanish", 66),
-             ("sad", 54), ("snuff", 84), ("door", 42), ("run", 45), ("bread", 96), ("lift", 66), ("babytilt", 45),
-             ("doors", 40), ("doorsB", 36), ("golem", 42), ("sit", 96), ("relight", 78), ("clear", 66), ("poppy", 90),
+SHOT_LIST = [("hook", 75), ("wide", 66), ("shut1", 45), ("shut2", 45), ("clock", 96), ("trader", 72), ("hope", 36), ("vanish", 84),
+             ("sad", 60), ("snuff", 84), ("door", 42), ("run", 45), ("bread", 96), ("lift", 66), ("babytilt", 45),
+             ("doors", 40), ("doorsB", 54), ("golem", 42), ("sit", 96), ("relight", 78), ("clear", 72), ("poppy", 90),
              ("firework", 78), ("final", 120)]
 CUTS = [0]
 for _n, _d in SHOT_LIST:

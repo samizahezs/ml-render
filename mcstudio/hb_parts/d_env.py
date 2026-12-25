@@ -53,7 +53,7 @@ _mn.links.new(_mtr.outputs[0], _mmx.inputs[1]); _mn.links.new(_me.outputs[0], _m
 _mn.links.new(_mmx.outputs[0], _mn.nodes["Material Output"].inputs[0])
 _md = V((math.sin(R(215)) * -1, math.cos(R(215)) * -1, 0)).normalized()
 moon_disc = sprite("MoonDisc", MOON_MAT, 16.0)
-moon_disc.location = V((3, 0, 0)) + V((-0.62, -0.78, 0)) * 150 + V((0, 0, 82))
+moon_disc.location = V((3.8, -4.3, 0.85)) + V((0.16, 1.0, 1.05)).normalized() * 210   # v4: in the clear shot's sky (north, high), above the cloud layer
 
 # flat Minecraft cloud layer: during rain it covers everything (COVER=1); the halves slide apart when the sky clears
 CLOUD = bpy.data.materials.new("Clouds"); CLOUD.use_nodes = True
@@ -64,8 +64,26 @@ ct = cn_.new("ShaderNodeTexImage"); ct.image = mc._img("environment/clouds.png")
 ctc = cn_.new("ShaderNodeTexCoord"); cmp_ = cn_.new("ShaderNodeMapping"); cmp_.inputs["Scale"].default_value = (0.2, 0.2, 1)
 cl_.new(ctc.outputs["UV"], cmp_.inputs[0]); cl_.new(cmp_.outputs[0], ct.inputs[0])
 COVER = cn_.new("ShaderNodeValue"); COVER.outputs[0].default_value = 1.0
+# v4: the overcast BREAKS UP cell by cell (one random value per 12 m cloud cell, like MC cloud blocks): a cell of the overcast stays
+# while its random value < COVER, so as COVER falls 1 -> 0 the grey sheet crumbles into the blocky clouds.png pattern
+_cell = cn_.new("ShaderNodeVectorMath"); _cell.operation = "MULTIPLY"; _cell.inputs[1].default_value = (256.0, 256.0, 1.0)
+cl_.new(cmp_.outputs[0], _cell.inputs[0])
+_flr = cn_.new("ShaderNodeVectorMath"); _flr.operation = "FLOOR"; cl_.new(_cell.outputs[0], _flr.inputs[0])
+_wn = cn_.new("ShaderNodeTexWhiteNoise"); _wn.noise_dimensions = "3D"; cl_.new(_flr.outputs[0], _wn.inputs["Vector"])
+_lt = cn_.new("ShaderNodeMath"); _lt.operation = "LESS_THAN"; cl_.new(_wn.outputs["Value"], _lt.inputs[0]); cl_.new(COVER.outputs[0], _lt.inputs[1])
+BREAK = cn_.new("ShaderNodeValue"); BREAK.outputs[0].default_value = 0.0          # later: the cloud blocks themselves thin out
+_gt2 = cn_.new("ShaderNodeMath"); _gt2.operation = "GREATER_THAN"; cl_.new(_wn.outputs["Value"], _gt2.inputs[0]); cl_.new(BREAK.outputs[0], _gt2.inputs[1])
+_tb2 = cn_.new("ShaderNodeRGBToBW"); cl_.new(ct.outputs["Color"], _tb2.inputs[0])
+_tk = cn_.new("ShaderNodeMath"); _tk.operation = "MULTIPLY"; cl_.new(_tb2.outputs[0], _tk.inputs[0]); cl_.new(_gt2.outputs[0], _tk.inputs[1])
 cmax = cn_.new("ShaderNodeMath"); cmax.operation = "MAXIMUM"
-cl_.new(ct.outputs["Color"], cmax.inputs[0]); cl_.new(COVER.outputs[0], cmax.inputs[1])
+cl_.new(_tk.outputs[0], cmax.inputs[0]); cl_.new(_lt.outputs[0], cmax.inputs[1])
+CLOUD_EMS = cb.inputs["Emission Strength"]; CLOUD_EMC = cb.inputs["Emission Color"]
+def cloud_light(f, strength, col):
+    CLOUD_EMS.default_value = strength; CLOUD_EMS.keyframe_insert("default_value", frame=f)
+    CLOUD_EMC.default_value = (*mc.srgb(col), 1); CLOUD_EMC.keyframe_insert("default_value", frame=f)
+def break_key(f, v):
+    BREAK.outputs[0].default_value = v; BREAK.outputs[0].keyframe_insert("default_value", frame=f)
+cloud_light(0, 0.16, (0.42, 0.45, 0.55)); break_key(0, 0.0)
 cout = cn_["Material Output"]; ctr = cn_.new("ShaderNodeBsdfTransparent"); cmix = cn_.new("ShaderNodeMixShader")
 cl_.new(cmax.outputs[0], cmix.inputs[0]); cl_.new(ctr.outputs[0], cmix.inputs[1]); cl_.new(cb.outputs[0], cmix.inputs[2])
 cl_.new(cmix.outputs[0], cout.inputs[0])
@@ -252,6 +270,7 @@ SPARK_MAT = flat_mat("Spark", (1.0, 0.85, 0.45), emission=14.0)
 def sparks(f, pos, n=8):
     burst(f, pos, n, SPARK_MAT, spread=0.5, up=0.9, size=0.025, life=8, gravity=4.0, floor=1.0)
 CRUMB_MAT = mc.material(["block/cake_side.png"])
+DRINK_MAT = flat_mat("Drink", (0.55, 0.58, 0.78), emission=1.2)
 EFFECT_MATS = [tex_mat(f"particle/effect_{i}.png", alpha=True, emission=2.0, tint=(0.85, 0.88, 0.95), key=f"eff{i}") for i in range(0, 8, 2)]
 def swirl(f, center, n=14, dur=26, r=0.45, h=2.0):
     nxt = cut_after(f) - 1
@@ -276,7 +295,7 @@ SPARK_SPR = [tex_mat(f"particle/spark_{i}.png", alpha=True, emission=9.0, tint=F
 ROCKET_F = item_obj("RocketFly", "item/firework_rocket.png", 0.024)
 hide(ROCKET_F, 0, True)
 FW_LIGHT = mc.point_light((0, 0, 0), energy=0, color=(1.0, 0.7, 0.6), name="FireworkFlash", size=2.0)
-def firework(f_launch, base, apex, f_burst, n=90):
+def firework(f_launch, base, apex, f_burst, n=90, radius=7.0):
     hide(ROCKET_F, f_launch, False); hide(ROCKET_F, f_burst, True)
     base, apex = V(base), V(apex)
     for k in range(0, f_burst - f_launch + 1):
@@ -297,12 +316,12 @@ def firework(f_launch, base, apex, f_burst, n=90):
         keys = [(f_burst - 1, apex, 0.0)]
         for k in range(0, 46, 3):
             t = k / 30
-            p = apex + d * (7.0 * (1 - math.exp(-t * 3.2))) + V((0, 0, -1.6 * t * t))
+            p = apex + d * (radius * (1 - math.exp(-t * 3.2))) + V((0, 0, -1.6 * t * t))
             keys.append((f_burst + k, p, (1.0 - k / 50) * (0.7 + 0.5 * ((i + k) % 2))))
         keys.append((f_burst + 48, keys[-1][1], 0.0))
         sprite_path(o, keys)
     FW_LIGHT.location = apex
     c_ = cut_after(f_burst)                     # the flash must die at the cut (v1 lit the final's first frames like daylight)
     for ff, e in ((f_burst - 1, 0), (f_burst, 60000), (f_burst + 5, 22000), (min(f_burst + 13, c_ - 1), 3000), (c_ - 1, 1500), (c_, 0)):
-        lkey(FW_LIGHT, ff, e)
+        lkey(FW_LIGHT, ff, e * (apex.z / 13.5) ** 2)       # v4: lower burst -> same light on the party
     EVENTS.append((f_burst, "fw_blast", None))
