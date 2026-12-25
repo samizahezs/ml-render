@@ -330,13 +330,14 @@ def socket(rig, part, name, loc_px, rot):
 def show_item(o, f0, f1):
     hide(o, f0, False); hide(o, f1 + 1, True)
 _root = {}
+ZLIFT = {"Herobrine": 0.018, "Entity303": 0.018}
 def root(rig, f, loc=None, yaw=None, pitch=None, roll=None):
     st = _root.setdefault(rig.name, {"loc": V((0, 0, 0)), "yaw": 0.0, "pitch": 0.0, "roll": 0.0})
     if loc is not None: st["loc"] = V(loc)
     if yaw is not None: st["yaw"] = yaw
     if pitch is not None: st["pitch"] = pitch
     if roll is not None: st["roll"] = roll
-    rig.root.location = st["loc"]; rig.root.keyframe_insert("location", frame=f)
+    rig.root.location = st["loc"] + V((0, 0, ZLIFT.get(rig.name, 0.0))); rig.root.keyframe_insert("location", frame=f)
     rig.root.rotation_euler = (R(st["pitch"]), R(st["roll"]), R(st["yaw"])); rig.root.keyframe_insert("rotation_euler", frame=f)
 def where(rig):
     return V(_root[rig.name]["loc"])
@@ -889,8 +890,8 @@ def solve_arm(root_loc, yaw, rots, target, arm="arm_r", px=HAND_PX, rx_rng=(-150
     return (round(best[1], 2), ry, round(best[2], 2)), best[0]
 
 # ================================================================== aura particles (cube spirals) + ground cracks + shockwave ring
-AURA_W = flat_mat("AuraWhite", (0.78, 0.95, 1.0), emission=9.0)
-AURA_R = flat_mat("AuraRed", (1.0, 0.12, 0.1), emission=9.0)
+AURA_W = flat_mat("AuraWhite", (0.78, 0.95, 1.0), emission=5.0)
+AURA_R = flat_mat("AuraRed", (1.0, 0.12, 0.1), emission=4.5)
 def aura(rig, f0, f1, mat, n=16, r=0.55, h=2.3, period=40, size=0.07, fade_from=None, seed=1):
     """cube particles rising in a helix around the rig (parented to its root): scale 0 outside [f0, f1]."""
     rnd = random.Random(seed)
@@ -927,8 +928,8 @@ def crack_mat(name, col, strength):
     except Exception:
         pass
     return m, b.inputs["Emission Strength"]
-CRACK_W, CRACK_W_EM = crack_mat("CrackWhite", (0.75, 0.95, 1.0), 5.0)
-CRACK_R, CRACK_R_EM = crack_mat("CrackRed", (1.0, 0.13, 0.1), 6.0)
+CRACK_W, CRACK_W_EM = crack_mat("CrackWhite", (0.75, 0.95, 1.0), 3.5)
+CRACK_R, CRACK_R_EM = crack_mat("CrackRed", (1.0, 0.13, 0.1), 3.5)
 CRACK_D, CRACK_D_EM = crack_mat("CrackDark", (1.0, 0.13, 0.1), 0.0)       # unlit (plain) cracks on the doomed cell
 def crack_tile(name, x, y, z, mat, rot=0, size=1.0, parent=None):
     o = plane(name, -size / 2, -size / 2, size / 2, size / 2, 0.0, mat)
@@ -1153,17 +1154,17 @@ B_PLAY = V((2.7, 0.5, 0.0))
 B_EDGE0 = V((2.05, -1.95, 0.0))         # on the gravel cell B3 (2,-2), the cobble rim B1 (3,-2) behind it, lava beyond
 B_TEETER = V((2.36, -1.95, 0.0))        # heels at the new edge (x 2.5) once the rim is gone
 B_SAFE = V((1.35, -1.9, 0.0))           # cell (1,-2): pulled clear before B3 drops
-B_GIFT = V((1.28, -1.42, 0.0))           # cell (1,-1): it steps up to him to give the poppy
+B_GIFT = V((0.98, -1.32, 0.0))           # cell (1,-1): it steps up to him to give the poppy
 KP = V((1.95, -1.15, 0.0))              # Herobrine kneels on cell (2,-1) (knees + shins behind him, away from the edge)
 RUN_END = V((1.72, -0.62, 0.0))
 E_STOP = V((-1.2, 2.4, 0.0)); E_BACK = V((-1.75, 3.05, 0.0))
 HS = V((1.5, -0.7, 0.0))                # Herobrine standing spot after the rescue
-G0 = V((9.3, -2.6, 0.0)); G1 = V((8.6, 1.4, 0.0)); G2 = V((6.3, 1.7, 0.0)); G3 = V((3.0, 0.95, 0.0)); G4 = V((2.55, 1.4, 0.0))
-DOOR_H1_OUT = V((-6.08, 9.55, 0.0)); DOOR_H1_IN = V((-6.08, 12.35, 0.0))
+G0 = V((9.3, -2.6, 0.0)); G1 = V((8.6, 1.4, 0.0)); G2 = V((6.3, 1.7, 0.0)); G3 = V((3.2, 1.25, 0.0)); G4 = V((2.85, 1.75, 0.0))
+DOOR_H1_OUT = V((-6.10, 9.55, 0.0)); DOOR_H1_IN = V((-6.10, 12.35, 0.0))
 WPT1 = V((-5.6, 4.6, 0.0)); WPT2 = V((-4.6, -0.4, 0.0))
-VA_T = V((0.35, 0.55, 0.0)); VB_T = V((2.25, 0.35, 0.0)); VC_T = V((-0.35, -0.9, 0.0))
-KNEEL = {"leg_l": (80, 0, 6), "leg_r": (80, 0, -6)}       # MC rigid legs: kneeling = legs back, hips low
-KNEEL_DZ = -0.47
+VA_T = V((3.9, 0.55, 0.0)); VB_T = V((2.2, 0.4, 0.0)); VC_T = V((1.3, 1.0, 0.0))
+KNEEL = {"leg_l": (64, 0, 6), "leg_r": (64, 0, -6)}       # MC rigid legs: kneeling = legs angled back, hips low (head stays above the baby's)
+KNEEL_DZ = -0.30
 def pose(rig, f, **kw):
     rig.key(f, **kw)
 def look(rig, f, tgt, hz=None, extra=(0, 0, 0), base_yaw=None, frm=None):
@@ -1178,7 +1179,7 @@ BABY_HEAD_PLAY = B_PLAY + V((0, 0, 0.8))
 
 # ---- items: the poppy (baby's arms socket, then Herobrine's right hand)
 B_POP_S = socket(baby, "arms", "BabyPoppySock", (0.0, -3.6, -2.6), (43, 0, 0))
-POPPY_B = item_obj("PoppyBaby", "block/poppy.png", 0.03, grip=(7.5, 14.0)); POPPY_B.parent = B_POP_S
+POPPY_B = item_obj("PoppyBaby", "block/poppy.png", 0.036, grip=(7.5, 14.0)); POPPY_B.parent = B_POP_S
 H_POP_S = socket(hero, "arm_r", "HeroPoppySock", (-1, -0.5, -10.5), (90, 0, 0))
 POPPY_H = item_obj("PoppyHero", "block/poppy.png", 0.022, grip=(7.5, 14.0)); POPPY_H.parent = H_POP_S
 ATTACHED["Baby"] = [POPPY_B]; ATTACHED["Herobrine"] = [POPPY_H]
@@ -1198,7 +1199,7 @@ hide(POPPY_B, 0, False); hide(POPPY_H, 0, True)
 face(hero, 0, "stern"); face(ent, 0, None)
 eyes(hero, 0, 7.0); eyes(ent, 0, 6.0)
 E_FADE.outputs[0].default_value = 1.0; E_FADE.outputs[0].keyframe_insert("default_value", frame=0)
-for m_, s_, v_ in ((CRACK_W, CRACK_W_EM, 5.0), (CRACK_R, CRACK_R_EM, 6.0)):
+for m_, s_, v_ in ((CRACK_W, CRACK_W_EM, 3.5), (CRACK_R, CRACK_R_EM, 3.5)):
     s_.default_value = v_; s_.keyframe_insert("default_value", frame=0)
 sun_key(0, 3.6, (1.0, 0.8, 0.56)); grade(0, (0.98, 1.0, 1.05))
 baby.key(0, arms=(-43, 0, 0))
@@ -1211,7 +1212,7 @@ smoke(f + 3, HP0 + V((0, 0, 0.2)), n=6, size=0.5); smoke(f + 5, HP0 + V((0.4, 0.
 burst(f + 2, HP0 + V((0, 0, 0.3)), 14, AURA_W, spread=2.0, up=3.0, size=0.08, life=14, seed=4)
 shake(f + 2, 4, 0.05)
 pose(hero, f, head=(-4, 0, 0))
-A1, L1 = fcam(HP0 + V((0, 0, 1.3)), 252, 4.2, 20, dz=-0.7)
+A1, L1 = fcam(HP0 + V((0, 0, 1.25)), 252, 4.8, 20, dz=-0.65)
 shot("bolt_h", A1, L1 + V((0, 0, 0.6)), *push(A1, L1 + V((0, 0, 0.6)), 0.05), lens0=20)
 cam_fill("bolt_h", A1 + V((0, 0, 0.5)), 60)
 
@@ -1223,14 +1224,14 @@ smoke(f + 3, EP0 + V((0, 0, 0.2)), n=6, size=0.5); smoke(f + 5, EP0 + V((-0.4, -
 burst(f + 2, EP0 + V((0, 0, 0.3)), 14, AURA_R, spread=2.0, up=3.0, size=0.08, life=14, seed=8)
 shake(f + 2, 4, 0.05)
 pose(ent, f, head=(-4, 0, 0))
-A2, L2 = fcam(EP0 + V((0, 0, 1.3)), 72, 4.2, 20, dz=-0.7)
+A2, L2 = fcam(EP0 + V((0, 0, 1.25)), 72, 4.8, 20, dz=-0.65)
 shot("bolt_e", A2, L2 + V((0, 0, 0.6)), *push(A2, L2 + V((0, 0, 0.6)), 0.05), lens0=20)
 cam_fill("bolt_e", A2 + V((0, 0, 0.5)), 60)
 eyes(hero, S("axis"), 5.0); eyes(ent, S("axis"), 4.5)
 
 # ---------------- 3 AXIS (1.5 s): high behind Herobrine's right shoulder down the axis: 303 far, the baby with its poppy, lava pool
 f = S("axis")
-AXA = V((-1.35, 10.6, 3.5)); AXL = V((1.3, -2.2, 0.4))
+AXA = V((-2.3, 11.5, 4.2)); AXL = V((0.9, -1.4, 0.4))
 shot("axis", AXA, AXL, *push(AXA, AXL, 0.06), lens0=26)
 cam_fill("axis", HP0 + V((-1.5, 1.5, 2.0)), 80)
 look(baby, f, HERO_HEAD, frm=B_PLAY); look(baby, f + 16, ENT_HEAD, frm=B_PLAY); look(baby, f + 34, HERO_HEAD, frm=B_PLAY)
@@ -1240,7 +1241,7 @@ EVENTS.append((f + 10, "hmm", {"rig": "VillagerA"}))
 # the villagers flee into H1 (the baby's home); the door shuts after the last one
 def flee(r_, p0, f0, f_door, f_in):
     walk(r_, f0, f_door, p0, DOOR_H1_OUT, period=10, amp=40, arms=False, lean=6)
-    okey(r_["arms"], f_door - 2, scale=(1, 1, 1)); okey(r_["arms"], f_door + 2, scale=(0.82, 1, 1))
+    okey(r_["arms"], f_door - 6, scale=(1, 1, 1)); okey(r_["arms"], f_door - 2, scale=(0.7, 1, 1))
     walk(r_, f_door, f_in, DOOR_H1_OUT, DOOR_H1_IN, yaw=180, period=10, amp=36, arms=False, lean=4)
     hide(r_, f_in + 1, True)
 flee(vA, VA0, f + 20, S("flee") + 13, S("flee") + 25)
@@ -1252,14 +1253,14 @@ EVENTS.append((f + 22, "hmm_scared", {"rig": "VillagerB"}))
 
 # ---------------- 4 FLEE (1.4 s): they run into H1, the 2-tall oak door slams
 f = S("flee")
-FLA, FLL = V((-1.3, 2.2, 1.55)), V((-6.0, 9.6, 1.0))
+FLA, FLL = V((-2.7, 5.4, 1.45)), V((-6.0, 9.4, 1.0))
 shot("flee", FLA, FLL, FLA + V((-0.1, 0.12, 0)), FLL, lens0=20)
 cam_fill("flee", V((-3.5, 6.5, 2.5)), 0)
 
 # ---------------- 5 ALONE (1.1 s): the baby alone in the middle, poppy at its chest, looks from 303 to Herobrine
 f = S("alone")
 look(baby, f, ENT_HEAD, frm=B_PLAY); look(baby, f + 12, ENT_HEAD, frm=B_PLAY); look(baby, f + 24, HERO_HEAD, frm=B_PLAY)
-BAA, BAL = fcam(B_PLAY + V((0, 0, 0.62)), 196, 1.55, 24, dz=0.75)
+BAA, BAL = fcam(B_PLAY + V((0, 0, 0.8)), 196, 1.5, 30, dz=0.55)
 shot("alone", BAA, BAL, *push(BAA, BAL, 0.06), lens0=24)
 cam_fill("alone", BAA + V((0, 0, 0.4)), 30)
 EVENTS.append((f + 6, "baby_hmm", None))
@@ -1272,7 +1273,7 @@ eyes(hero, f + 8, 4.0); eyes(hero, f + 14, 6.5); eyes(hero, f + 22, 4.0)
 aura(hero, f + 8, S("h_drops") + 30, AURA_W, seed=11, fade_from=S("h_drops") + 8)
 crack_patch(HP0.x, HP0.y, f + 10, CRACK_W, seed=1)
 EVENTS.append((f + 8, "power_up", {"who": "hero"}))
-HAA, HAL = fcam(HP0 + V((0, 0, 1.25)), 250, 2.5, 22, dz=-0.35)
+HAA, HAL = fcam(HP0 + V((0, 0, 1.45)), 250, 2.7, 24, dz=-0.35)
 shot("h_aura", HAA, HAL, *push(HAA, HAL, 0.1), lens0=22)
 cam_fill("h_aura", HAA + V((0, 0, 0.6)), 40)
 
@@ -1286,7 +1287,7 @@ aura(ent, f + 8, S("e_fade") + 30, AURA_R, seed=12, fade_from=S("e_fade") + 12)
 crack_patch(EP0.x, EP0.y, f + 10, CRACK_R, seed=2)
 EVENTS.append((f + 8, "power_up", {"who": "ent"}))
 pose(ent, f + 30, head=(4, 0, 10)); pose(ent, E("e_aura"), head=(4, 0, 10))
-EAA, EAL = fcam(EP0 + V((0, 0, 1.25)), 70, 2.5, 22, dz=-0.35)
+EAA, EAL = fcam(EP0 + V((0, 0, 1.45)), 70, 2.7, 24, dz=-0.35)
 shot("e_aura", EAA, EAL, *push(EAA, EAL, 0.1), lens0=22)
 cam_fill("e_aura", EAA + V((0, 0, 0.6)), 40)
 
@@ -1297,7 +1298,7 @@ for k_, yy in enumerate(range(4, 2, -1)):
 for yy in range(5, 7):
     pass
 EVENTS.append((f + 6, "crackle", {"n": 6}))
-CRA, CRL = V((0.9, -3.6, 15.5)), V((0.9, 0.2, 0.0))
+CRA, CRL = V((0.9, -3.2, 15.0)), V((0.9, 0.2, 0.0))
 shot("cracks", CRA, CRL, lens0=24)
 cam_fill("cracks", V((0, 0, 0)) + V((0, 0, -50)), 0)
 # the baby starts for home (north-west)
@@ -1334,7 +1335,7 @@ for o_, dz_ in ((RING_W, 0.06), (RING_R, 0.08)):
         okey(o_, f + 2 + k_, loc=(0, 0, dz_), scale=(0.3 + k_ * 0.75, 0.3 + k_ * 0.75, 1.0))
 shake(f + 2, 5, 0.06)
 EVENTS.append((f + 2, "clash", None))
-CLA, CLL = V((-1.25, -10.9, 1.25)), V((0.8, 0.2, 0.7))
+CLA, CLL = V((-3.6, -4.4, 2.3)), V((0.7, -0.5, 0.4))
 shot("clash", CLA, CLL, CLA + V((0.05, 0.25, 0)), CLL, lens0=20)
 cam_fill("clash", V((-1.0, -8.5, 2.2)), 60)
 look(baby, f + 24, V((0, 0, 0.5)), frm=B_EDGE0, base_yaw=270)
@@ -1349,7 +1350,7 @@ crack_at(3, -1, f + 15, CRACK_R, z=0.004, parent=BREAK_OB["B2"], seed=1)
 EVENTS.append((f + 3, "crackle", {"n": 4}))
 look(baby, f, V((0, 0, 0.5)), frm=B_EDGE0, base_yaw=270)
 pose(baby, f + 10, head=(38, 0, 0)); pose(baby, f + 24, head=(34, 0, 8)); pose(baby, E("reach"), head=(10, 0, 30))
-RCA, RCL = V((-0.85, 0.35, 0.85)), V((2.2, -1.75, 0.35))
+RCA, RCL = V((0.05, -0.35, 0.95)), V((2.6, -1.6, 0.45))
 shot("reach", RCA, RCL, *push(RCA, RCL, 0.05), lens0=24)
 cam_fill("reach", V((0.3, -0.6, 1.3)), 40)
 
@@ -1383,7 +1384,7 @@ wobble(F_BRK + 12, S("rescue") + 18)
 pose(baby, F_BRK + 16, head=(30, 0, 70)); pose(baby, F_BRK + 26, head=(36, 0, 72)); pose(baby, E("collapse"), head=(20, 0, 50))
 crack_at(2, -2, F_BRK + 14, CRACK_D, z=0.008, parent=BREAK_OB["B3"], seed=3, layers=1)
 EVENTS.append((F_BRK + 20, "lava_pop", None))
-COA, COL = V((-0.9, 1.95, 2.7)), V((4.2, -2.3, 0.0))
+COA, COL = V((-0.6, 0.9, 1.9)), V((3.2, -2.1, 0.3))
 shot("collapse", COA, COL, *push(COA, COL, 0.04), lens0=20)
 cam_fill("collapse", V((0.6, 0.4, 2.0)), 50)
 # the golem (across the lava) starts around the pool: too slow, and villagers' path-finding avoids lava
@@ -1402,7 +1403,7 @@ for k_ in range(3):
     burst(f + 4 + 9 * k_, V((3.0 + 0.3 * k_, -1.6 - 0.25 * k_, LAVA_Z + 0.05)), 5, flat_mat("LavaPop%d" % k_, (1.0, 0.55, 0.12), emission=8.0),
           spread=0.4, up=2.2, size=0.05, life=12, gravity=9.0, floor=LAVA_Z, seed=50 + k_)
     EVENTS.append((f + 4 + 9 * k_, "lava_pop", None))
-DGA, DGL = fcam(B_TEETER + V((0, 0, 0.62)), 196, 1.5, 24, dz=0.22)
+DGA, DGL = fcam(B_TEETER + V((0, 0, 0.8)), 196, 1.55, 30, dz=0.2)
 shot("danger", DGA, DGL, *push(DGA, DGL, 0.05), lens0=24)
 cam_fill("danger", DGA + V((0, 0, 0.5)), 25)
 
@@ -1411,7 +1412,7 @@ f = S("h_sees")
 pose(hero, f, head=(6, 0, 0), arm_r=(-8, 18, 0), arm_l=(-8, -18, 0))
 look(hero, f + 6, B_TEETER + V((0, 0, 0.6)))
 face(hero, f + 12, "worry")
-HSA, HSL = fcam(HP0 + V((0, 0, 1.55)), 248, 1.45, 24, dz=-0.1)
+HSA, HSL = fcam(HP0 + V((0, 0, 1.62)), 248, 1.6, 35, dz=-0.05)
 shot("h_sees", HSA, HSL, lens0=24)
 cam_fill("h_sees", HSA + V((0, 0, 0.5)), 35)
 
@@ -1420,16 +1421,16 @@ f = S("e_sees")
 look(ent, f + 4, B_TEETER + V((0, 0, 0.6)))
 face(ent, f + 4, "smirk")
 pose(ent, f + 20, head=(4, 0, 0))
-ESA, ESL = fcam(EP0 + V((0, 0, 1.55)), 40, 1.45, 24, dz=-0.1)
+ESA, ESL = fcam(EP0 + V((0, 0, 1.62)), 40, 1.6, 35, dz=-0.05)
 shot("e_sees", ESA, ESL, lens0=24)
 cam_fill("e_sees", ESA + V((0, 0, 0.5)), 35)
 
 # ---------------- 16 E_WALKS (1.8 s): 303 walks on toward Herobrine, past the teetering baby, head forward
 f = S("e_walks")
 pose(ent, f, arm_r=(-8, 18, 0), arm_l=(-8, -18, 0))
-walk(ent, f + 2, f + 96, EP0, E_STOP, period=16, amp=30, lean=3, head=(2, 0, 0))
-pose(ent, f + 98, arm_r=(0, 0, 0), arm_l=(0, 0, 0), head=(0, 0, 0))
-EWA, EWL = V((2.95, -3.35, 0.85)), V((0.55, -0.55, 0.85))
+walk(ent, f - 4, f + 84, EP0, E_STOP, period=14, amp=32, lean=3, head=(2, 0, 0))
+pose(ent, f + 86, arm_r=(0, 0, 0), arm_l=(0, 0, 0), head=(0, 0, 0))
+EWA, EWL = V((5.2, -2.9, 1.15)), V((0.4, -1.2, 0.95))
 shot("e_walks", EWA, EWL, lens0=22)
 cam_fill("e_walks", V((2.2, -2.6, 1.3)), 30)
 
@@ -1438,13 +1439,13 @@ f = S("h_drops")
 face(hero, f + 6, "soft")
 eyes(hero, f + 6, 4.0); eyes(hero, f + 18, 2.2)
 pose(hero, f + 8, arm_r=(-8, 18, 0), arm_l=(-8, -18, 0)); pose(hero, f + 20, arm_r=(0, 0, 0), arm_l=(0, 0, 0))
-CRACK_W_EM.default_value = 5.0; CRACK_W_EM.keyframe_insert("default_value", frame=f + 8)
+CRACK_W_EM.default_value = 3.5; CRACK_W_EM.keyframe_insert("default_value", frame=f + 8)
 CRACK_W_EM.default_value = 0.0; CRACK_W_EM.keyframe_insert("default_value", frame=f + 22)
 EVENTS.append((f + 8, "power_off", {"who": "hero"}))
 sun_key(f, 3.6, (1.0, 0.8, 0.56)); sun_key(f + 30, 3.8, (1.0, 0.72, 0.45))
 grade(f, (0.98, 1.0, 1.05)); grade(f + 20, (1.05, 1.0, 0.94))
 look(hero, f, B_TEETER + V((0, 0, 0.6))); pose(hero, f + 34, head=(10, 0, 6)); pose(hero, E("h_drops") - 2, body=(10, 0, 0))
-HDA, HDL = fcam(HP0 + V((0, 0, 1.3)), 247, 2.2, 22, dz=-0.3)
+HDA, HDL = fcam(HP0 + V((0, 0, 1.5)), 247, 2.3, 26, dz=-0.3)
 shot("h_drops", HDA, HDL, *push(HDA, HDL, 0.08), lens0=22)
 cam_fill("h_drops", HDA + V((0, 0, 0.6)), 35)
 
@@ -1454,14 +1455,14 @@ RUN_F1 = S("rescue") + 6
 walk(hero, f, RUN_F1, HP0, RUN_END, period=12, amp=48, bob=0.06, lean=14, arm_amp=1.0)
 EVENTS.append((f + 2, "sprint", None))
 look(ent, f, HERO_HEAD); pose(ent, f + 14, head=(0, 0, -30)); pose(ent, E("h_run"), head=(0, 0, -62))
-RNA, RNL = V((-5.6, 2.2, 1.45)), V((0.5, 3.0, 1.0))
-RNA2, RNL2 = V((-5.3, 1.2, 1.45)), V((1.1, -0.2, 0.9))
+RNA, RNL = V((-4.6, 0.4, 1.35)), V((0.4, 3.2, 1.0))
+RNA2, RNL2 = V((-4.4, -0.2, 1.35)), V((1.3, -0.6, 0.8))
 shot("h_run", RNA, RNL, RNA2, RNL2, lens0=22)
 cam_fill("h_run", V((-4.0, 2.0, 2.2)), 30)
 
 # ---------------- 19 RESCUE (1.8 s): he drops to a knee at the edge (sneak: no falling), grabs the baby, pulls it back - B3 falls in
 f = S("rescue")
-YAW_K = yaw_to(KP, B_TEETER) + 10; YAW_P = YAW_K - 35
+YAW_K = yaw_to(KP, B_TEETER) + 20; YAW_P = YAW_K - 40
 root(hero, RUN_F1 + 1, loc=RUN_END.lerp(KP, 0.5) + V((0, 0, KNEEL_DZ * 0.5)), yaw=near(yaw_of(hero), YAW_K))
 root(hero, RUN_F1 + 5, loc=KP + V((0, 0, KNEEL_DZ)), yaw=near(yaw_of(hero), YAW_K))
 K_REST = dict(KNEEL, body=(20, 0, 0), arm_l=(-14, 0, 0), arm_r=(-30, 0, 0))
@@ -1471,7 +1472,7 @@ EVENTS.append((RUN_F1 + 5, "kneel", None))
 KROOT = KP + V((0, 0, KNEEL_DZ))
 F_GRAB = f + 18; F_PULL = f + 30
 def grab_pt(bp):
-    return V(bp) + V((-0.03, 0.17, 0.55))
+    return V(bp) + V((-0.03, 0.29, 0.6))
 _rots = {"body": (20, 0, 0)}
 A_GRAB, _err = solve_arm(KROOT, YAW_K, _rots, grab_pt(B_TEETER), rz_rng=(-90, 90))
 print("SOLVE grab", A_GRAB, round(_err, 3))
@@ -1486,7 +1487,7 @@ for ff in range(F_GRAB, F_PULL + 1, 2):
     ar = tuple(A_GRAB[i] * (1 - u) + A_PULL[i] * u for i in range(3)); bd = 20 * (1 - u) + 10 * u; yw_ = YAW_K * (1 - u) + YAW_P * u
     pose(hero, ff, arm_r=ar, body=(bd, 0, 0)); root(hero, ff, loc=KROOT, yaw=yw_)
     hp_ = hand_r(KROOT, yw_, {"body": (bd, 0, 0), "arm_r": ar})
-    bp_ = hp_ - V((-0.03, 0.17, 0.55)); bp_.z = 0.04 * math.sin(u * math.pi)
+    bp_ = hp_ - V((-0.03, 0.29, 0.6)); bp_.z = 0.04 * math.sin(u * math.pi)
     root(baby, ff, loc=bp_, yaw=270 if u < 0.5 else 270)
     pose(baby, ff, body=(-18 * (1 - u), 0, 0), arms=(-58 * (1 - u) - 43 * u, 0, 0))
 root(baby, F_PULL + 4, loc=V((B_SAFE.x, B_SAFE.y, 0.0)), yaw=yaw_to(B_SAFE, KP))
@@ -1496,8 +1497,8 @@ crumble("B3", F_PULL + 6, seed=43)
 for o_ in (LAVA_OB[(2, -2)],):
     pass
 pose(hero, F_PULL + 10, arm_r=(-24, 0, 0), body=(14, 0, 0)); look(hero, F_PULL + 8, B_SAFE + V((0, 0, 0.7)), base_yaw=YAW_P, frm=KP)
-RSC = (KP + B_TEETER) * 0.5 + V((0, 0, 0.55))
-RSA, RSL = fcam(RSC, 208, 2.5, 24, dz=0.45)
+RSC = V((1.85, -1.65, 0.85))
+RSA, RSL = fcam(RSC, 225, 3.2, 24, dz=0.6)
 shot("rescue", RSA, RSL, *push(RSA, RSL, 0.04), lens0=24)
 cam_fill("rescue", RSA + V((0, 0, 0.5)), 40)
 
@@ -1510,7 +1511,7 @@ look(ent, f + 8, KP + V((0, 0, 0.9)), base_yaw=125, frm=E_STOP)
 face(ent, f + 8, "confused")
 eyes(ent, f + 10, 3.0); eyes(ent, f + 13, 4.5); eyes(ent, f + 16, 3.2); eyes(ent, f + 20, 4.2)
 EVENTS.append((f + 10, "crackle_stutter", None))
-EBA, EBL = fcam(E_STOP + V((0, 0, 1.55)), 330, 1.5, 24, dz=-0.05)
+EBA, EBL = fcam(E_STOP + V((0, 0, 1.62)), 330, 1.6, 35, dz=-0.05)
 shot("e_back", EBA, EBL, lens0=24)
 cam_fill("e_back", EBA + V((0, 0, 0.5)), 35)
 
@@ -1521,7 +1522,7 @@ WIN_C = V((12.78, 1.0, 1.55))
 look(vW, f, V((2.0, -1.4, 0.9))); pose(vW, f + 14, head=(4, 0, -8)); pose(vW, f + 24, head=(6, 0, 12))
 EVENTS.append((f + 12, "hmm", {"rig": "VillagerW"}))
 WNA = V((2.4, -0.6, 1.75))
-shot("window", WNA, WIN_C + V((0, 0, 0.05)), WNA + V((0.15, 0.03, 0)), WIN_C + V((0, 0, 0.05)), lens0=100)
+shot("window", WNA, V((12.2, 1.0, 1.6)), WNA + V((0.15, 0.03, 0)), V((12.2, 1.0, 1.6)), lens0=110)
 key_light("window", V((10.0, 1.0, 1.75)), WIN_C, 220, (1.0, 0.85, 0.65), size=40)
 cam_fill("window", V((11.2, 1.0, 1.4)), 0)
 hide(vW, E("window") + 1, True)
@@ -1540,7 +1541,7 @@ EVENTS.append((F_OFFER + 6, "baby_hmm", None))
 POP_PT = fk("villager", B_GIFT, yaw_to(B_GIFT, KP), {"arms": (-82, 0, 0)}, "arms", (0.0, -3.6, -2.6), scale=0.5)
 _best = None
 for _ln in range(0, 41, 4):
-    _a, _e = solve_arm(KROOT, YAW_G, {"body": (_ln, 0, 0)}, POP_PT + V((0, 0, -0.05)), rz_rng=(-90, 90))
+    _a, _e = solve_arm(KROOT, YAW_G, {"body": (_ln, 0, 0)}, POP_PT + V((0, 0, 0.05)) + (KP - B_GIFT).normalized() * 0.05, rz_rng=(-90, 90))
     if _best is None or _e < _best[1] - 0.004:
         _best = (_a, _e, _ln)
 A_TAKE, _err3, LEAN_TAKE = _best
@@ -1561,15 +1562,18 @@ EVENTS.append((F_TAKE + 4, "baby_yes", None))
 for q, pp in enumerate((-14, 4, -12, 2)):
     pose(baby, F_TAKE + 14 + 4 * q, head=(pp, 0, 0))
 face(hero, F_TAKE + 8, "smile"); look(hero, F_TAKE + 14, B_GIFT + V((0, 0, 0.75)), base_yaw=YAW_G, frm=KP)
-GMID = (KP + B_GIFT) * 0.5 + V((0, 0, 0.55))
-GFA, GFL = fcam(GMID, 135, 2.3, 24, dz=0.35)
+GMID = (KP + B_GIFT) * 0.5 + V((0, 0, 0.85))
+GFA, GFL = fcam(GMID, 112, 2.8, 26, dz=0.4)
 shot("gift", GFA, GFL, *push(GFA, GFL, 0.06), lens0=24)
 cam_fill("gift", GFA + V((0, 0, 0.6)), 35)
 
 # ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile
 f = S("h_smile")
+B_AFTER = V((0.72, -1.55, 0.0))
+walk(baby, f + 6, f + 18, B_GIFT, B_AFTER, period=10, amp=24, arms=False, sound=False)
+root(baby, f + 20, loc=B_AFTER, yaw=yaw_to(B_AFTER, KP))
 look(hero, f, KP + V((0.25, -0.35, 0.75)), base_yaw=YAW_G, frm=KP); look(hero, f + 16, B_GIFT + V((0, 0, 0.75)), base_yaw=YAW_G, frm=KP)
-HMA, HML = fcam(KP + V((0, 0, 1.25)), 232, 1.5, 24, dz=0.1)
+HMA, HML = fcam(KP + V((0, 0, 1.25)), 215, 1.5, 35, dz=0.05)
 shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=24)
 cam_fill("h_smile", HMA + V((0, 0, 0.5)), 30)
 walk(golem, f + 15, S("golem") + 36, G2, G3, period=30, amp=22, bob=0.03, lean=3, arm_amp=0.5)
@@ -1580,18 +1584,18 @@ door("H1", f + 4, True, dur=5)
 def step_out(r_, f0, p_last, hold_to):
     hide(r_, f0, False); rest(r_, f0)
     snap(r_, f0, loc=DOOR_H1_IN, yaw=0)
-    okey(r_["arms"], f0, scale=(0.82, 1, 1))
+    okey(r_["arms"], f0, scale=(0.7, 1, 1))
     walk(r_, f0 + 1, f0 + 16, DOOR_H1_IN, DOOR_H1_OUT, yaw=0, period=14, amp=26, arms=False)
-    okey(r_["arms"], f0 + 18, scale=(1, 1, 1))
-    walk(r_, f0 + 16, f0 + 40, DOOR_H1_OUT, WPT1, period=14, amp=26, arms=False)
+    okey(r_["arms"], f0 + 20, scale=(1, 1, 1))
+    walk(r_, f0 + 16, f0 + 52, DOOR_H1_OUT, WPT1, period=12, amp=34, arms=False)
 for r_, f0 in ((vA, f + 8), (vB, f + 18), (vC, f + 28)):
     step_out(r_, f0, None, None)
 door("H5", f + 20, True, dur=5)
-hide(vW, f + 20, False); snap(vW, f + 20, loc=(12.6, 3.08, 0), yaw=270)
-okey(vW["arms"], f + 20, scale=(0.82, 1, 1))
-walk(vW, f + 24, f + 44, V((12.6, 3.08, 0)), V((10.3, 3.08, 0)), yaw=270, period=14, amp=26, arms=False)
-okey(vW["arms"], f + 46, scale=(1, 1, 1))
-walk(vW, f + 46, S("final") - 10, V((10.3, 3.08, 0)), V((5.6, 2.6, 0)), period=16, amp=24, arms=False)
+hide(vW, f + 20, False); snap(vW, f + 20, loc=(12.6, 3.12, 0), yaw=270); rest(vW, f + 20)
+okey(vW["arms"], f + 19, scale=(1, 1, 1)); okey(vW["arms"], f + 20, scale=(0.7, 1, 1))
+walk(vW, f + 24, f + 44, V((12.6, 3.12, 0)), V((10.3, 3.12, 0)), yaw=270, period=14, amp=26, arms=False)
+okey(vW["arms"], f + 48, scale=(1, 1, 1))
+walk(vW, f + 46, S("final") - 10, V((10.3, 3.12, 0)), V((6.4, 3.4, 0)), period=16, amp=24, arms=False)
 DRA, DRL = V((-1.6, 3.3, 1.55)), V((-6.0, 9.4, 1.2))
 shot("doors", DRA, DRL, DRA + V((-0.1, 0.15, 0)), DRL, lens0=20)
 cam_fill("doors", V((-3.6, 6.4, 2.4)), 0)
@@ -1614,19 +1618,19 @@ root(golem, S("golem") + 36, loc=G3, yaw=near(yaw_of(golem), yaw_to(G3, E_STOP))
 shake(S("golem") + 36, 2, 0.03)
 EVENTS.append((S("golem") + 36, "golem_plant", None))
 look(golem, S("golem") + 40, E_STOP + V((0, 0, 1.6)), base_yaw=near(yaw_of(golem), yaw_to(G3, E_STOP)), frm=G3)
-GOA, GOL = V((-1.7, 1.0, 0.95)), V((2.1, -0.05, 1.45))
+GOA, GOL = V((-1.9, -1.9, 1.0)), V((2.0, 0.2, 1.3))
 shot("golem", GOA, GOL, GOA + V((0, 0, 0.3)), GOL, lens0=22)
 cam_fill("golem", V((-0.8, 0.5, 1.8)), 40)
 
 # ---------------- 26 GATHER (1.2 s): the villagers walk PAST 303 (>= 2 m, heads forward) and gather around Herobrine and the baby
 f = S("gather")
-for r_, t_, f0 in ((vA, VA_T, S("doors") + 48), (vB, VB_T, S("doors") + 58), (vC, VC_T, S("doors") + 68)):
-    walk(r_, f0, f0 + 22, WPT1, WPT2, period=14, amp=26, arms=False)
-    walk(r_, f0 + 22, f0 + 64, WPT2, t_, period=14, amp=26, arms=False, head=(0, 0, 0))
-    root(r_, f0 + 70, loc=t_, yaw=near(yaw_of(r_), yaw_to(t_, HS)))
-    look(r_, f0 + 74, HS + V((0, 0, 1.6)), frm=t_, base_yaw=near(yaw_of(r_), yaw_to(t_, HS)))
-GAA, GAL = V((0.4, -7.6, 5.2)), V((0.0, 0.4, 0.6))
-shot("gather", GAA, GAL, lens0=22)
+for r_, t_, f0, dur in ((vA, VA_T, S("doors") + 60, 92), (vB, VB_T, S("doors") + 70, 84), (vC, VC_T, S("doors") + 80, 76)):
+    walk(r_, f0, f0 + 30, WPT1, WPT2, period=12, amp=32, arms=False)
+    walk(r_, f0 + 30, f0 + 30 + dur, WPT2, t_, period=14, amp=28, arms=False, head=(0, 0, 0))
+    root(r_, f0 + 34 + dur, loc=t_, yaw=near(yaw_of(r_), yaw_to(t_, HS)))
+    look(r_, f0 + 38 + dur, HS + V((0, 0, 1.6)), frm=t_, base_yaw=near(yaw_of(r_), yaw_to(t_, HS)))
+GAA, GAL = V((-0.5, -9.0, 6.3)), V((-0.3, 0.6, 0.4))
+shot("gather", GAA, GAL, lens0=21)
 cam_fill("gather", V((0, -5, 4)), 0)
 
 # ---------------- 27 E_ALONE (1.5 s): 303 alone on his half; the golem takes one heavy step toward him; he steps back
@@ -1637,8 +1641,8 @@ look(ent, f, HS + V((0, 0, 1.6)), base_yaw=125, frm=E_STOP)
 YAW_EB = 125
 walk(ent, f + 26, f + 40, E_STOP, E_BACK, yaw=YAW_EB, period=14, amp=-22, lean=-3, head=(-4, 0, 0))
 eyes(ent, f + 26, 4.2); eyes(ent, f + 40, 2.6); face(ent, f + 26, "grim")
-EAL_A, EAL_L = V((5.2, -3.6, 5.3)), V((-0.6, 1.6, 0.6))
-shot("e_alone", EAL_A, EAL_L, lens0=28)
+EAL_A, EAL_L = V((5.8, -4.4, 5.8)), V((0.7, 1.2, 0.6))
+shot("e_alone", EAL_A, EAL_L, lens0=21)
 cam_fill("e_alone", V((2.0, -1.0, 3.0)), 0)
 
 # ---------------- 28 E_FADE (1.4 s): he turns away into the sun, his eyes die and he dissolves into grey smoke
@@ -1650,27 +1654,27 @@ E_FADE.outputs[0].default_value = 1.0; E_FADE.outputs[0].keyframe_insert("defaul
 E_FADE.outputs[0].default_value = 0.0; E_FADE.outputs[0].keyframe_insert("default_value", frame=f + 34)
 for k_ in range(5):
     smoke(f + 12 + 4 * k_, E_BACK + V((random.uniform(-0.3, 0.3), random.uniform(-0.3, 0.3), 0.5 + 0.3 * k_)), n=4, size=0.45)
-CRACK_R_EM.default_value = 6.0; CRACK_R_EM.keyframe_insert("default_value", frame=f + 14)
+CRACK_R_EM.default_value = 3.5; CRACK_R_EM.keyframe_insert("default_value", frame=f + 14)
 CRACK_R_EM.default_value = 0.0; CRACK_R_EM.keyframe_insert("default_value", frame=f + 34)
 EVENTS.append((f + 12, "fade", None))
 hide(ent, f + 36, True)
 for o_ in ATTACHED.get("Entity303_aura", []):
     hide(o_, f + 36, True)
-EFA, EFL = fcam(E_BACK + V((0, 0, 1.5)), 255, 1.6, 24, dz=0.0)
+EFA, EFL = fcam(E_BACK + V((0, 0, 1.55)), 255, 1.9, 35, dz=0.0)
 shot("e_fade", EFA, EFL, lens0=24)
 cam_fill("e_fade", EFA + V((0, 0, 0.5)), 20)
 
 # ---------------- 29 FINAL (4.5 s): rock-steady low shot: the baby, Herobrine with its poppy (soft eyes, small smile), golem, villagers
 f = S("final")
 face(hero, f + 10, "smile")
-look(hero, f + 6, B_GIFT + V((0, 0, 0.8)), frm=HS); look(hero, f + 60, V((-3.0, -1.0, 1.5)), frm=HS)
-look(baby, f, HS + V((0, 0, 1.6)), frm=B_GIFT)
+look(hero, f + 6, B_AFTER + V((0, 0, 0.8)), frm=HS); look(hero, f + 60, V((-3.0, -1.0, 1.5)), frm=HS)
+look(baby, f, HS + V((0, 0, 1.6)), frm=B_AFTER)
 look(golem, f + 4, HS + V((0, 0, 1.4)), frm=G4)
 for r_ in (vA, vB, vC):
     look(r_, f + 8, HS + V((0, 0, 1.6)), frm=where(r_))
 EVENTS.append((f + 30, "baby_yes", None)); EVENTS.append((f + 70, "hmm", {"rig": "VillagerA"}))
 FNA, FNL = V((-3.25, -1.05, 1.0)), V((1.7, -0.45, 1.05))
-shot("final", FNA, FNL, *push(FNA, FNL, 0.09), lens0=24)
+shot("final", FNA, FNL, *push(FNA, FNL, 0.05), lens0=24)
 cam_fill("final", FNA + V((0, 0, 0.6)), 30)
 EVENTS.append((0, "meta", {"total": TOTAL, "cuts": CUTS, "names": [n for n, _ in SHOT_LIST]}))
 
@@ -1870,6 +1874,18 @@ def audit():
     print("AUDIT_END")
 
 # ================================================================== render
+os.makedirs("frames", exist_ok=True)
+if START == 0:
+    def _js(o):
+        if isinstance(o, dict):
+            return {k: _js(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)):
+            return [_js(v) for v in o]
+        if isinstance(o, (int, float, str, bool)) or o is None:
+            return o
+        return float(o)
+    print("EVENTS_JSON " + json.dumps(_js(sorted(EVENTS, key=lambda e: e[0]))))
+    print("NUMBERS TOTAL", TOTAL, "CUTS", CUTS)
 mc.setup_render(preview=False, samples=32)
 sc.cycles.use_adaptive_sampling = True
 sc.cycles.adaptive_threshold = 0.03
