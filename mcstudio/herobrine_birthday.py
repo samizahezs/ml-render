@@ -1976,6 +1976,7 @@ for k in range(0, 11, 2):
 cat.key(f + 21, fl=(0, 0, 0), fr=(0, 0, 0), hl=(0, 0, 0), hr=(0, 0, 0)); cat.key(f + 25, fl=(-40, 0, 0), fr=(-40, 0, 0), hl=(40, 0, 0), hr=(40, 0, 0))
 root(cat, f + 34, loc=CAT_TABLE, yaw=180)
 cat_pose(f + 36, True)
+root(cat, f + 39, loc=CAT_TABLE, yaw=180); root(cat, f + 45, loc=CAT_TABLE, yaw=90)   # v5b: turns to sit in PROFILE, facing him (its back read as a brown column from the south)
 EVENTS.append((f + 32, "land", {"rig": "Cat"})); EVENTS.append((f + 38, "meow", None))
 hide(vB, f, False)
 BW0 = V((-0.4, 3.6, 0))
