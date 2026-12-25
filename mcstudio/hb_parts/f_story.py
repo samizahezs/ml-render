@@ -656,7 +656,7 @@ face_fill("poppy", PPA, 55)
 # ---------------- 28 FIREWORK (1.9 s, close on his right hand): rocket in hand, he sets it on the table (it stands and fizzes for 9 frames),
 # it launches; the camera tilts up to a low coloured burst over the party
 f = S("firework")
-root(cat, S("firework"), loc=CAT_TABLE, yaw=0); root(cat, E("firework"), loc=CAT_TABLE, yaw=0); root(cat, S("sing"), loc=CAT_TABLE, yaw=90)   # v5b: facing the lens in this shot (in profile its head sat on the rocket)
+root(cat, S("firework"), loc=CAT_TABLE, yaw=0); root(cat, TOTAL - 1, loc=CAT_TABLE, yaw=0)   # v5b: from here on it faces the lens (in profile its head sat on the rocket and it lay across the sing2 frame)
 show_item(ROCKET_H, f, f + 16)
 hero.key(f, arm_r=(-45, 45, -45), head=(12, 0, -14), body=B_REST)
 arm_path(f, f + 18, list(reversed(L_PLACE_PATH)), A_TL, arm="arm_l", start=L_PLACE)
