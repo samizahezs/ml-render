@@ -1685,8 +1685,8 @@ pose(ent, f, head=_gaze(50))
 for ff_, g_ in ((f + 6, -10), (f + 12, -8), (f + 18, -1), (f + 24, 14), (f + 30, 36), (f + 35, 48)):
     pose(ent, ff_, head=_gaze(g_, 5 if g_ < 20 else 2))
 root(ent, E("gather") + 1, loc=E_STOP, yaw=125)
-GAA, GAL = V((-1.1, -3.4, 4.0)), V((-0.9, 2.2, 0.9))
-shot("gather", GAA, GAL, *push(GAA, GAL, 0.1), lens0=31)   # look shifted east: keeps the bell post out of the left edge
+GAA, GAL = V((-1.1, -3.4, 4.0)), V((-0.95, 2.2, 0.9))
+shot("gather", GAA, GAL, *push(GAA, GAL, 0.1), lens0=34)   # look shifted east: keeps the bell post out of the left edge
 cam_fill("gather", V((-1.1, 0.2, 3.0)), 45)
 
 # ---------------- 27 E_ALONE (1.5 s): 303 alone; the golem takes one heavy step toward him; he steps back
