@@ -1192,7 +1192,7 @@ HERO_HEAD = HP0 + V((0, 0, 1.62)); ENT_HEAD = EP0 + V((0, 0, 1.62))
 BABY_HEAD_PLAY = B_PLAY + V((0, 0, 0.8))
 
 # ---- items: the poppy (baby's arms socket, then Herobrine's right hand)
-B_POP_S = socket(baby, "arms", "BabyPoppySock", (0.0, -3.6, -2.6), (43, 0, 0))
+B_POP_S = socket(baby, "arms", "BabyPoppySock", (0.0, -2.5, -8.0), (43, 0, 0))
 POPPY_B = item_obj("PoppyBaby", "block/poppy.png", 0.036, grip=(7.5, 14.0)); POPPY_B.parent = B_POP_S
 H_POP_S = socket(hero, "arm_r", "HeroPoppySock", (-1, -0.5, -10.5), (90, 0, 0))
 POPPY_H = item_obj("PoppyHero", "block/poppy.png", 0.022, grip=(7.5, 14.0)); POPPY_H.parent = H_POP_S
@@ -1444,8 +1444,8 @@ f = S("e_walks")
 pose(ent, f, arm_r=(-8, 18, 0), arm_l=(-8, -18, 0))
 walk(ent, f - 4, f + 84, EP0, E_STOP, period=14, amp=32, lean=3, head=(2, 0, 0))
 pose(ent, f + 86, arm_r=(0, 0, 0), arm_l=(0, 0, 0), head=(0, 0, 0))
-EWA, EWL = V((5.2, -2.9, 1.15)), V((0.4, -1.2, 0.95))
-shot("e_walks", EWA, EWL, lens0=22)
+EWA = V((3.5, 3.1, 1.6))
+shot("e_walks", EWA, V((1.35, -3.2, 0.85)), EWA + V((0.0, 0.1, 0.0)), V((0.75, -1.7, 1.0)), lens0=22)
 cam_fill("e_walks", V((2.2, -2.6, 1.3)), 30)
 
 # ---------------- 17 H_DROPS (1.4 s): Herobrine drops his aura: brows soften, glow dims, cubes stop, cracks go dark; the sun warms
@@ -1465,8 +1465,10 @@ cam_fill("h_drops", HDA + V((0, 0, 0.6)), 35)
 
 # ---------------- 18 H_RUN (1.2 s): he sprints past his rival
 f = S("h_run")
-RUN_F1 = S("rescue") + 6
-walk(hero, f, RUN_F1, HP0, RUN_END, period=12, amp=48, bob=0.06, lean=14, arm_amp=1.0)
+RUN_F1 = S("rescue") + 4
+P_GRAB = V((2.2, -1.05, 0.0)); YAW_GR = 30.0          # sneak spot on cell (2,-1), off the cracking block B3
+P_BACK = V((1.9, -0.31, 0.0))                          # where the pull ends (two steps back)
+walk(hero, f, RUN_F1, HP0, P_GRAB, period=12, amp=48, bob=0.06, lean=14, arm_amp=1.0)
 EVENTS.append((f + 2, "sprint", None))
 look(ent, f, HERO_HEAD); pose(ent, f + 14, head=(0, 0, -30)); pose(ent, E("h_run"), head=(0, 0, -62))
 RNA, RNL = V((-3.8, -0.4, 1.35)), V((-0.35, 3.95, 1.0))
@@ -1474,61 +1476,58 @@ RNA2, RNL2 = V((-5.2, 0.6, 1.35)), V((2.8, -0.6, 0.8))
 shot("h_run", RNA, RNL, RNA2, RNL2, lens0=22)
 cam_fill("h_run", V((-4.0, 2.0, 2.2)), 30)
 
-# ---------------- 19 RESCUE (1.8 s): he drops to a knee at the edge (sneak: no falling), grabs the baby, pulls it back - B3 falls in
+# ---------------- 19 RESCUE (1.8 s): he stops at the edge in a SNEAK (MC: can't fall), reaches, grabs the baby, steps back pulling it - B3 falls in
 f = S("rescue")
-YAW_K = yaw_to(KP, B_TEETER) + 20; YAW_P = YAW_K - 40
-kneel_move(RUN_F1 + 1, RUN_F1 + 6, RUN_END, KP, 0.0, KNEEL_DZ, near(yaw_of(hero), YAW_K), near(yaw_of(hero), YAW_K), 10, 20)
-K_REST = dict(KNEEL, body=(20, 0, 0), arm_l=(-14, 0, 0), arm_r=(-30, 0, 0))
-pose(hero, RUN_F1 + 1, arm_r=(-20, 0, 0), arm_l=(-10, 0, 0))
-pose(hero, RUN_F1 + 6, arm_r=K_REST["arm_r"], arm_l=K_REST["arm_l"], head=(24, 0, 0))
-EVENTS.append((RUN_F1 + 5, "kneel", None))
-KROOT = KP + V((0, 0, KNEEL_DZ))
-F_GRAB = f + 18; F_PULL = f + 30
+F_GRAB = f + 18; F_PULL = f + 32
+root(hero, RUN_F1, loc=P_GRAB, yaw=near(yaw_of(hero), YAW_GR))
+root(hero, RUN_F1 + 4, loc=P_GRAB, yaw=near(yaw_of(hero), YAW_GR))
+pose(hero, RUN_F1, leg_l=(0, 0, 0), leg_r=(0, 0, 0), arm_l=(-10, 0, 0), arm_r=(-20, 0, 0), body=(8, 0, 0))
+pose(hero, RUN_F1 + 6, body=(30, 0, 0), arm_l=(-6, 0, 0), arm_r=(-35, 0, 25), head=(-6, 0, 0))
+EVENTS.append((RUN_F1 + 3, "kneel", None))
 def grab_pt(bp):
-    return V(bp) + V((-0.03, 0.33, 0.62))
-_rots = {"body": (20, 0, 0)}
-_bg = None
-for _dy in range(-12, 13, 3):
-    for _ln in (16, 20, 24, 28):
-        _a, _e = solve_arm(KROOT, YAW_K + _dy, {"body": (_ln, 0, 0)}, grab_pt(B_TEETER), rz_rng=(-90, 90))
-        if _bg is None or _e < _bg[1] - 0.003:
-            _bg = (_a, _e, _dy, _ln)
-A_GRAB, _err, _dyk, LEAN_GRAB = _bg
-YAW_K += _dyk; YAW_P = YAW_K - 40
-_rots = {"body": (LEAN_GRAB, 0, 0)}
-print("SOLVE grab", A_GRAB, round(_err, 3), _dyk, LEAN_GRAB)
-_rots_end = {"body": (10, 0, 0)}
-A_PULL, _err2 = solve_arm(KROOT, YAW_P, _rots_end, grab_pt(B_SAFE), rz_rng=(-120, 90))
-print("SOLVE pull", A_PULL, round(_err2, 3))
-pose(hero, F_GRAB - 8, arm_r=(-30, 0, 0))
-pose(hero, F_GRAB, arm_r=A_GRAB, body=(LEAN_GRAB, 0, 0)); look(hero, F_GRAB, B_TEETER + V((0, 0, 0.6)), base_yaw=YAW_K, frm=KP + V((0, 0, KNEEL_DZ)))
-# pull: arm + body + the baby (its grab point rides on the hand)
+    return V(bp) + V((0.01, 0.38, 0.72))     # beside the baby's crossed arms, on Herobrine's side
+A_GRAB, _err = solve_arm(P_GRAB, YAW_GR, {"body": (30, 0, 0)}, grab_pt(B_TEETER), rz_rng=(-90, 90))
+print("SOLVE grab", A_GRAB, round(_err, 3))
+pose(hero, F_GRAB - 4, arm_r=(-47, 0, 31))
+pose(hero, F_GRAB, arm_r=A_GRAB, body=(30, 0, 0))
+look(hero, F_GRAB - 6, B_TEETER + V((0, 0, 0.75)), base_yaw=YAW_GR, frm=P_GRAB)
+face(hero, F_GRAB - 10, "worry")
+# pull: two steps back, body straightens, the hand keeps its hold (re-solved every 2 frames), the baby rides on it
+D_PULL = P_BACK - P_GRAB
 for ff in range(F_GRAB, F_PULL + 1, 2):
     t = (ff - F_GRAB) / (F_PULL - F_GRAB); u = t * t * (3 - 2 * t)
-    ar = tuple(A_GRAB[i] * (1 - u) + A_PULL[i] * u for i in range(3)); bd = LEAN_GRAB * (1 - u) + 10 * u; yw_ = YAW_K * (1 - u) + YAW_P * u
-    pose(hero, ff, arm_r=ar, body=(bd, 0, 0)); root(hero, ff, loc=KROOT, yaw=yw_)
-    hp_ = hand_r(KROOT, yw_, {"body": (bd, 0, 0), "arm_r": ar})
-    bp_ = hp_ - V((-0.03, 0.33, 0.62)); bp_.z = 0.04 * math.sin(u * math.pi)
-    root(baby, ff, loc=bp_, yaw=270 if u < 0.5 else 270)
-    pose(baby, ff, body=(-18 * (1 - u), 0, 0), arms=(-58 * (1 - u) - 43 * u, 0, 0))
-root(baby, F_PULL + 4, loc=V((B_SAFE.x, B_SAFE.y, 0.0)), yaw=yaw_to(B_SAFE, KP))
-pose(baby, F_PULL + 4, body=(0, 0, 0), arms=(-43, 0, 0), head=(-14, 0, 0))
+    rp = P_GRAB + D_PULL * u; bd = 30 - 18 * u
+    bp_ = B_TEETER + D_PULL * u; bp_.z = 0.05 * math.sin(u * math.pi)
+    ar, _e = solve_arm(rp, YAW_GR, {"body": (bd, 0, 0)}, grab_pt(bp_), rz_rng=(-90, 90))
+    pose(hero, ff, arm_r=ar, body=(bd, 0, 0)); root(hero, ff, loc=rp, yaw=YAW_GR)
+    root(baby, ff, loc=bp_, yaw=270)
+    pose(baby, ff, body=(-20 * (1 - u), 0, 0), arms=(-58 * (1 - u) - 43 * u, 0, 0))
+for ff, ll, lr in ((F_GRAB, 0, 0), (F_GRAB + 4, -10, 24), (F_GRAB + 8, 0, 0), (F_GRAB + 11, 22, -8), (F_PULL, 0, 0)):
+    pose(hero, ff, leg_l=(ll, 0, 0), leg_r=(lr, 0, 0))
+EVENTS.append((F_GRAB + 4, "step", {"rig": "Herobrine", "y": -0.8})); EVENTS.append((F_GRAB + 11, "step", {"rig": "Herobrine", "y": -0.5}))
+BP_END = B_TEETER + D_PULL
 EVENTS.append((F_GRAB, "grab", None)); EVENTS.append((F_PULL - 4, "baby_hmm", None))
-crumble("B3", F_PULL + 6, seed=43)
-for o_ in (LAVA_OB[(2, -2)],):
-    pass
-pose(hero, F_PULL + 10, arm_r=(-24, 0, 0), body=(14, 0, 0)); look(hero, F_PULL + 8, B_SAFE + V((0, 0, 0.7)), base_yaw=YAW_P, frm=KP)
-RSC = V((1.85, -1.65, 0.85))
-RSA, RSL = V((3.7, -3.3, 1.9)), V((1.85, -1.65, 0.85))
-shot("rescue", RSA, RSL, *push(RSA, RSL, 0.04), lens0=24)
-cam_fill("rescue", RSA + V((0, 0, 0.5)), 90)
+crumble("B3", F_PULL + 4, seed=43)
+pose(hero, F_PULL + 8, arm_r=(-14, 0, 4), body=(6, 0, 0)); pose(hero, F_PULL + 14, arm_r=(-4, 0, 0), body=(4, 0, 0))
+look(hero, F_PULL + 6, BP_END + V((0, 0, 0.75)), base_yaw=YAW_GR, frm=P_BACK)
+root(baby, F_PULL + 2, loc=BP_END, yaw=270)
+pose(baby, F_PULL + 2, body=(0, 0, 0), arms=(-43, 0, 0))
+look(baby, F_PULL + 4, V((3.0, -2.0, -0.6)), frm=BP_END, base_yaw=270)        # looks back at the hole
+B_GIFT = V((2.02, -1.30, 0.0)); YAW_BG = yaw_to(B_GIFT, P_BACK)
+root(baby, F_PULL + 12, loc=BP_END, yaw=270)
+root(baby, F_PULL + 18, loc=B_GIFT, yaw=near(270, YAW_BG))
+look(baby, F_PULL + 18, P_BACK + V((0, 0, 1.62)), frm=B_GIFT, base_yaw=near(270, YAW_BG))
+# camera: south-south-west, both faces (he faces SSE, the baby faces W), the lava and the hole on the right
+RSC = (P_GRAB + B_TEETER) * 0.5 + V((0, 0, 0.9))
+RSC = V((2.25, -1.5, 0.9))
+RSA, RSL = fcam(RSC, 312, 3.4, 24, dz=0.35)
+shot("rescue", RSA, RSL, *push(RSA, RSL, 0.05), lens0=24)
+cam_fill("rescue", RSA + V((0, 0, 0.5)), 60)
 
 # ---------------- 20 E_BACK (0.9 s): 303 stops, looks back over his right shoulder: confused
 f = S("e_back")
-walk(baby, f + 4, f + 20, B_SAFE, B_GIFT, period=10, amp=26, arms=False, sound=False)
-root(baby, f + 22, loc=B_GIFT, yaw=yaw_to(B_GIFT, KP))
 root(ent, f, loc=E_STOP, yaw=180); root(ent, f + 6, loc=E_STOP, yaw=125)
-look(ent, f + 8, KP + V((0, 0, 0.9)), base_yaw=125, frm=E_STOP)
+look(ent, f + 8, P_BACK + V((0, 0, 0.9)), base_yaw=125, frm=E_STOP)
 face(ent, f + 8, "confused")
 eyes(ent, f + 10, 3.0); eyes(ent, f + 13, 4.5); eyes(ent, f + 16, 3.2); eyes(ent, f + 20, 4.2)
 EVENTS.append((f + 10, "crackle_stutter", None))
@@ -1540,7 +1539,7 @@ cam_fill("e_back", EBA + V((0, 0, 0.5)), 35)
 f = S("window")
 hide(vW, f, False)
 WIN_C = V((12.78, 1.0, 1.55))
-look(vW, f, V((2.0, -1.4, 0.9))); pose(vW, f + 14, head=(4, 0, -8)); pose(vW, f + 24, head=(6, 0, 12))
+look(vW, f, V((2.0, -1.0, 0.9))); pose(vW, f + 14, head=(4, 0, -8)); pose(vW, f + 24, head=(6, 0, 12))
 EVENTS.append((f + 12, "hmm", {"rig": "VillagerW"}))
 WNA = V((2.4, -0.6, 1.75))
 shot("window", WNA, V((12.2, 1.0, 1.6)), WNA + V((0.15, 0.03, 0)), V((12.2, 1.0, 1.6)), lens0=110)
@@ -1548,56 +1547,54 @@ key_light("window", V((10.0, 1.0, 1.75)), WIN_C, 220, (1.0, 0.85, 0.65), size=40
 cam_fill("window", V((11.2, 1.0, 1.4)), 0)
 hide(vW, E("window") + 1, True)
 
-# ---------------- 22 GIFT (1.9 s): the baby, safe, offers him its poppy; he takes it: happy-villager sparkles
+# ---------------- 22 GIFT (1.9 s): the baby, safe, holds its poppy out to him; he takes it: happy-villager sparkles
 f = S("gift")
-YAW_G = yaw_to(KP, B_GIFT)
-root(hero, f, loc=KROOT, yaw=near(yaw_of(hero), YAW_G))
-pose(hero, f, **K_REST, head=(18, 0, 0))
-pose(hero, f, arm_r=(-24, 0, 0), body=(4, 0, 0))
-root(baby, f, loc=B_GIFT, yaw=yaw_to(B_GIFT, KP))
-look(baby, f, KP + V((0, 0, 1.2)), frm=B_GIFT)
-F_OFFER = f + 10; F_TAKE = f + 30
-pose(baby, F_OFFER, arms=(-43, 0, 0)); pose(baby, F_OFFER + 10, arms=(-66, 0, 0))
+KROOT = P_BACK; KP = P_BACK; YAW_G = YAW_GR
+root(hero, f, loc=P_BACK, yaw=YAW_G)
+pose(hero, f, body=(4, 0, 0), arm_r=(-4, 0, 0), arm_l=(0, 0, 0), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
+root(baby, f, loc=B_GIFT, yaw=near(270, YAW_BG))
+look(baby, f, P_BACK + V((0, 0, 1.62)), frm=B_GIFT, base_yaw=near(270, YAW_BG))
+look(hero, f, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
+F_OFFER = f + 8; F_TAKE = f + 28
+pose(baby, F_OFFER, arms=(-43, 0, 0)); pose(baby, F_OFFER + 10, arms=(-80, 0, 0))
 EVENTS.append((F_OFFER + 6, "baby_hmm", None))
-POP_PT = fk("villager", B_GIFT, yaw_to(B_GIFT, KP), {"arms": (-66, 0, 0)}, "arms", (0.0, -3.6, -2.6), scale=0.5)
-_best = None
-for _ln in range(0, 11, 2):
-    _a, _e = solve_arm(KROOT, YAW_G, {"body": (_ln, 0, 0)}, POP_PT + V((0, 0, -0.01)) + (KP - B_GIFT).normalized() * 0.07, rz_rng=(-90, 90))
-    if _best is None or _e < _best[1] - 0.004:
-        _best = (_a, _e, _ln)
-A_TAKE, _err3, LEAN_TAKE = _best
-print("SOLVE take", A_TAKE, round(_err3, 3), LEAN_TAKE, "pop", tuple(round(c, 3) for c in POP_PT))
-pose(hero, F_TAKE - 12, arm_r=(-24, 0, 0), body=(4, 0, 0)); pose(hero, F_TAKE, arm_r=A_TAKE, body=(LEAN_TAKE, 0, 0))
+POP_PT = fk("villager", B_GIFT, near(270, YAW_BG), {"arms": (-80, 0, 0)}, "arms", (0.0, -2.5, -8.0), scale=0.5)
+_dd = P_BACK - B_GIFT; _dd.z = 0; _dd.normalize()
+A_TAKE, _err3 = solve_arm(P_BACK, YAW_G, {"body": (26, 0, 0)}, POP_PT + _dd * 0.2, rz_rng=(-90, 90))
+LEAN_TAKE = 26
+print("SOLVE take", A_TAKE, round(_err3, 3), "pop", tuple(round(c, 3) for c in POP_PT))
+look(hero, F_OFFER + 6, POP_PT, base_yaw=YAW_G, frm=P_BACK)
+pose(hero, F_TAKE - 12, arm_r=(-20, 0, 8), body=(8, 0, 0)); pose(hero, F_TAKE, arm_r=A_TAKE, body=(LEAN_TAKE, 0, 0))
 hide(POPPY_B, F_TAKE, True); hide(POPPY_H, F_TAKE, False)
 EVENTS.append((F_TAKE, "take", None))
-A_HOLD = (-62, 0, 14)
+A_HOLD = (-55, 0, 35)
+pose(hero, F_TAKE + 5, arm_r=(-45, 0, 36), body=(14, 0, 0))
 pose(hero, F_TAKE + 12, arm_r=A_HOLD, body=(4, 0, 0))
-pose(baby, F_TAKE + 2, arms=(-66, 0, 0)); pose(baby, F_TAKE + 10, arms=(-43, 0, 0))
-B_AFTER = V((0.92, -1.33, 0.0))
-walk(baby, F_TAKE + 8, F_TAKE + 18, B_GIFT, B_AFTER, yaw=yaw_to(B_GIFT, KP), period=10, amp=-20, arms=False, sound=False)
+pose(baby, F_TAKE + 2, arms=(-80, 0, 0)); pose(baby, F_TAKE + 10, arms=(-43, 0, 0))
 HAPPY = tex_mat("particle/glint.png", alpha=True, emission=3.0, tint=(0.3, 1.0, 0.35), key="happy")
 for q in range(7):
     o_ = sprite("Happy", HAPPY, 0.12)
-    p0_ = B_GIFT + V((random.uniform(-0.35, 0.35), random.uniform(-0.35, 0.35), 0.9 + random.uniform(0, 0.4)))
+    p0_ = B_GIFT + V((random.uniform(-0.35, 0.35), random.uniform(-0.35, 0.35), 1.25 + random.uniform(0, 0.3)))
     f0_ = F_TAKE + 4 + q * 2
     sprite_path(o_, [(f0_ - 1, p0_, 0.0), (f0_, p0_, 1.0), (f0_ + 12, p0_ + V((0, 0, 0.25)), 0.8), (min(f0_ + 16, E("gift")), p0_ + V((0, 0, 0.3)), 0.0)])
 EVENTS.append((F_TAKE + 4, "baby_yes", None))
 for q, pp in enumerate((-14, 4, -12, 2)):
-    pose(baby, F_TAKE + 14 + 4 * q, head=(pp, 0, 0))
-face(hero, F_TAKE + 8, "smile"); look(hero, F_TAKE + 14, B_GIFT + V((0, 0, 0.75)), base_yaw=YAW_G, frm=KP)
-GMID = (KP + B_GIFT) * 0.5 + V((0, 0, 0.85))
-GFA, GFL = fcam(GMID, 112, 2.8, 26, dz=0.4)
+    pose(baby, F_TAKE + 12 + 4 * q, head=(pp, 0, 0))
+face(hero, F_TAKE + 8, "smile"); look(hero, F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
+GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
+GFA, GFL = V((0.25, 0.6, 1.85)), V((2.11, -0.7, 0.95))
 shot("gift", GFA, GFL, *push(GFA, GFL, 0.06), lens0=24)
 cam_fill("gift", GFA + V((0, 0, 0.6)), 35)
 
-# ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile
+# ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile (baby moves to his right side)
 f = S("h_smile")
-HAND_HOLD = hand_r(KROOT, YAW_G, {"body": (4, 0, 0), "arm_r": A_HOLD})
-look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=KROOT); look(hero, f + 16, B_GIFT + V((0, 0, 0.75)), base_yaw=YAW_G, frm=KP)
-HMA, HML = fcam(KP + V((-0.12, -0.02, 1.32)), 215, 1.75, 35, dz=0.05)
+HAND_HOLD = hand_r(P_BACK, YAW_G, {"body": (4, 0, 0), "arm_r": A_HOLD})
+look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK); look(hero, f + 16, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
+HMA, HML = fcam(P_BACK + V((0, 0, 1.45)), 222, 1.8, 35, dz=0.1)
 shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=24)
 cam_fill("h_smile", HMA + V((0, 0, 0.5)), 30)
 walk(golem, f + 15, S("golem") + 36, G2, G3, period=30, amp=22, bob=0.03, lean=3, arm_amp=0.5)
+B_AFTER = B_GIFT
 
 # ---------------- 24 DOORS (1.7 s): H1's door opens: the villagers step out (they saw it); H5's door opens too
 f = S("doors")
@@ -1622,31 +1619,41 @@ shot("doors", DRA, DRL, DRA + V((-0.1, 0.15, 0)), DRL, lens0=20)
 cam_fill("doors", V((-3.6, 6.4, 2.4)), 0)
 look(hero, f + 10, V((-6, 10.5, 1.5)), base_yaw=YAW_G, frm=KP)
 
-# ---------------- 25 GOLEM (1.7 s): he stands (poppy in hand) and faces 303; the golem plants itself behind him
+# ---------------- 25 GOLEM (1.7 s): he walks off the edge toward his rival (poppy in hand); the golem plants itself behind him
 f = S("golem")
-clear_after(hero, f, f + 40)
-root(hero, f, loc=KROOT, yaw=yaw_of(hero))
-pose(hero, f, **K_REST, head=(10, 0, 0)); pose(hero, f, arm_r=A_HOLD, body=(16, 0, 0))
+HS = V((0.9, 0.5, 0.0))
 YAW_E = yaw_to(HS, E_STOP)
-kneel_move(f + 2, f + 13, KP, KP, KNEEL_DZ, 0.0, yaw_of(hero), near(yaw_of(hero), (YAW_G + YAW_E) / 2), 14, 4)
-pose(hero, f + 13, arm_r=A_HOLD)
-walk(hero, f + 14, f + 30, KP, HS, yaw=near(yaw_of(hero), YAW_E), period=14, amp=24, arms=False)
-pose(hero, f + 30, leg_l=(0, 0, 0), leg_r=(0, 0, 0), body=(0, 0, 0), arm_r=A_HOLD, arm_l=(0, 0, 0))
-look(hero, f + 30, E_STOP + V((0, 0, 1.6)), base_yaw=near(yaw_of(hero), YAW_E), frm=HS)
+G3 = V((1.9, 1.7, 0.0)); YAW_GE = yaw_to(G3, E_STOP)
+G4 = G3 + (V((E_STOP.x, E_STOP.y, 0)) - G3).normalized() * 0.55
+B_FIN = V((0.5, -0.28, 0.0))
+root(hero, f, loc=P_BACK, yaw=YAW_G)
+pose(hero, f, body=(4, 0, 0), arm_r=A_HOLD, arm_l=(0, 0, 0), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
+root(hero, f + 3, loc=P_BACK, yaw=near(YAW_G, YAW_E))
+walk(hero, f + 4, f + 24, P_BACK, HS, yaw=near(YAW_G, YAW_E), period=14, amp=24, arms=False)
+for ff in range(f + 4, f + 25, 2):
+    pose(hero, ff, arm_r=A_HOLD)
+pose(hero, f + 26, leg_l=(0, 0, 0), leg_r=(0, 0, 0), body=(0, 0, 0), arm_r=A_HOLD, arm_l=(0, 0, 0))
+look(hero, f + 26, E_STOP + V((0, 0, 1.6)), base_yaw=near(YAW_G, YAW_E), frm=HS)
 face(hero, f + 12, None)
 eyes(hero, f, 2.2)
-root(golem, S("golem") + 36, loc=G3, yaw=near(yaw_of(golem), yaw_to(G3, E_STOP)))
+# the baby follows him and stands at his left side
+walk(baby, f + 8, f + 34, B_GIFT, B_FIN, period=10, amp=28, arms=False)
+root(baby, f + 38, loc=B_FIN, yaw=near(yaw_of(baby), yaw_to(B_FIN, E_STOP)))
+look(baby, f + 40, E_STOP + V((0, 0, 1.4)), frm=B_FIN, base_yaw=near(yaw_of(baby), yaw_to(B_FIN, E_STOP)))
+# golem
+root(golem, S("golem") + 36, loc=G3, yaw=near(yaw_of(golem), YAW_GE))
 shake(S("golem") + 36, 2, 0.03)
 EVENTS.append((S("golem") + 36, "golem_plant", None))
-look(golem, S("golem") + 40, E_STOP + V((0, 0, 1.6)), base_yaw=near(yaw_of(golem), yaw_to(G3, E_STOP)), frm=G3)
-GOA, GOL = V((-2.6, 1.8, 1.2)), V((1.28, 0.83, 1.3))
-shot("golem", GOA, GOL, GOA + V((0, 0, 0.3)), GOL, lens0=22)
-cam_fill("golem", V((-0.8, 0.5, 1.8)), 40)
+look(golem, S("golem") + 40, E_STOP + V((0, 0, 1.6)), base_yaw=near(yaw_of(golem), YAW_GE), frm=G3)
+GOA, GOL = V((-2.06, 0.9, 1.1)), V((1.0, 0.9, 1.3))
+shot("golem", GOA, GOL, GOA + V((0, 0, 0.15)), GOL, lens0=22)
+cam_fill("golem", GOA + V((0.4, -0.2, 0.6)), 40)
 
-# ---------------- 26 GATHER (1.2 s): the villagers walk PAST 303 (>= 2 m, heads forward) and gather around Herobrine and the baby
+# ---------------- 26 GATHER (1.2 s): the villagers walk PAST 303 (>= 1.6 m, heads forward) and gather around Herobrine and the baby
 f = S("gather")
-ROUTE = {"VillagerA": [], "VillagerB": [V((-0.6, 0.1, 0)), V((0.7, 1.2, 0))], "VillagerC": []}
-for r_, t_, f0, dur in ((vA, VA_T, S("doors") + 60, 62), (vB, VB_T, S("doors") + 76, 84), (vC, VC_T, S("doors") + 92, 72)):
+VA_T = V((1.6, 0.15, 0.0)); VB_T = V((0.15, 1.45, 0.0)); VC_T = V((2.25, -0.25, 0.0))
+ROUTE = {"VillagerA": [V((-1.0, -1.3, 0)), V((1.3, -1.2, 0))], "VillagerB": [V((-1.3, 0.6, 0))], "VillagerC": [V((-1.0, -1.3, 0)), V((1.3, -1.2, 0))]}
+for r_, t_, f0, dur in ((vA, VA_T, S("doors") + 60, 62), (vB, VB_T, S("doors") + 70, 90), (vC, VC_T, S("doors") + 92, 72)):
     walk(r_, f0, f0 + 30, WPT1, WPT2, period=12, amp=32, arms=False)
     pts_ = [WPT2] + ROUTE[r_.name] + [t_]
     segl = [(b_ - a_).length for a_, b_ in zip(pts_[:-1], pts_[1:])]; tot_ = sum(segl); fa = f0 + 30
@@ -1656,21 +1663,21 @@ for r_, t_, f0, dur in ((vA, VA_T, S("doors") + 60, 62), (vB, VB_T, S("doors") +
         fa = fb
     root(r_, f0 + 34 + dur, loc=t_, yaw=near(yaw_of(r_), yaw_to(t_, HS)))
     look(r_, f0 + 38 + dur, HS + V((0, 0, 1.6)), frm=t_, base_yaw=near(yaw_of(r_), yaw_to(t_, HS)))
-GAA, GAL = V((-1.4, -11.1, 8.5)), V((0.45, -0.9, 0.4))
-shot("gather", GAA, GAL, lens0=21)
+GAA, GAL = V((-1.2, -9.4, 7.2)), V((0.2, 0.2, 0.4))
+shot("gather", GAA, GAL, lens0=22)
 cam_fill("gather", V((0, -5, 4)), 0)
 
-# ---------------- 27 E_ALONE (1.5 s): 303 alone on his half; the golem takes one heavy step toward him; he steps back
+# ---------------- 27 E_ALONE (1.5 s): 303 alone; the golem takes one heavy step toward him; he steps back
 f = S("e_alone")
-walk(golem, f + 10, f + 24, G3, G4, yaw=near(yaw_of(golem), yaw_to(G3, E_STOP)), period=28, amp=26, bob=0.03, lean=6, arm_amp=0.4)
+walk(golem, f + 10, f + 24, G3, G4, yaw=near(yaw_of(golem), YAW_GE), period=28, amp=26, bob=0.03, lean=6, arm_amp=0.4)
 shake(f + 24, 2, 0.04); EVENTS.append((f + 24, "golem_plant", None))
 look(ent, f, HS + V((0, 0, 1.6)), base_yaw=125, frm=E_STOP)
 YAW_EB = 125
 walk(ent, f + 26, f + 40, E_STOP, E_BACK, yaw=YAW_EB, period=14, amp=-22, lean=-3, head=(-4, 0, 0))
 eyes(ent, f + 26, 4.2); eyes(ent, f + 40, 2.6); face(ent, f + 26, "grim")
-EAL_A, EAL_L = V((4.3, -5.15, 5.8)), V((1.45, 1.2, 0.6))
-shot("e_alone", EAL_A, EAL_L, lens0=21)
-cam_fill("e_alone", V((2.0, -1.0, 3.0)), 0)
+EAL_A, EAL_L = V((6.2, 2.4, 3.0)), V((-0.2, 1.55, 1.2))
+shot("e_alone", EAL_A, EAL_L, lens0=24)
+cam_fill("e_alone", V((4.2, 2.2, 2.8)), 60)
 
 # ---------------- 28 E_FADE (1.4 s): he turns away into the sun, his eyes die and he dissolves into grey smoke
 f = S("e_fade")
@@ -1687,21 +1694,22 @@ EVENTS.append((f + 12, "fade", None))
 hide(ent, f + 36, True)
 for o_ in ATTACHED.get("Entity303_aura", []):
     hide(o_, f + 36, True)
-EFA, EFL = fcam(E_BACK + V((0, 0, 1.55)), 165, 1.9, 50, dz=0.0)
-shot("e_fade", EFA, EFL, lens0=50)
+EFA, EFL = fcam(E_BACK + V((0, 0, 1.5)), 196, 2.0, 40, dz=0.0)
+shot("e_fade", EFA, EFL, lens0=40)
 cam_fill("e_fade", EFA + V((0, 0, 0.5)), 20)
 
-# ---------------- 29 FINAL (4.5 s): rock-steady low shot: the baby, Herobrine with its poppy (soft eyes, small smile), golem, villagers
+# ---------------- 29 FINAL (4.5 s): rock-steady low shot: Herobrine with the poppy (soft eyes, small smile), the baby at his side, golem behind, villagers
 f = S("final")
 face(hero, f + 10, "smile")
-look(hero, f + 6, B_AFTER + V((0, 0, 0.8)), frm=HS); look(hero, f + 60, V((-3.0, -1.0, 1.5)), frm=HS)
-look(baby, f, HS + V((0, 0, 1.6)), frm=B_AFTER)
+look(hero, f + 6, B_FIN + V((0, 0, 0.8)), frm=HS); look(hero, f + 60, V((-2.0, 1.2, 1.4)), frm=HS)
+look(baby, f, HS + V((0, 0, 1.6)), frm=B_FIN)
 look(golem, f + 4, HS + V((0, 0, 1.4)), frm=G4)
 for r_ in (vA, vB, vC):
     look(r_, f + 8, HS + V((0, 0, 1.6)), frm=where(r_))
 EVENTS.append((f + 30, "baby_yes", None)); EVENTS.append((f + 70, "hmm", {"rig": "VillagerA"}))
-FNA, FNL = V((-3.75, -1.55, 1.0)), V((2.4, 0.45, 1.05))
-shot("final", FNA, FNL, *push(FNA, FNL, 0.05), lens0=24)
+FNC = V((1.0, 0.25, 1.05))
+FNA, FNL = V((-2.18, -1.06, 0.8)), V((0.78, 0.45, 1.1))
+shot("final", FNA, FNL, *push(FNA, FNL, 0.05), lens0=22)
 cam_fill("final", FNA + V((0, 0, 0.6)), 30)
 EVENTS.append((0, "meta", {"total": TOTAL, "cuts": CUTS, "names": [n for n, _ in SHOT_LIST]}))
 
