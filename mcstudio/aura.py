@@ -1590,18 +1590,18 @@ for q, pp in enumerate((-14, 4, -12, 2)):
     pose(baby, F_TAKE + 12 + 4 * q, head=(pp, 0, 0))
 face(hero, F_TAKE + 8, "smile"); look(hero, F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
 GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
-# camera WNW of the pair (on the side of his acting right arm): the baby's face 3/4 to the lens with the poppy held out, his reach in frame
-GFA, GFL = V((-0.58, 0.2, 1.35)), V((1.96, -0.8, 0.85))
-shot("gift", GFA, GFL, *push(GFA, GFL, 0.12), lens0=26)
+# profile two-shot from the west (his acting right arm on the lens side): baby's face in profile/3/4, the poppy and the hand-off in clear silhouette
+GFA, GFL = V((-0.6, -1.15, 1.2)), V((1.96, -0.8, 0.9))
+shot("gift", GFA, GFL, *push(GFA, GFL, 0.08), lens0=26)
 cam_fill("gift", GFA + V((0, 0, 0.6)), 35)
 
 # ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile (baby moves to his right side)
 f = S("h_smile")
 HAND_HOLD = hand_r(P_BACK, YAW_G, {"body": (4, 0, 0), "arm_r": A_HOLD})
-look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-8, 0, 0)); look(hero, f + 16, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK, extra=(-12, 0, 0))
-# low chest-up from the south-east (baby height): poppy in the foreground, his lowered face 3/4 above it, the smile reads
-HMA, HML = V((3.0, -1.3, 0.9)), V((1.95, -0.45, 1.3))
-shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=26)
+look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-16, 0, 0)); look(hero, f + 16, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK, extra=(-18, 0, 0))
+# low chest-up from the south-west (same side as the gift, baby off-frame right): his face 3/4, poppy in hand at frame right
+HMA, HML = V((1.2, -1.5, 1.0)), V((2.2, -0.36, 1.3))
+shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=24)
 cam_fill("h_smile", HMA + V((0, 0, 0.5)), 30)
 walk(golem, f + 15, S("golem") + 36, G2, G3, period=30, amp=22, bob=0.03, lean=3, arm_amp=0.5)
 B_AFTER = B_GIFT
