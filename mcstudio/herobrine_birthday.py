@@ -803,9 +803,9 @@ POPPY_H = item_obj("PoppyHero", "block/poppy.png", 0.024, grip=(7.5, 14.0)); POP
 B_SOCK = socket(baby, "arms", "BabyArms", (0, -3.2, -4.0), (0, 0, 0))
 BREAD_B = item_obj("BreadBaby", "item/bread.png", 0.026); BREAD_B.parent = B_SOCK
 BREAD_T = item_obj("BreadTable", "item/bread.png", 0.022)                          # the bread laid on the table
-T_SOCK = socket(trader, "arms", "TraderArms", (0, -7.5, -2.0), (0, 0, 0))   # v4: in FRONT of the crossed arms (was buried in them)
-POTION = item_obj("Potion", "item/potion.png", 0.034, grip=(7.5, 9.0)); POTION.parent = T_SOCK
-POTION_L = item_obj("PotionLiquid", "item/potion_overlay.png", 0.034, grip=(7.5, 9.0), tint=(0.50, 0.53, 0.70)); POTION_L.parent = T_SOCK
+T_SOCK = socket(trader, "arms", "TraderArms", (0, -6.5, 1.0), (0, 0, 0))   # v4: in FRONT of the crossed arms (was buried in them)
+POTION = item_obj("Potion", "item/potion.png", 0.027, grip=(7.5, 9.0)); POTION.parent = T_SOCK
+POTION_L = item_obj("PotionLiquid", "item/potion_overlay.png", 0.027, grip=(7.5, 9.0), tint=(0.50, 0.53, 0.70)); POTION_L.parent = T_SOCK
 # v4: classic grey-blue invisibility liquid (reads as a potion, not water); bottle and liquid share one grip so they line up
 POTION_L.location = (0, -0.003, 0)
 _pm = POTION_L.data.materials[0]; _pb = _pm.node_tree.nodes["Principled BSDF"]          # v4: the liquid glows faintly (potion glint): reads at night
@@ -1024,7 +1024,7 @@ _mn.links.new(_mbw.outputs[0], _mgt.inputs[0]); _mn.links.new(_mgt.outputs[0], _
 _mn.links.new(_mtr.outputs[0], _mmx.inputs[1]); _mn.links.new(_me.outputs[0], _mmx.inputs[2])
 _mn.links.new(_mmx.outputs[0], _mn.nodes["Material Output"].inputs[0])
 _md = V((math.sin(R(215)) * -1, math.cos(R(215)) * -1, 0)).normalized()
-moon_disc = sprite("MoonDisc", MOON_MAT, 7.0)
+moon_disc = sprite("MoonDisc", MOON_MAT, 26.0)       # (the full_moon tile is mostly black border: the disc is ~1/4 of it)
 moon_disc.location = V((3.8, -4.3, 0.85)) + V((0.16, 1.0, 1.05)).normalized() * 88    # (inside the 100 m camera clip; z ~62, above the clouds)   # v4: in the clear shot's sky (north, high), above the cloud layer
 
 # flat Minecraft cloud layer: during rain it covers everything (COVER=1); the halves slide apart when the sky clears
@@ -1446,9 +1446,9 @@ B_REST = (0, 0, 0)
 A_REST = (-82, 0, -36)                   # right forearm over the table edge, hand at (2.28, 0.42, 1.23)
 A_TL = (-82, 0, 38)                      # left forearm, hand at (3.72, 0.42, 1.23)
 A_TREST = A_REST                         # (holding the flint) same pose
-A_STRIKE = (-114, 0, 25)                 # v4 "use" reach toward the low wick: hand at (2.86, 0.33, 1.55), level with the wick, 0.36 m away, below his chin
+A_STRIKE = (-100, 20, -10)               # v4 "use" reach toward the low wick from his right side: hand (2.56, 0.27, 1.43), 0.53 m from the wick, OFF his face in every table camera (projection-searched)
 B_STRIKE = (0, 0, 0)
-STRIKE_PATH = [(-100, 0, -34), (-120, 0, -20), (-119, 0, 5)]    # v4: raises beside the small cake and swings in at wick height (>= 6 cm everywhere, hb3/poses.py)
+STRIKE_PATH = [(-88, 5, -30), (-94, 12, -22), (-98, 18, -14)]  # v4: lifts from the table straight toward the wick (>= 6 cm everywhere, hb3/poses.py)
 A_CLOCK = (-139, 0, -32)                 # clock beside his face on the right, off the cake (body (0,0,0))
 A_ROCKET = (-85, 0, -15)                 # v4: hand at (2.47, 0.29, 1.26), right over the rocket spot (6 cm off the table)
 L_UP = (-170, 40, 0); B_TAKE = (0, 0, 0)          # left hand up beside his head, under the golem's hand (12+ cm apart)
@@ -1521,7 +1521,7 @@ shot("hook", FIN_A, FIN_L, A1, L1, lens0=26)
 shot_lights("hook", HEAD_C, FIN_A, side=1, kmul=0.22, rmul=0.6, fmul=0.25)   # v4: a faint cold key so his head reads
 hero.key(f, head=(6, 0, 0))
 strike_from_trest(f + 8, dur=14, head=(-4, 0, -4))             # raises the flint at his side, swings it in over the cake
-hero.key(f + 23, arm_r=(-118, 5, 28), body=B_STRIKE)             # strike (small follow-through)
+hero.key(f + 23, arm_r=(-103, 22, -13), body=B_STRIKE)             # strike (small follow-through)
 sparks(f + 24, WICK + V((-0.04, 0.1, 0.04)), n=14)
 EVENTS.append((f + 24, "ignite", {"x": 3}))
 candle(3, f + 26, True)
@@ -1638,11 +1638,11 @@ shot_lights("hope", HEAD_C, HPA, side=1, kmul=1.0, rmul=1.0)
 f = S("vanish")
 show_item(POTION, f + 2, f + 36); show_item(POTION_L, f + 2, f + 36)
 trader.key(f, head=(-10, 0, 0), arms=(-43, 0, 0))
-trader.key(f + 4, arms=(-62, 0, 0), head=(-4, 0, 0))                     # lifts the bottle into view, glances at it
-trader.key(f + 12, arms=(-66, 0, 0), head=(-12, 0, 0))                   # ... looks at him once more
+trader.key(f + 4, arms=(-48, 0, 0), head=(4, 0, 0))                      # lifts the bottle into view (chest height, face clear), glances at it
+trader.key(f + 12, arms=(-50, 0, 0), head=(-12, 0, 0))                   # ... looks at him once more
 trader.key(f + 18, arms=(-96, 0, 0), head=(-14, 0, 0))
-trader.key(f + 23, arms=(-116, 0, 0), head=(-30, 0, 0))                  # tips it back (head leads, arms follow)
-trader.key(f + 34, arms=(-118, 0, 0), head=(-32, 0, 0))
+trader.key(f + 23, arms=(-104, 0, 0), head=(-30, 0, 0))                  # tips it back (head leads, arms follow)
+trader.key(f + 34, arms=(-106, 0, 0), head=(-32, 0, 0))
 trader.key(f + 38, arms=(-80, 0, 0), head=(-12, 0, 0))
 EVENTS.append((f + 22, "drink", None))
 _mouth = TR_STOP + V((0, 0, 1.52)) + (HEAD_C - TR_STOP).normalized() * 0.32
@@ -1678,7 +1678,7 @@ hero.key(f, head=(18, 0, 0), body=(0, 0, 0), arm_r=A_REST)
 hero.key(f + 6, head=(4, 0, 0))                                         # looks at the flame
 raise_from_rest(f + 8, dur=14, head=(-2, 0, -4))
 strike_from_trest(f + 22, dur=10, head=(-6, 0, -2))
-hero.key(f + 34, arm_r=(-118, 5, 28), body=B_STRIKE)                      # "use" on the flame (MC reach)
+hero.key(f + 34, arm_r=(-103, 22, -13), body=B_STRIKE)                      # "use" on the flame (MC reach)
 candle(3, f + 35, False, snd="extinguish"); smoke(f + 35, WICK + V((0, 0, 0.08)), n=6, size=0.2)
 lkey(TABLE_POOL, f + 34, 22.0); lkey(TABLE_POOL, f + 36, 3.0)
 hero.key(f + 40, arm_r=A_STRIKE, body=B_STRIKE, head=(-7, 0, 0))
@@ -1801,7 +1801,7 @@ shot("babytilt", BTA, BTL, BTA + V((0.02, 0.06, 0)), BTL, lens0=45)
 shot_lights("babytilt", V((2.5, 0.8, 1.4)), BTA, side=1, kmul=0.9, rmul=1.0, subj2=HEAD_C, r2mul=0.5)
 
 # ---------------- 14 DOORS (1.3 s): frontal on H3: the door opens and villager B steps out into the rain, looking up at the hill
-def door_step(r_, n, hn, p0, p1, d0, look_yaw):
+def door_step(r_, n, hn, p0, p1, d0, look_yaw, wd=4):
     f0 = S(n)
     hide(r_, f0, False); rest(r_, f0)
     snap(r_, f0, loc=p0, yaw=180)
@@ -1809,7 +1809,7 @@ def door_step(r_, n, hn, p0, p1, d0, look_yaw):
     # (crossed arms 0.91 m wide vs a 0.81 m gap between the jamb and the open leaf: narrowed 15% while passing the door)
     door(hn, f0 + d0, True, dur=6)
     lkey(INTERIOR[hn], f0 + d0, 180); lkey(INTERIOR[hn], f0 + d0 + 5, 320)
-    walk(r_, f0 + d0 + 4, E(n) - 2, p0, p1, period=14, amp=26, arms=False)
+    walk(r_, f0 + d0 + wd, E(n) - 2, p0, p1, period=14, amp=26, arms=False)
     r_.key(E(n) - 6, head=(-4, 0, look_yaw * 0.5)); r_.key(E(n), head=(-8, 0, look_yaw))
     EVENTS.append((f0 + d0 + 7, "hmm", {"rig": r_.name}))
 f = S("doors")
@@ -1822,15 +1822,16 @@ shot_lights("doors", V((7.0, -11.0, 1.5)), DSA, side=1, kmul=1.8, rmul=0.0, fmul
 
 # ---------------- 15 DOORSB (1.2 s): frontal on H4: villager C comes out too; the cat trots out of the baby's house behind
 f = S("doorsB")
-door_step(vC, "doorsB", "H4", (13.095, -12.9, 0), (13.095, -10.9, 0), 0, 40)
+door_step(vC, "doorsB", "H4", (13.095, -13.8, 0), (13.095, -10.95, 0), 0, 40, wd=12)   # v4: C waits for the cat
 hide(vB, f, True)
-hide(cat, f, True); hide(cat, f + 28, False)                     # v4: the cat follows villager C out of the same door (in frame)
-CB0, CB1 = V((13.2, -12.85, 0.035)), V((13.5, -11.6, 0.035))   # v4: out of the door after C, then to the lit side
+hide(cat, f, True); hide(cat, f + 3, False)                      # v4: the door opens and the cat dashes out first, villager C follows
+CB0, CB1 = V((12.95, -12.42, 0.035)), V((12.8, -10.0, 0.035))
 snap(cat, f, loc=CB0, yaw=180); cat_pose(f, False)
-root(cat, f + 30, loc=CB0, yaw=180)
-quad_walk(cat, f + 30, E("doorsB"), CB0, CB1, yaw=180, period=10, amp=30)
-cat.key(f + 40, head=(-12, 0, -20))
-EVENTS.append((f + 34, "meow", None))
+root(cat, f + 4, loc=CB0, yaw=180)
+quad_walk(cat, f + 4, f + 26, CB0, CB1, yaw=180, period=8, amp=34)
+root(cat, f + 28, loc=CB1, yaw=180); cat_pose(f + 28, False)
+cat.key(f + 30, head=(0, 0, 0)); cat.key(f + 38, head=(-10, 0, 30))     # looks back at C coming out
+EVENTS.append((f + 12, "meow", None))
 DBA, DBL = V((12.3, -7.7, 1.55)), V((13.0, -11.3, 1.12))
 shot("doorsB", DBA, DBL, DBA + V((0.05, -0.12, 0)), DBL, lens0=24)
 shot_lights("doorsB", V((13.0, -11.0, 1.5)), DBA, side=-1, kmul=1.8, rmul=0.0, fmul=1.0, dist=2.4)
@@ -1904,7 +1905,7 @@ show_item(FLINT, f, E("relight"))
 face(f, "soft"); eyes(f, 3.2); eyeglow(f, 1.0)
 hero.key(f, head=(-2, 0, 0), body=B_REST, arm_r=A_TREST)
 strike_from_trest(f + 10, dur=14, head=(-6, 0, -2))
-hero.key(f + 25, arm_r=(-118, 5, 28), body=B_STRIKE)
+hero.key(f + 25, arm_r=(-103, 22, -13), body=B_STRIKE)
 sparks(f + 26, WICK + V((-0.04, 0.1, 0.04)), n=14)
 EVENTS.append((f + 26, "ignite", {"x": 3}))
 candle(3, f + 28, True)

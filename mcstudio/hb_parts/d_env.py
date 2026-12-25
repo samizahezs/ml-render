@@ -52,7 +52,7 @@ _mn.links.new(_mbw.outputs[0], _mgt.inputs[0]); _mn.links.new(_mgt.outputs[0], _
 _mn.links.new(_mtr.outputs[0], _mmx.inputs[1]); _mn.links.new(_me.outputs[0], _mmx.inputs[2])
 _mn.links.new(_mmx.outputs[0], _mn.nodes["Material Output"].inputs[0])
 _md = V((math.sin(R(215)) * -1, math.cos(R(215)) * -1, 0)).normalized()
-moon_disc = sprite("MoonDisc", MOON_MAT, 7.0)
+moon_disc = sprite("MoonDisc", MOON_MAT, 26.0)       # (the full_moon tile is mostly black border: the disc is ~1/4 of it)
 moon_disc.location = V((3.8, -4.3, 0.85)) + V((0.16, 1.0, 1.05)).normalized() * 88    # (inside the 100 m camera clip; z ~62, above the clouds)   # v4: in the clear shot's sky (north, high), above the cloud layer
 
 # flat Minecraft cloud layer: during rain it covers everything (COVER=1); the halves slide apart when the sky clears
