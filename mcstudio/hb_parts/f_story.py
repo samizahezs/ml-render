@@ -21,7 +21,7 @@ L_PLACE = (-82, 0, 24)                             # left hand over the table at
 A_REST = (-14, 0, 0); A_TL = (-14, 0, 0)           # v5: hands in the lap (7 cm under the table edge)
 B_REST = (0, 0, 0)
 UP_R = [(-15, 60, 0), (-30, 75, 0)]                # out of the lap (planned, v5c aplan for the lower wick)
-STRIKE_PATH = UP_R + [(-75, 60, 0)]
+STRIKE_PATH = UP_R + [(-75, 60, 0), (-105, 45, 5)]     # v5c: up beside the cake first, then in at wick height (the held flint cleared the cake corner by < 1 cm)
 A_STRIKE = (-102, 0, 24); B_STRIKE = (4, 0, 0)    # v5c: striker tip 1.7 cm from the lower wick (sparks spawn there)
 STRIKE_TIP = V((2.963, 0.015, 1.46))
 PINCH_PATH = list(UP_R)
@@ -550,7 +550,7 @@ hero.key(f + 17, head=(-4, 0, 30))
 hero.key(f + 26, head=(-6, 0, -32))                                # right: A, the baby, B
 hero.key(f + 35, head=(-6, -5, 18))                                # back toward the lens: the smile reads
 hero.key(E("joy"), head=(-6, -6, 20))
-JYA, JYL = hfcam((3.0, 0.75, 1.76), 266, 1.65, 55, dz=0.6)      # v5c: frontal (the cat on the east table end sat in front of the 292 lens), 4 cm higher: no cake strip
+JYA, JYL = hfcam((3.0, 0.75, 1.80), 266, 1.65, 55, dz=0.6)      # v5c: frontal (the cat on the east table end sat in front of the 292 lens), 4 cm higher: no cake strip
 shot("joy", JYA, JYL, *push(JYA, JYL, 0.06), lens0=62)
 shot_lights("joy", HEAD_C, JYA, side=1, kmul=1.0, rmul=1.0)
 face_fill("joy", JYA, 28)
@@ -558,7 +558,7 @@ face_fill("joy", JYA, 28)
 # ---------------- 24 RELIGHT (1.9 s, frontal-high medium-wide): flint and steel again: the candle lights, the guests nod; the rain starts
 # to fade right after the flame comes back
 f = S("relight")
-show_item(FLINT, f, f + 35)
+show_item(FLINT, f + 12, f + 35)                                   # v5c: the flint appears in his hand once it is up beside him (out of the lap it passed under the table edge)
 face(f, "smile"); eyes(f, 2.4); eyeglow(f, 0.9)
 hero.key(f, head=(-2, 0, 0), body=B_REST, arm_r=A_REST)
 arm_path(f + 4, f + 22, STRIKE_PATH, A_STRIKE, body_end=B_STRIKE, start=A_REST)
@@ -775,7 +775,7 @@ for r_, base, yw, hd in SINGERS:
         pass
     r_.key(BLOW + 9, head=(hd[0] - 12, 0, hd[2])); r_.key(BLOW + 40, head=hd)
 baby.key(BLOW + 6, head=(-10, 0, -30)); baby.key(BLOW + 12, head=(-24, 8, -34)); baby.key(BLOW + 30, head=(-20, -8, -30))
-golem.key(BLOW + 10, arm_r=(-20, 0, 4), arm_l=(0, 0, 0)); golem.key(BLOW + 18, arm_l=(-120, 0, -10)); golem.key(BLOW + 46, arm_l=(-120, 0, -10)); golem.key(BLOW + 58, arm_l=(0, 0, 0))
+golem.key(BLOW + 10, arm_r=(-20, 0, 4), arm_l=(0, 0, 0), head=(12, 0, 0)); golem.key(BLOW + 16, head=(-6, 0, 0)); golem.key(BLOW + 24, head=(16, 0, 0)); golem.key(BLOW + 32, head=(-4, 0, 0)); golem.key(BLOW + 42, head=(12, 0, 0))   # v5c: the golem cheers with two big nods (its raised arm swept through the empty chair, villager C and the cat's tail)
 EVENTS.append((BLOW + 8, "cheer", None))
 shot("final", SGA, SGL, *push(SGA, SGL, 0.02), lens0=24)
 shot_lights("final", V((3.0, 0.9, 1.5)), SGA, side=1, kmul=0.8, rmul=1.0, dist=2.8)
