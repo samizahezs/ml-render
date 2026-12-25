@@ -19,8 +19,9 @@ TD_TOP = [((0, 13, 0), (16, 16, 16), {"up": (M_SPRUCE_TD, (0, 0, 16, 16)), "down
 TABLE_X = range(2, 5)                  # v3: a 3-block table, ONE cake in the middle (cell 3)
 CAKE_X = [3]
 CAKE_S = 0.6                           # v4: the user reads a true-scale cake as BIG: 0.6 scale, top at z 1.30 (seated chin 1.44)
-CHAIRS = {"N2": ((2, 1), "-Y"), "N3": ((3, 1), "-Y"), "N4": ((4, 1), "-Y"),      # baby, Herobrine, cat
-          "W": ((1, 0), "+X"), "E": ((5, 0), "-X"), "S2": ((4, -1), "+Y")}       # villagers A, C, B (v4: B moved to the south-EAST chair, out of the strike-side cameras)
+CHAIRS = {"N2": ((1.65, 1), "-Y"),     # v5: the baby's chair 0.35 m further west: his right arm can rise past the baby
+           "N3": ((3, 1), "-Y"), "N4": ((4, 1), "-Y"),      # baby, Herobrine, cat
+          "W": ((0.6, 0), "+X"), "E": ((5, 0), "-X")}   # v5: A's chair 0.4 m west (it stood in front of the baby from every south camera)       # villagers A, C (v5: no south chair: B STANDS behind the north row, so no guest ever turns his back to the lens)
 GUEST_X = [2, 4]
 mb = MB("Furniture")
 for x in TABLE_X:
@@ -37,7 +38,7 @@ for j in range(RIVER_Y[0], RIVER_Y[1] + 1):
     for x in (BRIDGE_X[0], BRIDGE_X[1]):
         mb.add((x, j, 0), FENCE_POST + fence_rail("y"))
 # village fences / lantern posts on the bank
-VLANT = [(-3, -11), (10, -11), (7, -18), (16, -11), (1, -11)]   # (3,-11) moved to (1,-11): it stood dead centre of the golem shot
+VLANT = [(-5, -11), (12, -11), (7, -18), (20, -11), (-13, -11)]   # v5: between the 7-wide houses, never in front of a door or window
 for (x, y) in VLANT:
     mb.add((x, y, 0), FENCE_POST); mb.add((x, y, 1), FENCE_POST)
 furniture = mb.build()
@@ -158,22 +159,37 @@ def door(name, f, open_, dur=6):
     okey(o, f + dur, rot=(0, 0, 100 if open_ else 0))
     EVENTS.append((f, "door_open" if open_ else "door_close", {"name": name}))
 
-# ---- window shutters: spruce trapdoors hinged on the window's west edge; open = folded flat on the wall
+# ---- window shutters: spruce trapdoors; open = folded flat on the wall AWAY from the door (v5: west windows hinge west, east windows
+# hinge east, so an open shutter never hangs over the doorway)
 SHUT = {}
+SHUT_SIGN = {}
 for wname, (wx, wy) in WINDOWS.items():
+    hn_ = wname.split("_")[0]
+    sg = 1 if wx < DOORS[hn_][0] else -1
+    SHUT_SIGN[wname] = sg
     hinge = link(bpy.data.objects.new("Shutter_" + wname, None)); hinge.rotation_mode = "XYZ"
-    hinge.location = (wx - 0.5, wy + 0.5 + 3 / 16, 1.0)
+    hinge.location = (wx - 0.5 * sg, wy + 0.5 + 3 / 16, 1.0)
     msh = MB("ShutterMesh_" + wname)
-    msh.add((0.5, -0.5, 0), [((0, 0, 0), (16, 16, 3), {"north": (M_SPRUCETD_SH, (0, 0, 16, 16)), "south": (M_SPRUCETD_SH, (0, 0, 16, 16)),
+    msh.add((0.5 * sg, -0.5, 0), [((0, 0, 0), (16, 16, 3), {"north": (M_SPRUCETD_SH, (0, 0, 16, 16)), "south": (M_SPRUCETD_SH, (0, 0, 16, 16)),
                                                         "east": (M_SPRUCETD_SH, (0, 0, 3, 16)), "west": (M_SPRUCETD_SH, (0, 0, 3, 16)),
                                                         "up": (M_SPRUCETD_SH, (0, 0, 16, 3)), "down": (M_SPRUCETD_SH, (0, 0, 16, 3))})])
     sm = msh.build(); sm.parent = hinge
     SHUT[wname] = hinge
-    okey(hinge, 0, rot=(0, 0, 178))           # open: swung round flat against the wall west of the window
-def shutter(wname, f, dur=7):
-    o = SHUT[wname]
-    okey(o, f, rot=(0, 0, 178)); okey(o, f + 3, rot=(0, 0, 150)); okey(o, f + dur, rot=(0, 0, 0))
+    okey(hinge, 0, rot=(0, 0, 178 * sg))
+def shutter(wname, f, dur=4):
+    """v5: SLAPS shut in 4 frames (the v4 7-frame swing smeared across the lens)."""
+    o = SHUT[wname]; sg = SHUT_SIGN[wname]
+    okey(o, f, rot=(0, 0, 178 * sg)); okey(o, f + 2, rot=(0, 0, 120 * sg)); okey(o, f + dur, rot=(0, 0, 0))
+    for q in range(f, f + dur + 1):
+        SHUTTER_FR[q] = 0.05
     EVENTS.append((f + dur, "trapdoor_close", {"name": wname}))
+def shutter_open(wname, f, dur=5):
+    o = SHUT[wname]; sg = SHUT_SIGN[wname]
+    okey(o, f, rot=(0, 0, 0)); okey(o, f + dur, rot=(0, 0, 178 * sg))
+    for q in range(f, f + dur + 1):
+        SHUTTER_FR[q] = 0.05
+    EVENTS.append((f, "trapdoor_open", {"name": wname}))
+SHUTTER_FR = {}
 
 # ---- house interiors: warm light inside each house shining out of the windows and doors
 INTERIOR = {}
@@ -187,6 +203,6 @@ def vquad(name, x0, x1, y, z0, z1, mat):
         uvl.data[i].uv = c
     me.materials.append(mat)
     return link(bpy.data.objects.new(name, me))
-WIN_GLOW = flat_mat("WinGlow", (1.0, 0.7, 0.38), emission=1.6)
+WIN_GLOW = tex_mat("block/oak_planks.png", alpha=False, emission=0.35, tint=(1.0, 0.75, 0.5), key="winback")   # v5: a dim warm wall, not a lamp square
 for wname, (wx, wy) in WINDOWS.items():
     vquad("WinBack", wx - 0.45, wx + 0.45, wy - 3.45, 1.05, 1.95, WIN_GLOW)    # far wall of the house, seen through the window

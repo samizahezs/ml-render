@@ -29,10 +29,11 @@ V = Vector
 def link(ob):
     sc.collection.objects.link(ob); return ob
 
-SHOT_LIST = [("hook", 75), ("wide", 66), ("shut1", 45), ("shut2", 45), ("clock", 96), ("trader", 72), ("hope", 36), ("vanish", 84),
-             ("sad", 60), ("snuff", 84), ("door", 42), ("run", 45), ("bread", 96), ("lift", 66), ("babytilt", 45),
-             ("doors", 40), ("doorsB", 54), ("golem", 42), ("sit", 96), ("relight", 78), ("clear", 72), ("poppy", 90),
-             ("firework", 78), ("final", 120)]
+SHOT_LIST = [("hook", 54), ("wide", 42), ("shut1", 40), ("shut2", 33), ("clock", 66), ("trader", 50), ("uneasy", 33), ("hope", 30),
+             ("vanish", 66), ("sad", 51), ("snuff", 57), ("window", 33), ("door", 36), ("run", 39), ("bread", 69), ("lift", 42), ("eat", 57),
+             ("babytilt", 33), ("watch", 36), ("doors", 36), ("doorsB", 42), ("golem", 39), ("arrive", 51), ("joy", 45), ("relight", 57),
+             ("sky", 45), ("moonlit", 45), ("poppy", 63), ("firework", 57), ("sing", 78), ("sing2", 72), ("sing3", 72), ("singcu", 48),
+             ("final", 156)]
 CUTS = [0]
 for _n, _d in SHOT_LIST:
     CUTS.append(CUTS[-1] + _d)
@@ -47,9 +48,9 @@ def shot_at(f):
         if CUTS[i] <= f < CUTS[i + 1]:
             return n
     return SHOT_LIST[-1][0]
-CLEAR_SHOTS = ("poppy", "firework", "final")
+CLEAR_SHOTS = ("moonlit", "poppy", "firework", "sing", "sing2", "sing3", "singcu", "final")
 SET_OF = {n: ("C" if n in CLEAR_SHOTS else "R") for n, _ in SHOT_LIST}
-for n in ("shut1", "shut2", "door", "doors", "doorsB", "golem"):
+for n in ("shut1", "shut2", "window", "door", "watch", "doors", "doorsB", "golem"):
     SET_OF[n] = "V"
 sc.frame_end = TOTAL - 1
 END = min(END, TOTAL - 1)
@@ -249,7 +250,7 @@ for i in range(-1, 8):                       # trodden strip along the south sid
 for j in range(-12, -10):
     for i in (3, 4):
         W[(i, j, -1)] = "path"
-for i in range(-9, 17):                      # village street along the houses
+for i in range(-13, 21):                     # village street along the houses (v5: 7-wide houses)
     W[(i, -11, -1)] = "path"
 for j in range(-24, -16):
     for i in (3, 4):
@@ -281,10 +282,13 @@ def house(name, x0, x1, door_x, windows, y0=-16, y1=-12, h=4, wall="oak_planks")
     for wx in windows:
         W.pop((wx, y1, 1), None)
         WINDOWS[f"{name}_{wx}"] = (wx, y1)
-house("H1", -8, -4, -6, [-5, -7])
-house("H2", -2, 2, 0, [-1, 1])
-house("H3", 5, 9, 7, [6, 8])
-house("H4", 11, 15, 13, [12, 14])
+# v5: houses 7 wide, windows at door +-2 with a plank column between window and door (proper MC door frame;
+# v4 had windows at door+-1 and the east window's open shutter folded over the doorway)
+house("H1", -12, -6, -9, [-11, -7])
+house("H2", -4, 2, -1, [-3, 1])
+house("H3", 5, 11, 8, [6, 10])
+house("H4", 13, 19, 16, [14, 18])
+W[(1, -13, 0)] = "spruce_planks"            # v5: a step inside H2 under the east window: the baby stands on it to look out
 # bell post in the square
 for z in range(0, 3):
     W[(3, -23, z)] = "spruce_log"; W[(5, -23, z)] = "spruce_log"
@@ -318,7 +322,7 @@ def tree(x, y, z=0, h=5, kind="oak"):
                         W.setdefault((x + dx, y + dy, z + dz), leaf)
 TREES = [(-6, 5, 6, "oak"), (-9, -1, 5, "oak"), (11, 6, 6, "oak"), (14, 0, 5, "oak"), (4, 10, 6, "oak"), (-3, 12, 5, "oak"),
          (18, 9, 6, "oak"), (-14, 8, 6, "oak"), (9, 15, 5, "oak"), (-10, 16, 6, "oak"), (20, -2, 5, "oak"), (-16, -3, 5, "oak"),
-         (-12, -17, 7, "spruce"), (-3, -20, 7, "spruce"), (10, -19, 7, "spruce"), (18, -15, 7, "spruce"), (-15, -26, 7, "spruce"),
+         (-15, -19, 7, "spruce"), (-3, -20, 7, "spruce"), (12, -20, 7, "spruce"), (22, -15, 7, "spruce"), (-15, -26, 7, "spruce"),
          (8, -30, 7, "spruce"), (22, -24, 7, "spruce"), (-6, -32, 7, "spruce"), (16, -33, 7, "spruce"), (-20, -12, 7, "spruce"),
          (26, -9, 6, "oak"), (-22, 2, 6, "oak"), (28, 6, 6, "oak"), (-19, 14, 5, "oak")]
 for (tx, ty, th, kd) in TREES:

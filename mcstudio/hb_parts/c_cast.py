@@ -58,9 +58,9 @@ HERO_FACES = face_variants(hero, "entity/player/herobrine.png", "entity/player",
     # sad: brows slant up toward the middle, small closed frown (2-px line, corners one row lower)
     "sad": _px_edits({10: "S.BSSB.S", 11: "SBSSSSBS", 13: ".S....S.", 14: "SSSMMSSS", 15: "SSMSSMSS"}),
     # soft: brows raised, small closed mouth (tender surprise)
-    "soft": _px_edits({10: "SBBSSBBS", 11: "SSSSSSSS", 14: "SSSMMSSS", 15: "SSSSSSSS"}),
+    "soft": _px_edits({10: "SBBSSBBS", 11: "SSSSSSSS", 14: "SSSSSSSS", 15: "SSMMMMSS"}),      # v5: closed thin line (no open "oh" mouth)
     # smile: default brows, small closed U smile (corners on row 14, centre on row 15)
-    "smile": _px_edits({14: "SSMSSMSS", 15: "SSSMMSSS"}),
+    "smile": _px_edits({10: "SBBSSBBS", 11: "SSSSSSSS", 13: "SDSSSSDS", 14: "SMSSSSMS", 15: "SSMMMMSS"}),   # v5: relaxed raised brows, cheeks, shallow closed U (reads on a phone)
 })
 def face(f, which=None):
     for k_, s_ in HERO_FACES.items():
@@ -211,23 +211,26 @@ B_SOCK = socket(baby, "arms", "BabyArms", (0, -3.2, -4.0), (0, 0, 0))
 BREAD_B = item_obj("BreadBaby", "item/bread.png", 0.026); BREAD_B.parent = B_SOCK
 BREAD_T = item_obj("BreadTable", "item/bread.png", 0.022)                          # the bread laid on the table
 T_SOCK = socket(trader, "arms", "TraderArms", (2.0, -3.2, -3.0), (0, 0, 0))   # v4b: in front of the crossed-arm bar (arms-local, below the pivot); (0,-6.5,1) put it behind the nose / inside the head
-POTION = item_obj("Potion", "item/potion.png", 0.027, grip=(7.5, 9.0)); POTION.parent = T_SOCK
-POTION_L = item_obj("PotionLiquid", "item/potion_overlay.png", 0.027, grip=(7.5, 9.0), tint=(0.50, 0.53, 0.70)); POTION_L.parent = T_SOCK
+POTION = item_obj("Potion", "item/potion.png", 0.021, grip=(7.5, 9.0)); POTION.parent = T_SOCK
+POTION_L = item_obj("PotionLiquid", "item/potion_overlay.png", 0.021, grip=(7.5, 9.0), tint=(0.36, 0.42, 0.68)); POTION_L.parent = T_SOCK
 # v4: classic grey-blue invisibility liquid (reads as a potion, not water); bottle and liquid share one grip so they line up
 POTION_L.location = (0, -0.003, 0)
 _pm = POTION_L.data.materials[0]; _pb = _pm.node_tree.nodes["Principled BSDF"]          # v4: the liquid glows faintly (potion glint): reads at night
 _pl = [l for l in _pm.node_tree.links if l.to_socket == _pb.inputs["Base Color"]]
 if _pl:
     _pm.node_tree.links.new(_pl[0].from_socket, _pb.inputs["Emission Color"])
-_pb.inputs["Emission Strength"].default_value = 1.4
+_pb.inputs["Emission Strength"].default_value = 0.45
 G_SOCK = socket(golem, "arm_r", "GolemHand", (0, -3.6, -27.0), (0, 0, 0))
-POPPY_G = item_obj("PoppyGolem", "block/poppy.png", 0.034, grip=(7.5, 14.0)); POPPY_G.parent = G_SOCK
+POPPY_G = item_obj("PoppyGolem", "block/poppy.png", 0.03, grip=(7.5, 14.0)); POPPY_G.parent = G_SOCK
+POPPY_T = item_obj("PoppyTable", "block/poppy.png", 0.022, grip=(7.5, 14.0))           # v5: laid on the table after he looks at it
 CANDLE_ITEM = item_obj("CandleItem", "item/white_candle.png", 0.02)
-ATTACHED["Herobrine"] = [FLINT, ROCKET_H, POPPY_H] + CLOCKS
+BREAD_H = item_obj("BreadHero", "item/bread.png", 0.022); BREAD_H.parent = H_SOCK        # v5: he picks the bread up and takes a bite
+BREAD_BIT = item_obj("BreadBitten", "item/bread.png", 0.022); BREAD_BIT.parent = H_SOCK
+ATTACHED["Herobrine"] = [FLINT, ROCKET_H, POPPY_H, BREAD_H, BREAD_BIT] + CLOCKS
 ATTACHED["Baby"] = [BREAD_B]
 ATTACHED["Trader"] = [POTION, POTION_L]
 ATTACHED["Golem"] = [POPPY_G]
-ALL_ITEMS = [FLINT, ROCKET_H, POPPY_H, BREAD_B, BREAD_T, POTION, POTION_L, POPPY_G, CANDLE_ITEM] + CLOCKS
+ALL_ITEMS = [POPPY_T, FLINT, ROCKET_H, POPPY_H, BREAD_B, BREAD_T, POTION, POTION_L, POPPY_G, CANDLE_ITEM, BREAD_H, BREAD_BIT] + CLOCKS
 for o in ALL_ITEMS:
     hide(o, 0, True)
 
@@ -356,10 +359,11 @@ def clear_after(rig, a, b):
 SEAT_Z = 0.5
 HERO_SEAT = V((3.0, 0.845, SEAT_Z + 0.185 - 0.75))          # north chair (3,1), facing south (yaw 0), the cake right in front
 _VZ = SEAT_Z + 0.17 - 0.705 + 0.23              # v3b: robe hem ON the seat (legs angled down under the table edge)
-SEATS = {"W": (V((1.2, 0.0, _VZ)), 90), "E": (V((4.8, 0.0, _VZ)), 270), "S2": (V((3.88, -0.8, _VZ)), 180)}
+SEATS = {"W": (V((0.8, 0.0, _VZ)), 90), "E": (V((4.8, 0.0, _VZ)), 270)}
+B_STAND = V((1.45, 2.3, 0.0))                 # v5: villager B stands behind the north row (between the lantern post and the baby's chair), facing the party
 def guest_seat(k):
     return SEATS[k][0]
-BABY_SEAT = V((2.0, 0.72, SEAT_Z + 0.0625 + 0.03 - 0.375 + 0.13))  # v3b: robe hem on the seat  # baby sits on chair (2,1) beside him
+BABY_SEAT = V((1.65, 0.72, SEAT_Z + 0.0625 + 0.03 - 0.375 + 0.13))  # v3b: robe hem on the seat  # baby sits on chair (2,1) beside him
 CAT_SEAT = V((4.3, 1.47, 1.105))                            # v3b: cat sits on the high back step of chair (4,1), his left
 def sit_pose(rig, f, splay=14, **extra):
     kw = {"leg_r": (-84, 0, -splay), "leg_l": (-84, 0, splay)}

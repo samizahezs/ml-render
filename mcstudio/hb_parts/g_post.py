@@ -3,6 +3,9 @@
 CAM_PTS = []
 for n_, (a_, la_, l_) in CAMS.items():
     CAM_PTS.append(V(a_))
+for (f_, a_, la_, l_) in CK_LOG:                 # v5: every camera key (moves included), not only shot starts
+    CAM_PTS.append(V(a_))
+SHUTTER.update(SHUTTER_FR)
 for fc in cam.animation_data.action.fcurves:
     pass
 def _near_cam(x, y, r=1.6):
@@ -151,7 +154,10 @@ face_cam(POPPY_G, [(S("golem"), E("golem")), (S("poppy"), E("poppy"))])
 face_cam(POPPY_H, [(S("poppy"), E("final"))])
 face_cam(POTION, [(S("vanish"), E("vanish"))]); face_cam(POTION_L, [(S("vanish"), E("vanish"))])
 face_cam(BREAD_B, [(S("door"), E("bread"))])
-face_cam(FLINT, [(S("hook"), E("hook")), (S("snuff"), E("snuff")), (S("relight"), E("relight"))])
+face_cam(FLINT, [(S("hook"), E("hook")), (S("relight"), E("relight"))])
+face_cam(BREAD_T, [(S("lift"), E("eat"))])
+face_cam(BREAD_H, [(S("eat"), E("eat"))]); face_cam(BREAD_BIT, [(S("eat"), E("babytilt"))])
+face_cam(ROCKET_H, [(S("firework"), E("firework"))])
 
 for fc in cam.animation_data.action.fcurves:
     for k in fc.keyframe_points:
@@ -191,7 +197,7 @@ def audit():
             vs = [c + (v - c) * shrink for v in vs]
         return BVHTree.FromPolygons(vs, [p.vertices[:] for p in me.polygons])
     props = [furniture, lanterns] + [d[k] for d in CAKES.values() for k in ("full", "off", "on")] + \
-            [c for h in DOOR_OB.values() for c in h.children] + [BREAD_T]
+            [c for h in DOOR_OB.values() for c in h.children] + [c for h in SHUT.values() for c in h.children] + [BREAD_T, ROCKET_F]
     wt = tree(world, None)
     hits = {}
     dbg_done = set()
@@ -212,7 +218,7 @@ def audit():
         T = {}
         for gname, obs in groups.items():
             vv = [o for o in obs if not o.hide_render and o.type == "MESH"]
-            T[gname] = [(o, tree(o, 0.94)) for o in vv]
+            T[gname] = [(o, tree(o, 0.97)) for o in vv]
         pt = [(o, tree(o, None)) for o in props if not o.hide_render]      # exact (a 0.999 shrink about a far centroid shifted props ~6 mm)
         names = list(T)
         for i in range(len(names)):
