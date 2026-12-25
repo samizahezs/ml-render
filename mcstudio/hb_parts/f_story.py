@@ -599,9 +599,8 @@ cat.key(f, head=(0, 0, 0))
 FA0, FL0 = hfcam((2.5, 0.8, 1.6), 235, 2.6, 30, dz=0.9)              # v4: close on him + the baby from his right-front ...
 shot("final", FA0, FL0, FIN_A, FIN_L, lens0=30, lens1=26)
 ck(f + 44, FA0 + V((0.03, -0.06, 0.02)), FL0, 30)                       # ... hold the smile, then ease back to the hook framing
-_fm = 0.4                                                                # v4b: mid key pulled back away from the cake and up, wide lens:
-_fmA = FA0.lerp(FIN_A, _fm); _fmD = V((_fmA.x - 3.0, _fmA.y - 0.0, 0)).normalized()   # the cake stays <= ~33 % of the width during the move (was 45 %)
-ck(f + 80, _fmA + _fmD * 1.5 + V((0, 0, 0.5)), FL0.lerp(FIN_L, _fm), 22)
+_fm = 0.5                                                                # v4c: halfway, risen 1.2 m with a wider lens: the cake stays <= ~36 % during
+ck(f + 80, FA0.lerp(FIN_A, _fm) + V((0, 0, 1.2)), FL0.lerp(FIN_L, _fm), 24)   # the move (was 42 %) without swinging behind villager A's back (v4b did)
 ck(E("final") - 10, FIN_A, FIN_L, 26)                                    # settles on the hook framing (loop)
 shot_lights("final", HEAD_C, FIN_A, side=1, kmul=0.7, rmul=0.8, subj2=BABY_HEAD, r2mul=0.5)
 lkey(TABLE_POOL, f, 26)
