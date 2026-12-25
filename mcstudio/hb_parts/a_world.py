@@ -393,9 +393,9 @@ def plane(name, x0, y0, x1, y1, z, mat, uv_tile=1.0):
     me.materials.append(mat)
     return link(bpy.data.objects.new(name, me))
 river = plane("River", -26.5, RIVER_Y[0] - 0.5, 33.5, RIVER_Y[1] + 0.5, -0.32, WATER)
-# puddles on the hill: dark glossy patches that pick up candle and lantern light
+# puddles: REMOVED in v4 (they reflected the night sky as flat black squares in the wide, trader and run shots)
 PUDDLE = flat_mat("Puddle", (0.05, 0.06, 0.09), rough=0.04)
 for (px_, py_, sx_, sy_) in ((-1.2, -2.3, 1.4, 0.9), (2.6, -3.1, 1.1, 0.7), (5.4, -2.6, 1.6, 0.8), (3.4, -4.4, 0.9, 1.3),
                               (0.4, 1.6, 1.2, 0.7), (4.6, 1.9, 1.5, 0.6), (8.6, -1.0, 0.9, 1.1), (3.5, -11.3, 1.4, 0.6),
                               (-2.6, -11.2, 1.8, 0.5), (8.8, -11.0, 1.2, 0.6)):
-    plane("Puddle", px_ - sx_ / 2, py_ - sy_ / 2, px_ + sx_ / 2, py_ + sy_ / 2, 0.004, PUDDLE)
+    pass

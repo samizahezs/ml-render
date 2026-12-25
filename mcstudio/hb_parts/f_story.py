@@ -204,7 +204,7 @@ face(f, None); face(f + 10, "soft")
 eyes(f, 3.0); eyes(f + 14, 3.8); eyeglow(f + 14, 1.3)
 hero.key(f, head=(6, 0, 4), body=(0, 0, 0), arm_r=A_REST)
 hero.key(f + 14, head=(-8, 0, 12)); hero.key(E("hope"), head=(-9, 0, 13))
-HPA, HPL = hfcam((3.02, 0.70, 1.75), 284, 1.5, 70, dz=0.35)            # frontal-ish CU from the trader's side
+HPA, HPL = hfcam((3.02, 0.70, 1.78), 300, 1.4, 70, dz=0.4)    # v4: off the candle line, the flame stays below his chin            # frontal-ish CU from the trader's side
 shot("hope", HPA, HPL, *push(HPA, HPL, 0.06), lens0=70)
 shot_lights("hope", HEAD_C, HPA, side=1, kmul=1.0, rmul=1.0)
 
@@ -400,7 +400,7 @@ f = S("doorsB")
 door_step(vC, "doorsB", "H4", (13.095, -12.9, 0), (13.095, -10.9, 0), 0, 40)
 hide(vB, f, True)
 hide(cat, f, True); hide(cat, f + 28, False)                     # v4: the cat follows villager C out of the same door (in frame)
-CB0, CB1 = V((12.74, -12.8, 0.035)), V((12.6, -11.8, 0.035))
+CB0, CB1 = V((13.2, -12.85, 0.035)), V((13.5, -11.6, 0.035))   # v4: out of the door after C, then to the lit side
 snap(cat, f, loc=CB0, yaw=180); cat_pose(f, False)
 root(cat, f + 30, loc=CB0, yaw=180)
 quad_walk(cat, f + 30, E("doorsB"), CB0, CB1, yaw=180, period=10, amp=30)
@@ -469,8 +469,8 @@ hero.key(f + 36, head=(-3, 0, 40))                                  # ... and at
 hero.key(E("sit"), head=(-2, 0, 30))
 STA, STL = V((3.6, -3.6, 5.2)), V((3.6, 0.9, 0.9))     # v4: high crane on the table filling up (C hops on, the cat leaps, the golem arrives)
 shot("sit", STA, STL, STA + V((0, 0.08, -0.05)), STL, lens0=24)
-shot_lights("sit", V((3.0, 0.0, 1.5)), STA, side=1, kmul=1.0, rmul=1.0, subj2=HEAD_C, r2mul=0.5, dist=3.0)
-key_light("sit", V((3.0, -3.2, 3.2)), V((3.0, 0.0, 1.6)), 180, (1.0, 0.8, 0.6), o=FILL)
+shot_lights("sit", V((3.0, 0.0, 1.5)), STA, side=1, kmul=1.6, rmul=1.0, subj2=HEAD_C, r2mul=0.5, dist=3.0)
+key_light("sit", V((3.4, -2.6, 3.6)), V((3.6, 1.0, 1.2)), 420, (1.0, 0.8, 0.6), o=FILL)   # v4: brighter crane
 lkey(TABLE_POOL, f, 8.0)
 
 # ---------------- 18 RELIGHT (2.6 s, medium-wide): flint and steel again: the candle lights, everyone's faces turn warm
@@ -555,30 +555,30 @@ walk(golem, f + 40, f + 52, GOLEM_GIVE, GOLEM_STAND, yaw=GOLEM_YAW, period=24, a
 golem.key(f + 54, arm_r=G_GIVE)
 golem.key(f + 68, arm_r=(-18, 0, 4), body=(0, 0, 0), head=(18, 0, 0))   # steps back, lowers the arm
 face(f + 48, "smile"); eyes(f + 48, 2.0); eyeglow(f + 48, 0.8)
-PPA, PPL = hfcam((3.5, 1.3, 1.85), 280, 3.6, 35, dz=1.6)          # high front: hero, golem behind, cat between; over villager C
+PPA, PPL = hfcam((3.35, 1.3, 1.85), 245, 3.8, 35, dz=1.6)       # v4: from his right-front (B's chair moved into the old az 280 line)          # high front: hero, golem behind, cat between; over villager C
 shot("poppy", PPA, PPL, *push(PPA, PPL, 0.05), lens0=26)
 shot_lights("poppy", V((3.6, 1.0, 1.9)), PPA, side=-1, kmul=1.0, rmul=1.0, subj2=GOLEM_STAND + V((0, 0, 2.2)), r2mul=0.7, dist=2.8)
 
 # ---------------- 21 FIREWORK (2.6 s): close on his right hand: he sets a rocket on the table, it launches at once (MC "use"); the camera
 # pulls back and tilts up with it; it bursts low over the party, everyone looks up
 f = S("firework")
-show_item(ROCKET_H, f, f + 19)
+show_item(ROCKET_H, f, f + 16)
 hero.key(f, arm_r=A_REST, arm_l=L_NEAR, head=(-4, 0, 10), body=B_NEAR)
 hero.key(f + 3, arm_r=A_REST, head=(10, 0, -22))                        # looks down at the rocket in his hand
 hero.key(f + 10, arm_r=(-100, 0, -22), head=(14, 0, -24), body=B_NEAR)  # lifts it a little ...
 hero.key(f + 17, arm_r=A_ROCKET, head=(16, 0, -26))                     # ... and sets it down on the table
-hero.key(f + 26, arm_r=A_ROCKET, head=(-10, 0, -12)); hero.key(f + 34, arm_r=A_REST, head=(-32, 0, -4))
-EVENTS.append((f + 18, "place", None))
-firework(f + 19, ROCKET_POS + V((0, 0, 0.18)), (2.7, 0.1, 9.5), f + 44, radius=5.0)
+hero.key(f + 21, arm_r=(-92, 0, -22), head=(14, 0, -24)); hero.key(f + 27, arm_r=(-90, 0, -26), head=(-8, 0, -10)); hero.key(f + 36, arm_r=A_REST, head=(-32, 0, -4))
+EVENTS.append((f + 17, "place", None))
+firework(f + 25, ROCKET_POS + V((0, 0, 0.18)), (2.7, 0.1, 9.5), f + 48, radius=5.0, f_place=f + 17)
 for r_ in (vA, vB, vC):
-    r_.key(f + 24, head=(-8, 0, 0)); r_.key(f + 36, head=(-40, 0, 4))
-baby.key(f + 24, head=(-40, 0, 0)); cat.key(f + 28, head=(-34, 0, 0))
+    r_.key(f + 28, head=(-8, 0, 0)); r_.key(f + 40, head=(-40, 0, 4))
+baby.key(f + 30, head=(-40, 0, 0)); cat.key(f + 32, head=(-34, 0, 0))
 golem.key(f + 28, head=(-26, 0, 0))
-FWA0, FWL0 = V((1.5, -1.15, 2.25)), V((2.42, 0.3, 1.25))
-FWA1, FWL1 = V((1.0, -2.3, 1.6)), V((2.6, 0.2, 3.3))
-ck(f, FWA0, FWL0, 30); ck(f + 19, FWA0 + V((-0.03, -0.04, 0)), FWL0, 30)
-ck(f + 40, FWA1, FWL1, 18); ck(E("firework"), FWA1 + V((-0.02, -0.03, 0)), FWL1, 18)
-CAMS["firework"] = (FWA0, FWL0, 30)
+FWA0, FWL0 = V((2.6, -2.6, 3.2)), V((2.65, 0.45, 1.4))       # v4: high front medium (searched: rocket + face in frame, cake 22 %)
+FWA1, FWL1 = V((2.4, -3.0, 1.7)), V((2.65, 0.3, 3.6))
+ck(f, FWA0, FWL0, 24); ck(f + 25, FWA0 + V((-0.02, 0.04, -0.02)), FWL0, 24)
+ck(f + 44, FWA1, FWL1, 18); ck(E("firework"), FWA1 + V((-0.02, -0.03, 0)), FWL1, 18)
+CAMS["firework"] = (FWA0, FWL0, 24)
 shot_lights("firework", V((2.6, 0.4, 1.5)), FWA0, side=1, kmul=0.9, rmul=0.8, dist=2.2)
 
 # ---------------- 22 FINAL (4 s, rock steady, eases onto the hook's framing): candle light, his smile, the poppy, the baby beside him

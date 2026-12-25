@@ -52,8 +52,8 @@ _mn.links.new(_mbw.outputs[0], _mgt.inputs[0]); _mn.links.new(_mgt.outputs[0], _
 _mn.links.new(_mtr.outputs[0], _mmx.inputs[1]); _mn.links.new(_me.outputs[0], _mmx.inputs[2])
 _mn.links.new(_mmx.outputs[0], _mn.nodes["Material Output"].inputs[0])
 _md = V((math.sin(R(215)) * -1, math.cos(R(215)) * -1, 0)).normalized()
-moon_disc = sprite("MoonDisc", MOON_MAT, 16.0)
-moon_disc.location = V((3.8, -4.3, 0.85)) + V((0.16, 1.0, 1.05)).normalized() * 210   # v4: in the clear shot's sky (north, high), above the cloud layer
+moon_disc = sprite("MoonDisc", MOON_MAT, 7.0)
+moon_disc.location = V((3.8, -4.3, 0.85)) + V((0.16, 1.0, 1.05)).normalized() * 88    # (inside the 100 m camera clip; z ~62, above the clouds)   # v4: in the clear shot's sky (north, high), above the cloud layer
 
 # flat Minecraft cloud layer: during rain it covers everything (COVER=1); the halves slide apart when the sky clears
 CLOUD = bpy.data.materials.new("Clouds"); CLOUD.use_nodes = True
@@ -159,7 +159,10 @@ _rs = random.Random(9)
 _sp = []
 for _ in range(30):                                            # table top + the cake
     x = _rs.uniform(1.6, 4.4); y = _rs.uniform(-0.45, 0.45)
-    z = 1.5 if (abs(x - 3) < 0.42 and abs(y) < 0.42) else 1.0
+    _ch = 0.4375 * CAKE_S - 0.02                               # v4: the 0.6-scale cake (top 1.30): no splashes floating over the old top
+    z = 1.0 + 0.5 * CAKE_S if (abs(x - 3) < _ch and abs(y) < _ch) else 1.0
+    if abs(x - 3) < _ch + 0.06 and abs(y) < _ch + 0.06 and not (abs(x - 3) < _ch and abs(y) < _ch):
+        continue                                                 # (and none hanging off the cake edge)
     if not (abs(x - 3) < 0.12 and abs(y) < 0.12):
         _sp.append((x, y, z))
 for _ in range(24):                                            # chair steps (north row)
@@ -295,9 +298,13 @@ SPARK_SPR = [tex_mat(f"particle/spark_{i}.png", alpha=True, emission=9.0, tint=F
 ROCKET_F = item_obj("RocketFly", "item/firework_rocket.png", 0.024)
 hide(ROCKET_F, 0, True)
 FW_LIGHT = mc.point_light((0, 0, 0), energy=0, color=(1.0, 0.7, 0.6), name="FireworkFlash", size=2.0)
-def firework(f_launch, base, apex, f_burst, n=90, radius=7.0):
-    hide(ROCKET_F, f_launch, False); hide(ROCKET_F, f_burst, True)
+def firework(f_launch, base, apex, f_burst, n=90, radius=7.0, f_place=None):
+    hide(ROCKET_F, f_place if f_place is not None else f_launch, False); hide(ROCKET_F, f_burst, True)
     base, apex = V(base), V(apex)
+    if f_place is not None:                                      # v4: it stands on the table, fuse fizzing, before it lifts off
+        okey(ROCKET_F, f_place, loc=base, rot=(0, 0, 0)); okey(ROCKET_F, f_launch - 1, loc=base, rot=(0, 0, 0))
+        for ff in range(f_place + 1, f_launch, 2):
+            sparks(ff, base - V((0, 0, 0.12)), n=3)
     for k in range(0, f_burst - f_launch + 1):
         t = k / max(1, f_burst - f_launch)
         e = t * t * (3 - 2 * t) * 0.35 + t * 0.65
@@ -305,7 +312,7 @@ def firework(f_launch, base, apex, f_burst, n=90, radius=7.0):
         if k % 2 == 0:
             o = sprite("Trail", SPARK_SPR[1], 0.12)
             p = base.lerp(apex, e) - V((0, 0, 0.25))
-            sprite_path(o, [(f_launch + k - 1, p, 0.0), (f_launch + k, p, 1.0), (f_launch + k + 6, p - V((0, 0, 0.3)), 0.0)])
+            sprite_path(o, [(f_launch + k - 1, p, 0.0), (f_launch + k, p, 1.0), (min(f_launch + k + 6, cut_after(f_launch) - 1), p - V((0, 0, 0.3)), 0.0)])
     EVENTS.append((f_launch, "fw_launch", None))
     rnd = random.Random(42)
     nxt = cut_after(f_burst) + 140
@@ -319,6 +326,8 @@ def firework(f_launch, base, apex, f_burst, n=90, radius=7.0):
             p = apex + d * (radius * (1 - math.exp(-t * 3.2))) + V((0, 0, -1.6 * t * t))
             keys.append((f_burst + k, p, (1.0 - k / 50) * (0.7 + 0.5 * ((i + k) % 2))))
         keys.append((f_burst + 48, keys[-1][1], 0.0))
+        c_cut = cut_after(f_burst) - 1                           # v4: no star sprites leaking into the next shot
+        keys = [k for k in keys if k[0] < c_cut] + [(c_cut, keys[0][1], 0.0)]
         sprite_path(o, keys)
     FW_LIGHT.location = apex
     c_ = cut_after(f_burst)                     # the flash must die at the cut (v1 lit the final's first frames like daylight)
