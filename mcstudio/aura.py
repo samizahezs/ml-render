@@ -347,8 +347,7 @@ def snap(rig, f, loc=None, yaw=None, pitch=0.0, roll=0.0):
         root(rig, f - 1)
     root(rig, f, loc=loc, yaw=yaw, pitch=pitch, roll=roll)
 def yaw_to(a, b):
-    d = V(b) - V(a)
-    return math.degrees(math.atan2(d.x, -d.y))
+    return math.degrees(math.atan2(b[0] - a[0], -(b[1] - a[1])))
 def near(cur, tgt):
     while tgt - cur > 180: tgt -= 360
     while tgt - cur < -180: tgt += 360
@@ -606,7 +605,7 @@ house("H3", (-6, -11), 0)
 house("H4", (6, -11), 0)
 house("H5", (12, 3), 90)            # east, faces WEST (sun into its windows): the witness house
 # bell on a post (meeting point, west half)
-BELL_C = V((-5.5, 3.0))
+BELL_C = V((-5.5, 3.0, 0.0))
 for z in range(0, 3):
     W[(-7, 3, z)] = "spruce_log"; W[(-4, 3, z)] = "spruce_log"
 for x in (-7, -6, -5, -4):
