@@ -52,7 +52,22 @@ _mn.links.new(_mbw.outputs[0], _mgt.inputs[0]); _mn.links.new(_mgt.outputs[0], _
 _mn.links.new(_mtr.outputs[0], _mmx.inputs[1]); _mn.links.new(_me.outputs[0], _mmx.inputs[2])
 _mn.links.new(_mmx.outputs[0], _mn.nodes["Material Output"].inputs[0])
 MOON_POS = V((3.0, -60.0, 62.0))                     # v5: south sky, ~45 deg up from the table, 86 m (inside the 100 m clip), above the cloud layers
-moon_disc = sprite("MoonDisc", MOON_MAT, 17.0)       # (the full_moon tile is mostly black border: the disc is ~1/4 of it)
+# v5: the MC moon is a square: an emissive pixel quad (procedural 16x16 face, the palette full_moon.png read too small), ~5 % of the frame
+_mi = bpy.data.images.new("moon16", 16, 16, alpha=True); _mp = []
+for _y in range(16):
+    for _x in range(16):
+        edge = _x in (0, 15) or _y in (0, 15)
+        crater = (_x, _y) in {(4, 4), (5, 4), (4, 5), (10, 6), (11, 6), (10, 7), (6, 10), (7, 10), (6, 11), (11, 11), (3, 9), (12, 3)}
+        c = (0.55, 0.57, 0.6) if edge else ((0.62, 0.64, 0.68) if crater else (0.9, 0.92, 0.86))
+        _mp += [c[0], c[1], c[2], 1.0]
+_mi.pixels = _mp
+MOON_Q = bpy.data.materials.new("MoonQ"); MOON_Q.use_nodes = True
+_qn = MOON_Q.node_tree; _qn.nodes.remove(_qn.nodes["Principled BSDF"])
+_qt = _qn.nodes.new("ShaderNodeTexImage"); _qt.image = _mi; _qt.interpolation = "Closest"
+_qe = _qn.nodes.new("ShaderNodeEmission"); _qe.inputs[1].default_value = 6.0; _qn.links.new(_qt.outputs["Color"], _qe.inputs[0])
+_qn.links.new(_qe.outputs[0], _qn.nodes["Material Output"].inputs[0])
+moon_disc = sprite("MoonDisc", MOON_Q, 4.6)
+moon_disc.visible_shadow = False
 moon_disc.location = MOON_POS
 
 # v5: REAL Minecraft clouds = meshes built from clouds.png: each cloud pixel -> a 12 x 12 m cell, 4 m thick, face-culled.
