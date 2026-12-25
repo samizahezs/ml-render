@@ -207,7 +207,8 @@ for q in range(16):
     o = item_obj(f"Clock{q}", f"item/clock_{(q * 4 + 40) % 64:02d}.png", 0.022); o.parent = H_FLAT; CLOCKS.append(o)
 ROCKET_H = item_obj("RocketHand", "item/firework_rocket.png", 0.024); ROCKET_H.parent = H_SOCK
 POPPY_H = item_obj("PoppyHero", "block/poppy.png", 0.024, grip=(7.5, 14.0)); POPPY_H.parent = H_LSOCK
-B_SOCK = socket(baby, "arms", "BabyArms", (0, -5.6, -2.6), (0, 0, 0))   # v5b: loaf clearly in front of the crossed arms (at -3.2/-4.0 it sat inside them)
+B_SOCK = link(bpy.data.objects.new("BabyBreadHold", None)); B_SOCK.parent = baby.root
+B_SOCK.location = (0, -0.72, 1.12)   # v5b: root-local (rig scale 0.5): 0.36 m in front of the root, at the crossed arms, under the nose; on the arms socket it sat hidden inside the arms
 BREAD_B = item_obj("BreadBaby", "item/bread.png", 0.03); BREAD_B.parent = B_SOCK
 BREAD_T = item_obj("BreadTable", "item/bread.png", 0.022)                          # the bread laid on the table
 T_SOCK = socket(trader, "arms", "TraderArms", (2.0, -3.2, -3.0), (0, 0, 0))   # v4b: in front of the crossed-arm bar (arms-local, below the pivot); (0,-6.5,1) put it behind the nose / inside the head
