@@ -1157,7 +1157,7 @@ B_SAFE = V((1.35, -1.9, 0.0))           # cell (1,-2): pulled clear before B3 dr
 B_GIFT = V((1.14, -1.29, 0.0))           # cell (1,-1): it steps up to him to give the poppy
 KP = V((1.95, -1.15, 0.0))              # Herobrine kneels on cell (2,-1) (knees + shins behind him, away from the edge)
 RUN_END = V((1.72, -0.62, 0.0))
-E_STOP = V((-1.2, 2.4, 0.0)); E_BACK = V((-1.75, 3.05, 0.0))
+E_STOP = V((-1.2, 2.4, 0.0)); E_BACK = V((-1.55, 2.78, 0.0))
 HS = V((1.4, -0.5, 0.0))                # Herobrine standing spot after the rescue
 G0 = V((9.3, -2.6, 0.0)); G1 = V((8.6, 1.4, 0.0)); G2 = V((6.3, 1.7, 0.0)); G3 = V((3.06, 2.03, 0.0)); G4 = V((2.46, 2.08, 0.0))
 DOOR_H1_OUT = V((-6.10, 9.55, 0.0)); DOOR_H1_IN = V((-6.10, 12.35, 0.0))
@@ -1581,7 +1581,7 @@ for q, pp in enumerate((-14, 4, -12, 2)):
     pose(baby, F_TAKE + 12 + 4 * q, head=(pp, 0, 0))
 face(hero, F_TAKE + 8, "smile"); look(hero, F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
 GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
-GFA, GFL = fcam(V((1.96, -0.95, 0.95)), 250, 3.0, 24, dz=0.25)
+GFA, GFL = fcam(V((1.96, -0.95, 0.95)), 225, 3.0, 24, dz=0.25)
 shot("gift", GFA, GFL, *push(GFA, GFL, 0.06), lens0=24)
 cam_fill("gift", GFA + V((0, 0, 0.6)), 35)
 
@@ -1589,7 +1589,7 @@ cam_fill("gift", GFA + V((0, 0, 0.6)), 35)
 f = S("h_smile")
 HAND_HOLD = hand_r(P_BACK, YAW_G, {"body": (4, 0, 0), "arm_r": A_HOLD})
 look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK); look(hero, f + 16, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
-HMA, HML = fcam(P_BACK + V((0, 0, 1.45)), 222, 1.8, 35, dz=-0.2)
+HMA, HML = fcam(P_BACK + V((0, 0, 1.45)), 338, 1.8, 35, dz=-0.15)
 shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=24)
 cam_fill("h_smile", HMA + V((0, 0, 0.5)), 30)
 walk(golem, f + 15, S("golem") + 36, G2, G3, period=30, amp=22, bob=0.03, lean=3, arm_amp=0.5)
@@ -1650,7 +1650,7 @@ cam_fill("golem", GOA + V((0.4, -0.2, 0.6)), 40)
 
 # ---------------- 26 GATHER (1.2 s): the villagers walk PAST 303 (>= 1.6 m, heads forward) and gather around Herobrine and the baby
 f = S("gather")
-VA_T = V((1.6, 0.15, 0.0)); VB_T = V((0.15, 1.45, 0.0)); VC_T = V((2.25, -0.25, 0.0))
+VA_T = V((1.6, 0.15, 0.0)); VB_T = V((0.35, 1.55, 0.0)); VC_T = V((2.25, -0.25, 0.0))
 ROUTE = {"VillagerA": [V((-1.0, -1.3, 0)), V((1.3, -1.2, 0))], "VillagerB": [V((-1.3, 0.6, 0))], "VillagerC": [V((-1.0, -1.3, 0)), V((1.3, -1.2, 0))]}
 for r_, t_, f0, dur in ((vA, VA_T, S("doors") + 60, 62), (vB, VB_T, S("doors") + 70, 90), (vC, VC_T, S("doors") + 92, 72)):
     walk(r_, f0, f0 + 30, WPT1, WPT2, period=12, amp=32, arms=False)
@@ -1674,9 +1674,9 @@ look(ent, f, HS + V((0, 0, 1.6)), base_yaw=125, frm=E_STOP)
 YAW_EB = 125
 walk(ent, f + 26, f + 40, E_STOP, E_BACK, yaw=YAW_EB, period=14, amp=-22, lean=-3, head=(-4, 0, 0))
 eyes(ent, f + 26, 4.2); eyes(ent, f + 40, 2.6); face(ent, f + 26, "grim")
-EAL_A, EAL_L = V((-3.8, 4.2, 2.1)), V((0.6, 1.3, 1.2))
-shot("e_alone", EAL_A, EAL_L, lens0=24)
-cam_fill("e_alone", V((-2.6, 3.4, 2.4)), 50)
+EAL_A, EAL_L = V((-5.2, 2.0, 2.3)), V((0.4, 1.6, 1.2))
+shot("e_alone", EAL_A, EAL_L, lens0=22)
+cam_fill("e_alone", V((-3.4, 1.6, 2.4)), 50)
 
 # ---------------- 28 E_FADE (1.4 s): he turns away into the sun, his eyes die and he dissolves into grey smoke
 f = S("e_fade")
@@ -1701,13 +1701,16 @@ cam_fill("e_fade", EFA + V((0, 0, 0.5)), 20)
 f = S("final")
 face(hero, f + 10, "smile")
 look(hero, f + 6, B_FIN + V((0, 0, 0.8)), frm=HS); look(hero, f + 60, V((-2.0, 1.2, 1.4)), frm=HS)
+FNA, FNL = V((-2.18, -1.06, 0.8)), V((0.71, 0.6, 1.1))
 look(baby, f, HS + V((0, 0, 1.6)), frm=B_FIN)
+_by0 = yaw_of(baby); _by1 = near(_by0, (yaw_to(B_FIN, HS) + yaw_to(B_FIN, FNA)) / 2 if abs(yaw_to(B_FIN, HS) - yaw_to(B_FIN, FNA)) < 180 else yaw_to(B_FIN, FNA))
+root(baby, f + 40, loc=B_FIN, yaw=_by0); root(baby, f + 50, loc=B_FIN, yaw=_by1)
+look(baby, f + 50, FNA + V((0, 0, 0.4)), frm=B_FIN, base_yaw=_by1)
 look(golem, f + 4, HS + V((0, 0, 1.4)), frm=G4)
 for r_ in (vA, vB, vC):
     look(r_, f + 8, HS + V((0, 0, 1.6)), frm=where(r_))
 EVENTS.append((f + 30, "baby_yes", None)); EVENTS.append((f + 70, "hmm", {"rig": "VillagerA"}))
 FNC = V((1.0, 0.25, 1.05))
-FNA, FNL = V((-2.18, -1.06, 0.8)), V((0.71, 0.6, 1.1))
 shot("final", FNA, FNL, *push(FNA, FNL, 0.05), lens0=22)
 cam_fill("final", FNA + V((0, 0, 0.6)), 30)
 EVENTS.append((0, "meta", {"total": TOTAL, "cuts": CUTS, "names": [n for n, _ in SHOT_LIST]}))
