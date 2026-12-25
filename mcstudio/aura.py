@@ -1598,10 +1598,10 @@ cam_fill("gift", GFA + V((0, 0, 0.6)), 35)
 # ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile (baby moves to his right side)
 f = S("h_smile")
 HAND_HOLD = hand_r(P_BACK, YAW_G, {"body": (4, 0, 0), "arm_r": A_HOLD})
-look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-16, 0, 0)); look(hero, f + 16, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK, extra=(-18, 0, 0))
-# low chest-up from the south-west (same side as the gift, baby off-frame right): his face 3/4, poppy in hand at frame right
-HMA, HML = V((1.2, -1.5, 1.0)), V((2.2, -0.36, 1.3))
-shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=24)
+look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-14, 0, 0)); look(hero, f + 16, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-20, 0, 6))   # stays on the poppy (no eyeline flip after the west two-shot), head lifts as the smile comes
+# chest-up from the south-east, a little below his eyes: poppy in front of his chest, face 3/4 above it (from the west his raised arm covers the mouth)
+HMA, HML = V((3.6, -1.6, 1.1)), V((1.98, -0.28, 1.35))
+shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=32)
 cam_fill("h_smile", HMA + V((0, 0, 0.5)), 30)
 walk(golem, f + 15, S("golem") + 36, G2, G3, period=30, amp=22, bob=0.03, lean=3, arm_amp=0.5)
 B_AFTER = B_GIFT
