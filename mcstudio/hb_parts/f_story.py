@@ -289,7 +289,8 @@ hide(baby, E("window") + 1, True)
 WNL = V((1.0, -12.3, 1.78)); WNA = WNL + V((0.22, 0.975, 0)).normalized() * 5.6 + V((0, 0, 0.2))
 shot("window", WNA, WNL, WNA + V((0, -0.1, 0)), WNL, lens0=85)
 shot_lights("window", WNL, WNA, side=1, kmul=0.0, rmul=0.5, fmul=0.6, dist=1.4)
-key_light("window", V((1.2, -9.9, 2.2)), WNL + V((0, -0.3, -0.1)), 150, (0.85, 0.9, 1.0))
+key_light("window", V((1.2, -9.9, 2.2)), WNL + V((0, -0.3, -0.1)), 480, (0.85, 0.9, 1.0))
+face_fill("window", WNA, 420, up=0.3)
 lkey(INTERIOR["H2"], f, 180)
 
 # ---------------- 12 DOOR (1.2 s): the door of H2 opens; the baby steps out into the rain holding a loaf of bread
@@ -312,7 +313,9 @@ walk(baby, f, E("run"), (3.5, -10.6, 0), (3.5, -5.6, 0), yaw=180, period=8, amp=
 baby.key(f, arms=(-72, 0, 0)); baby.key(E("run"), arms=(-72, 0, 0))
 RNA, RNL = V((3.25, -3.9, 1.05)), V((3.5, -8.5, 0.8))
 shot("run", RNA, RNL, RNA + V((0, 0.1, 0)), V((3.5, -6.6, 0.7)), lens0=30)
-shot_lights("run", V((3.5, -7.5, 0.7)), RNA, side=1, kmul=2.4, rmul=1.2, dist=1.8)
+shot_lights("run", V((3.5, -7.5, 0.7)), RNA, side=1, kmul=6.0, rmul=1.8, fmul=3.0, dist=1.8)
+key_light("run", V((5.2, -6.2, 3.6)), V((3.5, -8.4, 0.3)), 1400, (0.78, 0.85, 1.0), o=FILL)
+face_fill("run", RNA, 160, up=0.9)
 hero.key(f, head=(21, 0, 0), body=(0, 0, 0), arm_r=A_REST)
 
 # ---------------- 14 BREAD (2.3 s): the baby comes round the table end into frame (whole body), stops beside the chair, looks at him,
@@ -337,8 +340,9 @@ _b0 = BB2 + V((0.3, -0.12, 1.08)); _land = BREAD_POS + V((-0.16, 0.03, 0)); _ap 
 for k in range(0, 9):
     t = k / 8
     p = _b0 * (1 - t) ** 2 + _ap * 2 * t * (1 - t) + _land * t * t
-    okey(BREAD_T, B_REL + 1 + k, loc=p, rot=(90 * t + 40 * (1 - t), 0, 90 + 160 * (1 - t)))
-okey(BREAD_T, B_REL + 12, loc=BREAD_POS, rot=(90, 0, 90))                    # slides to a stop in front of his hand
+    okey(BREAD_T, B_REL + 1 + k, loc=p, rot=(90 * t + 40 * (1 - t), 0, 90 + 160 * (1 - t)), scale=(1.55, 1.55, 1.55))
+okey(BREAD_T, B_REL + 12, loc=BREAD_POS, rot=(90, 0, 90), scale=(1.15, 1.15, 1.15))
+okey(BREAD_T, E("bread"), scale=(1.15, 1.15, 1.15)); okey(BREAD_T, E("bread") + 1, scale=(1, 1, 1)); okey(BREAD_T, S("eat") + 13, scale=(1, 1, 1))                    # slides to a stop in front of his hand
 EVENTS.append((B_REL + 1, "throw", None)); EVENTS.append((B_REL + 9, "place", None))
 burst(B_REL + 9, _land + V((0, 0, 0.04)), 4, CRUMB_MAT, spread=0.18, up=0.35, size=0.02, life=8, floor=1.0)
 baby.key(f + 50, arms=(-43, 0, 0), head=(-10, 0, 0))
@@ -447,11 +451,11 @@ cam_fill("doors", V((9.9, -8.9, 2.6)), 260)
 
 # ---------------- 20 DOORSB (1.4 s): H4 (wider, from the north-west): the cat dashes out first and waits on the path; villager C follows
 f = S("doorsB")
-door_step(vC, "doorsB", "H4", (16.1, -13.8, 0), (15.95, -11.05, 0), 0, 30, wd=12)
+door_step(vC, "doorsB", "H4", (16.12, -13.8, 0), (16.12, -11.05, 0), 0, 30, wd=12)
 hide(vB, f, True)
 hide(cat, f, False)
-CB0, CB1 = V((16.2, -12.42, 0.035)), V((17.5, -10.55, 0.035))      # east of the hinge (the open leaf is on the west)
-CBM = V((16.2, -11.1, 0.035))     # stops ON the street (river bank starts at y -9.5)
+CB0, CB1 = V((16.02, -12.42, 0.035)), V((17.5, -10.55, 0.035))      # east of the hinge (the open leaf is on the west)
+CBM = V((16.6, -10.95, 0.035))     # stops ON the street (river bank starts at y -9.5)
 snap(cat, f, loc=CB0, yaw=180); cat_pose(f, False)
 root(cat, f + 4, loc=CB0, yaw=180)
 quad_walk(cat, f + 4, f + 14, CB0, CBM, period=8, amp=34); quad_walk(cat, f + 14, f + 20, CBM, CB1, period=8, amp=34)
@@ -489,7 +493,7 @@ hide(vC, f, False); snap(vC, f, loc=guest_seat("E"), yaw=SEATS["E"][1]); sit_pos
 vC.key(f + 20, head=(-6, 0, -16))
 EVENTS.append((f + 30, "hmm", {"rig": "VillagerC"}))
 hide(cat, f, False)
-CT0 = V((1.98, -1.5, 0.06))
+CT0 = V((1.98, -1.5, 0.12))
 snap(cat, f, loc=CT0, yaw=180); cat_pose(f, False)
 root(cat, f + 16, loc=CT0, yaw=180); root(cat, f + 20, loc=CT0, yaw=180)
 for k in range(0, 11, 2):
@@ -528,13 +532,14 @@ lkey(TABLE_POOL, f, 14.0)
 
 # ---------------- 23 JOY (1.5 s, close-up): he lifts his head and looks from one guest to the other: brows up, then a soft smile
 f = S("joy")
-face(f, "sad"); face(f + 12, "soft"); face(f + 32, "smile")
+face(f, "sad"); face(f + 12, "soft"); face(f + 29, "smile")
 eyes(f, 2.0); eyes(f + 14, 3.2); eyes(f + 36, 2.4); eyeglow(f + 14, 1.0); eyeglow(f + 36, 0.8)
 hero.key(f, head=(18, 0, -16))
-hero.key(f + 10, head=(-4, 0, 34))                                 # left: C, the cat, the golem
-hero.key(f + 22, head=(-4, 0, 30))
-hero.key(f + 32, head=(-6, 0, -36))                                # right: A, the baby, B
-hero.key(E("joy"), head=(-6, -6, -32))                             # a little head tilt with the smile
+hero.key(f + 9, head=(-4, 0, 34))                                  # left: C, the cat, the golem
+hero.key(f + 17, head=(-4, 0, 30))
+hero.key(f + 26, head=(-6, 0, -32))                                # right: A, the baby, B
+hero.key(f + 35, head=(-6, -5, 18))                                # back toward the lens: the smile reads
+hero.key(E("joy"), head=(-6, -6, 20))
 JYA, JYL = hfcam((3.0, 0.75, 1.72), 292, 1.65, 55, dz=0.6)
 shot("joy", JYA, JYL, *push(JYA, JYL, 0.06), lens0=62)
 shot_lights("joy", HEAD_C, JYA, side=1, kmul=1.0, rmul=1.0)
@@ -642,8 +647,8 @@ hide(POPPY_H, f + 58, True); hide(POPPY_T, f + 58, False)
 okey(POPPY_T, f + 58, loc=V((3.6, 0.24, 1.012)), rot=(90, 0, 120))
 EVENTS.append((f + 58, "place", None))
 hero.key(E("poppy"), head=(8, 0, 16))
-PPA, PPL = hfcam((3.8, 1.2, 1.65), 10, 4.2, 28, dz=2.4)       # from the east, high over villager C: he turns TOWARD the lens to take it
-shot("poppy", PPA, PPL, *push(PPA, PPL, 0.05), lens0=32)
+PPA, PPL = hfcam((3.8, 1.2, 1.65), 286, 4.8, 24, dz=3.2)       # from the east, high over villager C: he turns TOWARD the lens to take it
+shot("poppy", PPA, PPL, *push(PPA, PPL, 0.05), lens0=24)
 shot_lights("poppy", V((3.6, 0.9, 1.7)), PPA, side=-1, kmul=1.0, rmul=1.0, subj2=GOLEM_SIDE + V((0, 0, 2.2)), r2mul=0.7, dist=2.6)
 face_fill("poppy", PPA, 55)
 
@@ -715,24 +720,19 @@ BAR = 3 * BEAT
 for q in range(0, 9):
     fb = SONG0 + q * BAR
     golem.key(fb, body=(0, 4 if q % 2 else -4, 0), head=(12, 0, 0)); cat.key(fb, head=(0, 12 if q % 2 else -12, 0))
-hero.key(SONG0 + 2 * BAR, head=(-4, 0, 30)); hero.key(SONG0 + 4 * BAR, head=(-4, 0, -32)); hero.key(SONG0 + 6 * BAR, head=(-2, -6, 4))
+hero.key(SONG0 + 2 * BAR, head=(-4, 0, 30)); hero.key(SONG0 + 4 * BAR, head=(-4, 0, -32))
 SGA, SGL = hfcam((3.0, 1.0, 1.35), 264, 4.5, 24, dz=1.5)
 shot("sing", SGA, SGL, *push(SGA, SGL, 0.03), lens0=24)
 shot_lights("sing", V((3.0, 0.9, 1.5)), SGA, side=1, kmul=0.8, rmul=1.0, dist=2.8)
 face_fill("sing", SGA, 80)
 f = S("sing2")
-S2A, S2L = hfcam((2.2, 1.3, 1.55), 268, 3.4, 26, dz=1.9)
+S2A, S2L = hfcam((2.3, 1.0, 1.5), 258, 3.8, 28, dz=1.8)
 shot("sing2", S2A, S2L, *push(S2A, S2L, 0.03), lens0=28)
 shot_lights("sing2", V((2.0, 1.2, 1.4)), S2A, side=1, kmul=0.9, rmul=1.0)
 face_fill("sing2", S2A, 55)
-f = S("sing3")
-S3A, S3L = hfcam((3.95, 1.2, 1.7), 274, 3.6, 26, dz=1.9)
-shot("sing3", S3A, S3L, *push(S3A, S3L, 0.03), lens0=28)
-shot_lights("sing3", V((4.2, 0.9, 1.5)), S3A, side=-1, kmul=0.9, rmul=1.0)
-face_fill("sing3", S3A, 55)
 f = S("singcu")
-face(f, "soft"); face(f + 14, "smile"); eyes(f, 2.4); eyes(f + 20, 2.0); eyeglow(f + 20, 0.7)
-hero.key(f, head=(-2, -6, 4)); hero.key(f + 20, head=(2, 6, 0)); hero.key(E("singcu"), head=(4, 6, 0))
+face(f, "soft"); face(f + 24, "smile"); eyes(f, 2.4); eyes(f + 30, 2.0); eyeglow(f + 30, 0.7)
+hero.key(f, head=(-4, 0, -28)); hero.key(f + 16, head=(-2, -6, 4)); hero.key(f + 40, head=(2, 6, 0)); hero.key(E("singcu"), head=(4, 6, 0))
 SCA, SCL = hfcam((3.0, 0.75, 1.72), 300, 1.6, 55, dz=0.75)
 shot("singcu", SCA, SCL, *push(SCA, SCL, 0.06), lens0=62)
 shot_lights("singcu", HEAD_C, SCA, side=1, kmul=1.0, rmul=1.0)

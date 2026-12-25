@@ -32,7 +32,7 @@ def link(ob):
 SHOT_LIST = [("hook", 54), ("wide", 42), ("shut1", 40), ("shut2", 33), ("clock", 66), ("trader", 50), ("uneasy", 33), ("hope", 30),
              ("vanish", 66), ("sad", 51), ("snuff", 57), ("window", 33), ("door", 36), ("run", 39), ("bread", 69), ("lift", 42), ("eat", 57),
              ("babytilt", 33), ("watch", 36), ("doors", 36), ("doorsB", 42), ("golem", 39), ("arrive", 51), ("joy", 45), ("relight", 57),
-             ("sky", 45), ("moonlit", 45), ("poppy", 63), ("firework", 57), ("sing", 78), ("sing2", 72), ("sing3", 72), ("singcu", 48),
+             ("sky", 45), ("moonlit", 45), ("poppy", 63), ("firework", 57), ("sing", 78), ("sing2", 108), ("singcu", 84),
              ("final", 156)]
 CUTS = [0]
 for _n, _d in SHOT_LIST:
@@ -48,7 +48,7 @@ def shot_at(f):
         if CUTS[i] <= f < CUTS[i + 1]:
             return n
     return SHOT_LIST[-1][0]
-CLEAR_SHOTS = ("moonlit", "poppy", "firework", "sing", "sing2", "sing3", "singcu", "final")
+CLEAR_SHOTS = ("moonlit", "poppy", "firework", "sing", "sing2", "singcu", "final")
 SET_OF = {n: ("C" if n in CLEAR_SHOTS else "R") for n, _ in SHOT_LIST}
 for n in ("shut1", "shut2", "window", "door", "watch", "doors", "doorsB", "golem"):
     SET_OF[n] = "V"
