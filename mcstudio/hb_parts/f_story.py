@@ -455,10 +455,10 @@ door_step(vC, "doorsB", "H4", (16.12, -13.8, 0), (16.12, -11.05, 0), 0, 30, wd=1
 hide(vB, f, True)
 hide(cat, f, False)
 CB0, CB1 = V((16.2, -12.42, 0.035)), V((17.4, -10.15, 0.035))      # east of the hinge (the open leaf is on the west)
-CBM = V((16.2, -10.3, 0.035))      # straight out past the leaf tip (y -10.5) before turning east: the tail never sweeps the leaf
+CBA = V((16.2, -11.2, 0.035)); CBM = V((16.6, -10.0, 0.035))   # straight out of the doorway, then clear of the open leaf before it turns east (tail stays off the leaf)
 snap(cat, f, loc=CB0, yaw=180); cat_pose(f, False)
 root(cat, f + 4, loc=CB0, yaw=180)
-quad_walk(cat, f + 4, f + 14, CB0, CBM, period=8, amp=34); quad_walk(cat, f + 16, f + 22, CBM, CB1, period=8, amp=34)   # turns on the spot at CBM (past the leaf tip)
+quad_walk(cat, f + 4, f + 10, CB0, CBA, period=8, amp=34); quad_walk(cat, f + 10, f + 14, CBA, CBM, period=8, amp=34); quad_walk(cat, f + 16, f + 22, CBM, CB1, period=8, amp=34)   # turns on the spot at CBM (past the leaf tip)
 root(cat, f + 22, loc=CB1); cat_pose(f + 22, False)
 cat.key(f + 24, head=(0, 0, 0)); cat.key(f + 32, head=(-10, 0, 30))
 EVENTS.append((f + 12, "meow", None))
