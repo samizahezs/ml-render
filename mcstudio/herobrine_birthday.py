@@ -1809,6 +1809,7 @@ baby.key(f + 41, arms=(-80, 0, 0), head=(-10, 0, 0))
 baby.key(f + 45, arms=(-125, 0, 0), head=(-16, 0, 0))
 baby.key(f + 47, arms=(-140, 0, 0))
 B_REL = f + 46
+okey(B_SOCK, f + 24, loc=(0, -0.72, 1.12)); okey(B_SOCK, f + 27, loc=(-0.3, -0.72, 1.4))   # v5b: beside the chair the loaf lifts above the seat and in from the chair back
 hide(BREAD_B, B_REL + 1, True); hide(BREAD_T, B_REL + 1, False)
 _b0 = BB2 + V((0.3, -0.12, 1.08)); _land = BREAD_POS + V((-0.16, 0.03, 0)); _ap = (_b0 + _land) / 2 + V((0, 0, 0.35))
 for k in range(0, 9):
