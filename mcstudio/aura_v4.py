@@ -1794,10 +1794,10 @@ okey(PILLAR, F_C3 + 14, loc=(0, 0, -1))
 shake(F_C3, 4, 0.035)
 ev(F_C3, "stone_break_hot"); ev(F_C3 + 6, "lava_pop")
 pose(baby, F_C3 + 1, body=(0, 0, 0), arms=(-88, 0, 0)); pose(baby, F_C3 + 6, arms=(-78, 0, 0))
-look(baby, F_C3 + 1, V((0.0, 0.0, -1.0)), frm=BM, base_yaw=YAW_B4)
+pose(baby, F_C3 + 1, head=(14, 0, 0))      # (anim1) straight-down target gave an arbitrary 75 deg head yaw
 F_IC3 = f + 22
 INNER_CUTS.add(F_IC3)
-look(baby, F_IC3 - 2, V((0.0, 0.3, -1.0)), frm=BM, base_yaw=YAW_B4)
+pose(baby, F_IC3 - 2, head=(14, 0, 0))
 look(baby, F_IC3 + 4, headp(H_DUEL), frm=BM, base_yaw=YAW_B4)
 look(baby, E("crack3_look"), headp(H_DUEL), frm=BM, base_yaw=YAW_B4)
 tremble(F_C3 + 6, E("crack3_look"), YAW_B4, amp=1.6)
@@ -2137,7 +2137,7 @@ for q, pp in enumerate((-12, 2, -12, 2)):
     look(baby, f + 6 + 4 * q, headp(HE), frm=B_GIFT, base_yaw=YAW_BG, extra=(pp, 0, 0))
 look(baby, E("baby_relief"), headp(HE), frm=B_GIFT, base_yaw=YAW_BG)
 ev(f + 6, "baby_yes_quiet")
-A_, L_ = fcam(B_GIFT + V((0, 0, 0.85)), 330, 1.5, 35, dz=0.6)
+A_, L_ = fcam(B_GIFT + V((0, 0, 0.85)), 70, 1.5, 35, dz=0.6)      # (anim1) from his side: the face it lifts to him looks into the lens
 shot("baby_relief", A_, L_, lens0=35)
 cam_fill("baby_relief", A_ + V((0, 0, 0.4)), 25)
 
