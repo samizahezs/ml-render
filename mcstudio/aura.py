@@ -1312,12 +1312,12 @@ LINE_OBS = {"W": [], "R": []}
 for _m in (LINE_W, LINE_R):
     _m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.03, 0.03, 0.03, 1)
 def _front_frame(d):
-    """frame at which the crack front is d metres from its patch edge (y 4.3): fast in the top-down shot, then steady to the meeting."""
-    if d <= 2.0:
-        return S("cracks") + 4 + d / 2.0 * 26.0          # 4.3 -> 2.3 over 26 frames
+    """frame at which the crack front is d metres from its patch edge (y 4.3): races in the top-down shot, creeps, then meets at the clash."""
     if d <= 2.4:
-        return S("cracks") + 30 + (d - 2.0) / 0.4 * 16.0  # 2.3 -> 1.9 by S("blocked") + 13 (flash in front of the baby)
-    return S("blocked") + 13 + (d - 2.4) / 1.9 * 31.0    # 1.9 -> 0 at the clash
+        return S("cracks") + 4 + d / 2.4 * 26.0           # 4.3 -> 1.9 over 26 frames (top-down shot)
+    if d <= 2.6:
+        return S("cracks") + 30 + (d - 2.4) / 0.2 * 16.0  # creeps 1.9 -> 1.7 (the flash in front of the baby is at S("blocked") + 13)
+    return S("blocked") + 13 + (d - 2.6) / 1.7 * 31.0    # 1.7 -> 0 at the clash
 def crack_line(sgn, mat, key, seed):
     rnd = random.Random(seed)
     y0 = 4.3; n = 22; pts = [V((0.0, sgn * y0, 0.0))]
@@ -1351,7 +1351,7 @@ for yy in (4, 3):
     fq = int(round(_front_frame(4.3 - yy)))
     crack_at(0, yy, fq, CRACK_W, seed=yy); crack_at(0, -yy, fq, CRACK_R, seed=yy + 5)
 EVENTS.append((f + 6, "crackle", {"n": 6}))
-CRA, CRL = V((0.9, -2.7, 12.5)), V((0.9, 0.2, 0.0))
+CRA, CRL = V((0.9, -1.3, 8.2)), V((0.9, 0.25, 0.0))
 shot("cracks", CRA, CRL, lens0=24)
 cam_fill("cracks", V((0, 0, 0)) + V((0, 0, -50)), 0)
 # the baby starts for home (north-west)
@@ -1363,7 +1363,7 @@ walk(baby, f + 9, f + 14, V((1.1, 1.62, 0)), V((0.86, 1.88, 0)), period=10, amp=
 pose(baby, f, head=(0, 0, 0)); pose(baby, f + 13, head=(0, 0, 0))       # eyes on its path home (3/4 face to the lens)
 look(baby, f + 16, V((0.0, 1.9, 0.0)), frm=V((0.86, 1.88, 0)), base_yaw=near(270, yaw_to(V((1.1, 1.62)), V((0.86, 1.88)))), extra=(-18, 0, 0))   # the crack: face to the lens
 for k_, yy in enumerate((2, 1)):
-    fq = int(round(_front_frame(4.3 - yy)))
+    fq = f + 13 if yy == 2 else int(round(_front_frame(4.3 - yy)))
     crack_at(0, yy, fq, CRACK_W, seed=k_ + 9); crack_at(0, -yy, fq, CRACK_R, seed=k_ + 3)
 burst(f + 13, V((0.05, 1.9, 0.1)), 10, AURA_W, spread=1.0, up=1.5, size=0.05, life=10, seed=21)
 EVENTS.append((f + 13, "crack_hiss", None))
@@ -1618,10 +1618,11 @@ print("SOLVE take", A_TAKE, round(_err3, 3), "pop", tuple(round(c, 3) for c in P
 look(hero, F_OFFER + 6, POP_PT, base_yaw=YAW_G, frm=P_BACK)
 pose(hero, F_TAKE - 12, arm_r=(-20, 0, 8), body=(8, 0, 0)); pose(hero, F_TAKE, arm_r=A_TAKE, body=(LEAN_TAKE, 0, 0))
 hide(POPPY_B, F_TAKE, True); hide(POPPY_H, F_TAKE, False)
+okey(POPPY_H, F_TAKE - 1, scale=(1.6, 1.6, 1.6)); okey(POPPY_H, E("gift"), scale=(1.6, 1.6, 1.6)); okey(POPPY_H, S("h_smile"), scale=(1, 1, 1))
 EVENTS.append((F_TAKE, "take", None))
 A_HOLD = (-55, 0, 35)
-pose(hero, F_TAKE + 5, arm_r=(-50, 0, 16), body=(14, 0, 0))
-A_GHOLD = (-58, 0, 6)          # gift shot only: hand ahead of him on the lens side so the poppy stays in view (A_HOLD hides it behind the arm)
+pose(hero, F_TAKE + 5, arm_r=(-45, 0, 2), body=(14, 0, 0))
+A_GHOLD = (-40, 0, -14)         # gift shot only: hand ahead of him on the lens side so the poppy stays in view (A_HOLD hides it behind the arm)
 pose(hero, F_TAKE + 12, arm_r=A_GHOLD, body=(4, 0, 0)); pose(hero, E("gift"), arm_r=A_GHOLD, body=(4, 0, 0))
 pose(hero, S("h_smile"), arm_r=A_HOLD, body=(4, 0, 0))
 pose(baby, F_TAKE + 2, arms=(-80, 0, 0)); pose(baby, F_TAKE + 10, arms=(-43, 0, 0))
@@ -1775,8 +1776,8 @@ AZF = 205.0
 _c = V((math.cos(R(AZF)), math.sin(R(AZF)), 0)); _r = V((-_c.y, _c.x, 0))
 def _lay(lat, dep):
     return V((HS.x, HS.y, 0)) + _r * lat - _c * dep
-B_END = _lay(0.6, -0.4); VA_E = _lay(-2.5, 2.4); VB_E = _lay(-0.85, 0.0); VC_E = _lay(1.15, 0.8); G_END = _lay(-0.55, 1.4)
-FNA = V((HS.x, HS.y, 1.6)) + _c * 3.7; FNL = V((HS.x, HS.y, 1.0)) + _r * -0.1
+B_END = _lay(0.85, -0.05); VA_E = _lay(-1.75, 2.8); VB_E = _lay(1.45, 1.7); VC_E = _lay(2.3, 3.0); G_END = _lay(-0.55, 1.4)
+FNA = V((HS.x, HS.y, 1.05)) + _c * 3.0; FNL = V((HS.x, HS.y, 1.25)) + _r * 0.1
 YAW_HF = yaw_to(HS, FNA) + 18
 snap(hero, f, loc=HS, yaw=YAW_HF)
 pose(hero, f, body=(0, 0, 0), arm_r=A_HOLD, arm_l=(0, 0, 0), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
@@ -1797,7 +1798,7 @@ for r_, p_ in ((vA, VA_E), (vB, VB_E), (vC, VC_E)):
     look(r_, f + 8, HS + V((0, 0, 1.6)), frm=p_, base_yaw=near(yaw_of(r_), y_))
 hide(vW, f, True)
 EVENTS.append((f + 30, "baby_yes", None)); EVENTS.append((f + 70, "hmm", {"rig": "VillagerA"}))
-shot("final", FNA, FNL, *push(FNA, FNL, 0.05), lens0=20)
+shot("final", FNA, FNL, *push(FNA, FNL, 0.05), lens0=22)
 cam_fill("final", FNA + V((0, 0, 0.6)), 30)
 EVENTS.append((0, "meta", {"total": TOTAL, "cuts": CUTS, "names": [n for n, _ in SHOT_LIST]}))
 
