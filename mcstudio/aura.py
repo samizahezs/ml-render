@@ -1670,6 +1670,11 @@ hero.key(f, head=GIFT_END_HEAD); hero.key(f + 4, head=GIFT_END_HEAD); look(hero,
 # chest-up from the south-east, a little below his eyes: poppy in front of his chest, face 3/4 above it (from the west his raised arm covers the mouth)
 HMA, HML = V((3.6, -1.6, 1.1)), V((1.98, -0.28, 1.35))
 shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=28)
+# v3: the CU opens framed on the outstretched poppy hand (gift end pose) and eases back onto his face as he lifts it to his chest
+_hb, _hlb = push(HMA, HML, 0.05); _fw = (HML - HMA).normalized(); _rt = V((_fw.y, -_fw.x, 0.0)).normalized()
+for _ff in range(S("h_smile"), S("h_smile") + 15, 2):
+    _t = (_ff - S("h_smile")) / (E("h_smile") - S("h_smile")); _u = min(1.0, (_ff - S("h_smile")) / 14.0); _u = 1 - _u * _u * (3 - 2 * _u)
+    ck(_ff, V(HMA).lerp(_hb, _t), V(HML).lerp(_hlb, _t) - _rt * 0.25 * _u, 28)
 CLOUDS.hide_render = False; CLOUDS.keyframe_insert("hide_render", frame=0)
 CLOUDS.hide_render = True; CLOUDS.keyframe_insert("hide_render", frame=F_GCUT)
 for _a, _b in (("e_sees", "e_walks"), ("e_back", "window")):    # v3: pale cloud wedge in the low CUs of 303
