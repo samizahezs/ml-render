@@ -1218,21 +1218,26 @@ def _dist(cx, cy):
     dx = _math("SUBTRACT", _sx.outputs["X"], cx); dy = _math("SUBTRACT", _sx.outputs["Y"], cy)
     return _math("SQRT", _math("ADD", _math("MULTIPLY", dx, dx), _math("MULTIPLY", dy, dy)), 0.0)
 _dR = _dist(0.0, -6.0); _dW = _dist(0.0, 5.2)
-_soft = lambda d, r: _math("MINIMUM", _math("MAXIMUM", _math("DIVIDE", _math("SUBTRACT", r, d), 0.8), 0.0), 1.0)
+_soft = lambda d, r: _math("MINIMUM", _math("MAXIMUM", _math("DIVIDE", _math("SUBTRACT", r, d), 1.6), 0.0), 1.0)
 _inR = _math("MULTIPLY", _soft(_dR, G_RR.outputs[0]), _math("LESS_THAN", _sx.outputs["Y"], G_B.outputs[0]))
 _inW = _math("MULTIPLY", _soft(_dW, G_RW.outputs[0]), _math("GREATER_THAN", _sx.outputs["Y"], G_B.outputs[0]))
 _pit = _math("MULTIPLY", _math("LESS_THAN", _math("ABSOLUTE", _sx.outputs["X"], 0.0), 2.52), _math("LESS_THAN", _math("ABSOLUTE", _sx.outputs["Y"], 0.0), 2.52))
 _keep = _math("SUBTRACT", 1.0, _math("MULTIPLY", _pit, G_PIT.outputs[0]))
-_nz = _gN.new("ShaderNodeTexNoise"); _nz.inputs["Scale"].default_value = 1.6; _nz.inputs["Detail"].default_value = 3.0
-_gL.new(_tc.outputs["Object"], _nz.inputs["Vector"])
-_pat = _math("ADD", 0.22, _math("MULTIPLY", _nz.outputs["Fac"], 0.42))
-_edge = _math("MULTIPLY", _math("LESS_THAN", _math("ABSOLUTE", _math("SUBTRACT", _sx.outputs["Y"], G_B.outputs[0]), 0.0), 0.09),
+_vz = _gN.new("ShaderNodeTexVoronoi"); _vz.inputs["Scale"].default_value = 1.35
+try:
+    _vz.feature = "DISTANCE_TO_EDGE"
+except Exception:
+    pass
+_gL.new(_tc.outputs["Object"], _vz.inputs["Vector"])
+_vein = _math("LESS_THAN", _vz.outputs["Distance"], 0.05)
+_pat = _math("ADD", 0.05, _math("MULTIPLY", _vein, 0.6))
+_edge = _math("MULTIPLY", _math("LESS_THAN", _math("ABSOLUTE", _math("SUBTRACT", _sx.outputs["Y"], G_B.outputs[0]), 0.0), 0.06),
               _math("MAXIMUM", _soft(_dR, G_RR.outputs[0]), _soft(_dW, G_RW.outputs[0])))
-_alpha = _math("MULTIPLY", _math("MULTIPLY", _math("ADD", _math("MULTIPLY", _math("ADD", _inR, _inW), _pat), _math("MULTIPLY", _edge, 0.75)), _keep), G_A.outputs[0])
+_alpha = _math("MULTIPLY", _math("MULTIPLY", _math("ADD", _math("MULTIPLY", _math("ADD", _inR, _inW), _pat), _math("MULTIPLY", _edge, 0.7)), _keep), G_A.outputs[0])
 _mix = _gN.new("ShaderNodeMixRGB"); _mix.inputs[1].default_value = (*mc.srgb((1.0, 0.1, 0.07)), 1); _mix.inputs[2].default_value = (*mc.srgb((0.75, 0.95, 1.0)), 1)
 _gL.new(_inW, _mix.inputs[0])
 _gL.new(_mix.outputs[0], _gb.inputs["Base Color"]); _gL.new(_mix.outputs[0], _gb.inputs["Emission Color"])
-_gb.inputs["Emission Strength"].default_value = 2.2
+_gb.inputs["Emission Strength"].default_value = 3.0
 _gL.new(_math("MINIMUM", _alpha, 0.85), _gb.inputs["Alpha"])
 try:
     GLOW_M.blend_method = "HASHED"; GLOW_M.shadow_method = "NONE"
@@ -1249,6 +1254,11 @@ def gk(node, f, v):
 for n_, v_ in ((G_B, 30.0), (G_RR, 0.0), (G_RW, 0.0), (G_PIT, 0.0), (G_A, 1.0)):
     gk(n_, 0, v_)
 
+# flower patch (where the baby plays when 303 arrives)
+_pp = [(i_ + 0.18 * ((i_ * 7 + j_ * 3) % 3 - 1), j_ + 0.2 * ((i_ * 5 + j_) % 3 - 1), 0.0) for (i_, j_) in FLOWER_PATCH]
+cross_batch("PatchPoppy", "block/poppy.png", _pp[::2], 1.0)
+cross_batch("PatchDandelion", "block/dandelion.png", [(x + 0.35, y - 0.3, z) for (x, y, z) in _pp[1::2]], 1.0)
+cross_batch("PatchCorn", "block/cornflower.png", [(x - 0.3, y + 0.32, z) for (x, y, z) in _pp[::3]], 1.0)
 # ---- crack overlays on the pillar sides (3 stages)
 def vquad(name, p0, p1, z0, z1, mat, parent=None):
     o = quad4(name, [(p0[0], p0[1], z0), (p1[0], p1[1], z0), (p1[0], p1[1], z1), (p0[0], p0[1], z1)], mat)
@@ -1298,11 +1308,11 @@ for (i_, j_), o_ in COL_OB.items():
 f = S("e_eyes")
 for k_ in range(4):
     smoke(f + k_ * 6, E0 + V((random.uniform(-0.5, 0.5), random.uniform(-0.4, 0.1), 0.9 + 0.3 * k_)), n=4, size=0.55)
-eyes(ent, f + 3, 0.0); eyes(ent, f + 5, 6.0)
+eyes(ent, f + 3, 0.0); eyes(ent, f + 5, 3.4); eyes(ent, E("e_eyes"), 3.4); eyes(ent, S("e_arrive"), 6.0)
 pose(ent, f, head=(6, 0, 0)); pose(ent, E("e_eyes"), head=(2, 0, 0))
 face(ent, f, "grim")
 ev(f + 4, "anchor_charge"); ev(f, "smoke_hiss")
-A_, L_ = fcam(E0 + V((0, 0, 1.68)), 95, 0.9, 50, dz=0.0)
+A_, L_ = fcam(E0 + V((0, 0, 1.6)), 95, 1.45, 50, dz=0.0)
 shot("e_eyes", A_, L_, *push(A_, L_, 0.12), lens0=50)
 cam_fill("e_eyes", A_ + V((0.3, 0, 0.4)), 10)
 
@@ -1314,16 +1324,16 @@ for r_, d_ in ((vA, 10), (vB, 13), (vC, 8)):
 look(baby, f + 6, headp(E0 + V((0, 1.5, 0))), frm=B0)
 look(baby, E("e_arrive"), headp(E_SC), frm=B0)
 ev(f + 12, "hmm", {"rig": "VillagerA"}); ev(f + 24, "hmm", {"rig": "VillagerC"})
-shot("e_arrive", V((-3.3, 8.2, 0.9)), V((0.9, -5.0, 1.1)), lens0=22)
-cam_fill("e_arrive", V((-2.6, 6.8, 2.0)), 60)
+shot("e_arrive", V((3.0, -2.2, 0.95)), V((1.8, -8.4, 1.2)), lens0=26)
+cam_fill("e_arrive", V((2.6, -2.6, 2.0)), 40)
 
 # ---------------- 3 E_SCARE: arms up, crimson helix, the crimson glow floods across the square
 f = S("e_scare")
 root(ent, f, loc=E_SC, yaw=180)
 pose(ent, f, arm_r=(0, 0, 0), arm_l=(0, 0, 0), head=(2, 0, 0), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
 pose(ent, f + 3, arm_r=(-10, 0, 0), arm_l=(-10, 0, 0))
-pose(ent, f + 13, arm_r=(-150, 0, 14), arm_l=(-150, 0, -14), head=(-6, 0, 0))
-pose(ent, f + 34, arm_r=(-140, 0, 12), arm_l=(-140, 0, -12))
+pose(ent, f + 13, arm_r=(-155, 0, 38), arm_l=(-155, 0, -38), head=(-6, 0, 0))
+pose(ent, f + 34, arm_r=(-148, 0, 34), arm_l=(-148, 0, -34))
 pose(ent, E("e_scare") - 2, arm_r=(-10, 18, 0), arm_l=(-10, -18, 0), head=(2, 0, 0))
 eyes(ent, f + 10, 6.0); eyes(ent, f + 14, 8.0); eyes(ent, f + 24, 5.0)
 face(ent, f + 22, "smirk")
@@ -1354,7 +1364,7 @@ root(baby, f + 2, loc=B0, yaw=near(200, YAW_RUN))
 B_SKID = BM - B_RUN_DIR * 0.55
 run(baby, f + 4, f + 56, B0, B_SKID, yaw=near(200, YAW_RUN), period=8, amp=40, arms=False, lean=6)
 ev(f + 8, "baby_hmm")
-shot("flee", V((0.6, -10.2, 7.6)), V((-0.6, 3.6, 0.0)), lens0=20)
+shot("flee", V((3.4, -7.6, 2.3)), V((0.0, 6.0, 0.6)), lens0=24)
 cam_fill("flee", V((0, -4, 6)), 0)
 
 # ---------------- 5 DOORS: behind the running baby: H1's door slams shut before it gets there; it skids to a stop
@@ -1364,13 +1374,13 @@ pose(baby, f + 20, body=(0, 0, 0), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
 look(baby, f + 14, headp(H1_OUT, 1.2), frm=BM, base_yaw=near(200, YAW_RUN))
 look(baby, E("doors"), headp(H1_OUT, 1.2), frm=BM, base_yaw=near(200, YAW_RUN))
 ev(f + 20, "baby_hmm")
-DOA = BM - B_RUN_DIR * 2.6 + V((0.55, -0.2, 1.05))
-shot("doors", DOA, V((-5.9, 10.2, 1.25)), *push(DOA, V((-5.9, 10.2, 1.25)), 0.03), lens0=32)
+DOA = V((1.9, -3.8, 1.6))
+shot("doors", DOA, V((-5.2, 9.6, 1.1)), *push(DOA, V((-5.2, 9.6, 1.1)), 0.03), lens0=40)
 cam_fill("doors", DOA + V((0, 0, 0.5)), 30)
 
 # ---------------- 6 BABY_ALONE: high CU: alone, it turns to look back at 303, then at its shut door
 f = S("baby_alone")
-YAW_B1 = near(near(200, YAW_RUN), 210)
+YAW_B1 = near(near(200, YAW_RUN), 15)
 root(baby, f, loc=BM, yaw=near(200, YAW_RUN)); root(baby, f + 8, loc=BM, yaw=YAW_B1)
 look(baby, f + 8, headp(E_SC, 1.5), frm=BM, base_yaw=YAW_B1)
 look(baby, f + 20, headp(E_SC, 1.5), frm=BM, base_yaw=YAW_B1)
@@ -1433,7 +1443,7 @@ cam_fill("h_power", A_ + V((0, 0, 0.6)), 40)
 f = S("e_power")
 root(ent, f, loc=E_DUEL, yaw=180)
 pose(ent, f, arm_r=(-10, 18, 0), arm_l=(-10, -18, 0), head=(2, 0, 0), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
-pose(ent, f + 10, arm_r=(-150, 0, 16), arm_l=(-150, 0, -16), head=(-8, 0, 0))
+pose(ent, f + 10, arm_r=(-155, 0, 40), arm_l=(-155, 0, -40), head=(-8, 0, 0))
 pose(ent, E("e_power") - 3, arm_r=(-12, 0, 22), arm_l=(-12, 0, -22), head=(2, 0, 0))
 eyes(ent, f + 8, 8.0)
 aura(ent, f + 8, S("e_fade") + 14, AURA_R, n=14, r=0.75, seed=19, fade_from=S("e_fade") + 2)
@@ -1498,7 +1508,7 @@ ev(f + 2, "crackle", {"n": 7})
 look(baby, f + 4, headp(H_DUEL, 0.2), frm=BM, base_yaw=YAW_B1)
 look(baby, f + 18, headp(E_DUEL, 0.2), frm=BM, base_yaw=YAW_B1)
 look(baby, E("lines_race"), headp(V((0, 1.5, 0)), 0.0), frm=BM, base_yaw=YAW_B1)
-shot("lines_race", V((-7.4, 0.2, 6.6)), V((0.2, 0.0, 0.0)), lens0=22)
+shot("lines_race", V((0.0, -2.2, 10.6)), V((0.0, 0.2, 0.0)), lens0=20)
 cam_fill("lines_race", V((0, 0, -50)), 0)
 
 # ---------------- 12 MEET: both tips arrive at its feet: spark, it jumps, looks down at white on one side, crimson on the other
@@ -1508,11 +1518,11 @@ burst(F_MEET, MEET_PT + V((0, 0, 0.1)), 10, AURA_R, spread=0.8, up=1.4, size=0.0
 ev(F_MEET, "crack_hiss")
 hop(baby, F_MEET + 3, BM, BM, h=0.16, dur=6)
 ev(F_MEET + 3, "baby_no")
-look(baby, F_MEET + 8, MEET_PT + V((0, 0.4, 0)), frm=BM, base_yaw=YAW_B1, hz=0.78)
-look(baby, F_MEET + 18, MEET_PT + V((0, -0.4, 0)), frm=BM, base_yaw=YAW_B1, hz=0.78)
-look(baby, E("meet"), MEET_PT + V((0, 0.3, 0)), frm=BM, base_yaw=YAW_B1, hz=0.78)
+look(baby, F_MEET + 8, MEET_PT + V((0, 1.4, 0)), frm=BM, base_yaw=YAW_B1, hz=0.78)
+look(baby, F_MEET + 18, MEET_PT + V((0, -1.4, 0)), frm=BM, base_yaw=YAW_B1, hz=0.78)
+look(baby, E("meet"), MEET_PT + V((0, 1.2, 0)), frm=BM, base_yaw=YAW_B1, hz=0.78)
 tremble(F_MEET + 12, E("meet"), YAW_B1)
-A_, L_ = fcam(BM + V((0.05, 0, 0.55)), 210, 1.7, 35, dz=1.0)
+A_, L_ = fcam(BM + V((0.05, 0, 0.6)), 200, 1.75, 35, dz=0.45)
 shot("meet", A_, L_, lens0=35)
 cam_fill("meet", A_ + V((0, 0, 0.4)), 25)
 
@@ -1543,7 +1553,7 @@ NR = 24
 energy_line([rsq(i / NR * 0.5) for i in range(NR + 1)], ease_frames(F_OUT + 1, F_CLOSE, NR), LINE_W, seed=55, w0=0.1, w1=0.1)
 energy_line([rsq(0.5 + i / NR * 0.5) for i in range(NR + 1)], ease_frames(F_OUT + 1, F_CLOSE, NR), LINE_R, seed=57, w0=0.1, w1=0.1)
 RING2_GLOW = []
-_rmat, RING_EM = crack_mat("CrackRing", (1.0, 0.6, 0.45), 4.0)
+_rmat, RING_EM = crack_mat("CrackRing", (1.0, 0.45, 0.15), 1.8)
 for (i_, j_) in RING2:
     RING2_GLOW += crack_at(i_, j_, F_CLOSE + 1 + abs(i_ + j_) % 3, _rmat, z=0.004, parent=COL_OB[(i_, j_)], seed=i_ * 7 + j_, layers=1)
 burst(F_CLOSE, V((0, 0, 0.2)), 18, AURA_W, spread=2.6, up=2.0, size=0.06, life=14, seed=61)
@@ -1582,7 +1592,7 @@ for k_, (i_, j_) in enumerate(sorted(RING2, key=lambda c: math.atan2(c[0], c[1])
 gk(G_PIT, F_R2, 0.0); gk(G_PIT, F_R2 + 1, 1.0)
 for x_ in RING2_GLOW:
     pass
-lkey(LAVA_GLOW, F_R2 + 4, 0.0); lkey(LAVA_GLOW, F_R2 + 12, 420.0); lkey(LAVA_PT, F_R2 + 4, 0.0); lkey(LAVA_PT, F_R2 + 12, 90.0)
+lkey(LAVA_GLOW, F_R2 + 4, 0.0); lkey(LAVA_GLOW, F_R2 + 12, 230.0); lkey(LAVA_PT, F_R2 + 4, 0.0); lkey(LAVA_PT, F_R2 + 12, 55.0)
 shake(F_R2 + 2, 6, 0.045)
 # dirt items: fly out of the broken north cells, land on the rim, then spin + bob (item entities)
 def item_fly(o, f0, p0, p1, f_land, f_end):
@@ -1650,6 +1660,11 @@ for _o in LINE_OBS:
     if _c in COL_OB:
         _p = COL_OB[_c]; _o.parent = _p; _o.location = V(_o.location) - V(_p.location)
 
+# line segments still lying on the pillar top would float over the baby's feet: gone with the ring collapse
+for _o in LINE_OBS:
+    if _o.parent is PILLAR or _o.parent in [COL_OB[c] for c in RING1]:
+        hide(_o, F_R2, True)
+
 # ================================================================== BEAT 3 — SUSPENSE (f600-959)
 # ---------------- 18 CRACK1: low inside the pit: crack stage 1 on the pillar's lower block, a chunk drops into the lava
 f = S("crack1")
@@ -1659,7 +1674,7 @@ burst(f + 18, V((-0.45, -0.3, -1.55)), 5, _bmat("dirt", "side"), spread=0.25, up
 smoke(f + 26, V((-0.6, -0.4, LAVA_Z + 0.1)), n=3, size=0.4)
 ev(F_C1, "stone_hit"); ev(f + 12, "stone_hit"); ev(f + 27, "lava_fizz")
 tremble(f, E("crack1"), YAW_B2)
-shot("crack1", V((-1.62, -0.42, -1.18)), V((0.0, 0.0, -0.78)), lens0=35)
+shot("crack1", V((-2.15, -1.25, -1.05)), V((0.0, 0.0, -0.5)), lens0=20)
 cam_fill("crack1", V((-1.3, -0.6, -0.6)), 30, (1.0, 0.75, 0.55))
 
 # ---------------- 19 TREMBLE: high CU: it trembles, hugs the poppy, looks down at the lava, then up
@@ -1708,13 +1723,14 @@ YAW_B4 = near(YAW_B3, 180)
 root(baby, f + 4, loc=BM, yaw=YAW_B3); root(baby, f + 14, loc=BM, yaw=YAW_B4)
 pose(baby, F_C2 + 1, body=(0, 0, -6), arms=(-84, 0, 0)); pose(baby, F_C2 + 5, body=(0, 0, 5)); pose(baby, F_C2 + 9, body=(0, 0, -3)); pose(baby, F_C2 + 13, body=(0, 0, 0))
 look(baby, f + 6, V((0.0, 0.0, -1.5)), frm=BM, base_yaw=YAW_B3); look(baby, E("crack2"), V((0.4, 0.3, -1.5)), frm=BM, base_yaw=YAW_B4)
-A_, L_ = fcam(V((-0.1, 0.0, -0.25)), 12, 2.3, 28, dz=0.25)
-shot("crack2", A_, L_, lens0=28)
+A_, L_ = V((2.15, 0.45, -0.2)), V((-0.1, 0.0, -0.3))
+shot("crack2", A_, L_, lens0=20)
 cam_fill("crack2", A_ + V((0, 0, 0.4)), 30, (1.0, 0.8, 0.6))
 
 # ---------------- 22 H_HESITATE: held CU: baby -> 303 -> baby, stern -> worry, a swallow (his aura still up)
 f = S("h_hesitate")
 root(hero, f, loc=H_DUEL, yaw=0)
+eyes(hero, f, 2.8); eyes(hero, E("h_hesitate"), 2.8); eyes(hero, S("balance"), 4.0)
 look(hero, f + 4, headp(BM, 0.8), frm=H_DUEL, base_yaw=0)
 look(hero, f + 30, headp(E_PAST), frm=H_DUEL, base_yaw=0)
 look(hero, f + 50, headp(E_PAST), frm=H_DUEL, base_yaw=0)
@@ -1723,7 +1739,7 @@ look(hero, f + 68, headp(BM, 0.8), frm=H_DUEL, base_yaw=0, extra=(3, 0, 0))
 look(hero, f + 74, headp(BM, 0.8), frm=H_DUEL, base_yaw=0)
 face(hero, f + 44, "worry")
 tremble(f, E("h_hesitate"), YAW_B4)
-A_, L_ = fcam(H_DUEL + V((0, 0, 1.72)), 238, 1.0, 50, dz=-0.12)
+A_, L_ = fcam(H_DUEL + V((0, 0, 1.68)), 238, 1.55, 50, dz=-0.12)
 shot("h_hesitate", A_, L_, *push(A_, L_, 0.13), lens0=50)
 cam_fill("h_hesitate", A_ + V((0.2, 0, 0.3)), 18, (1.0, 0.85, 0.75))
 
@@ -1751,8 +1767,8 @@ for q in range(5):
 ev(F_PULSE, "pulse")
 gk(G_B, f + 8, 0.0); gk(G_B, E("balance"), 1.4)
 face(hero, f + 2, "stern"); face(hero, f + 24, "worry")
-A_, L_ = fcam(H_DUEL + V((0, 0, 1.3)), 232, 2.7, 24, dz=-0.35)
-shot("balance", A_, L_ + V((0, 0, 0.15)), lens0=24)
+A_, L_ = fcam(H_DUEL + V((0, 0, 1.3)), 200, 3.4, 24, dz=-0.3)
+shot("balance", A_, L_ + V((0, -0.4, 0.15)), lens0=24)
 cam_fill("balance", A_ + V((0, 0, 0.5)), 35)
 
 # ---------------- 24 CRACK3_LOOK: the pulse hits the pillar: red-hot cracks, it shivers; inner cut: the baby looks up straight at him
@@ -1791,8 +1807,8 @@ look(hero, f, headp(BM, 0.8), frm=H_DUEL, base_yaw=0)
 face(hero, f + 10, "soft")
 look(hero, f + 20, headp(BM, 0.8), frm=H_DUEL, base_yaw=0, extra=(6, 0, 0)); look(hero, f + 26, headp(BM, 0.8), frm=H_DUEL, base_yaw=0)
 look(hero, E("h_decide"), headp(BM, 0.8), frm=H_DUEL, base_yaw=0)
-eyes(hero, f + 8, 4.0); eyes(hero, f + 24, 3.4)
-A_, L_ = fcam(H_DUEL + V((0, 0, 1.76)), 236, 0.7, 50, dz=-0.02)
+eyes(hero, f, 2.6); eyes(hero, f + 24, 2.3); eyes(hero, E("h_decide"), 2.3); eyes(hero, S("aura_off"), 4.0)
+A_, L_ = fcam(H_DUEL + V((0, 0, 1.72)), 236, 1.1, 50, dz=-0.02)
 shot("h_decide", A_, L_, lens0=50)
 cam_fill("h_decide", A_ + V((0.2, 0, 0.3)), 14, (1.0, 0.85, 0.75))
 
@@ -1850,9 +1866,9 @@ root(ent, f, loc=E_PAST, yaw=YAW_EP)
 pose(ent, f, arm_r=(-12, 0, 22), arm_l=(-12, 0, -22), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
 look(ent, f, headp(H_DUEL), frm=E_PAST, base_yaw=YAW_EP)
 look(ent, E("e_smirk"), headp(H_DUEL), frm=E_PAST, base_yaw=YAW_EP, extra=(-4, 0, 6))
-face(ent, f, "smirk"); eyes(ent, f + 4, 8.0)
+face(ent, f, "smirk"); eyes(ent, f, 3.2); eyes(ent, f + 4, 4.0); eyes(ent, E("e_smirk"), 4.0); eyes(ent, S("run_pickup"), 6.0)
 ev(f + 2, "ent_ambient")
-A_, L_ = fcam(E_PAST + V((0, 0, 1.66)), 52, 1.05, 45, dz=-0.1)
+A_, L_ = fcam(E_PAST + V((0, 0, 1.62)), 52, 1.5, 45, dz=-0.1)
 shot("e_smirk", A_, L_, lens0=45)
 cam_fill("e_smirk", A_ + V((0, 0, 0.3)), 22)
 
@@ -1898,8 +1914,8 @@ look(baby, f, headp(H_RIM, 1.0), frm=BM, base_yaw=YAW_B4)
 look(baby, F_D2 + 2, V((0, 1.0, -0.2)), frm=BM, base_yaw=YAW_B4)
 look(baby, E("bridge"), headp(H_D1, 1.1), frm=BM, base_yaw=YAW_B4)
 tremble(f, E("bridge"), YAW_B4)
-A_, L_ = V((-1.25, -1.5, 1.05)), V((0.05, 2.1, 0.55))
-shot("bridge", A_, L_, lens0=24)
+A_, L_ = V((1.3, 4.6, 2.6)), V((-0.1, 0.7, 0.1))
+shot("bridge", A_, L_, lens0=22)
 cam_fill("bridge", A_ + V((0, 0, 0.6)), 40)
 
 # ---------------- 30 PILLAR_GIVES: it looks at D2, lifts a foot, and the pillar breaks; it drops
@@ -1954,8 +1970,8 @@ shake(F_CATCH, 4, 0.035)
 smoke(f + 6, V((0.1, 0.0, LAVA_Z + 0.1)), n=4, size=0.5)
 burst(f + 5, V((0.0, 0.0, LAVA_Z + 0.05)), 6, flat_mat("LavaPopC", (1.0, 0.55, 0.12), emission=8.0), spread=0.5, up=2.0, size=0.06, life=12, gravity=9.0, floor=LAVA_Z, seed=161)
 ev(F_CATCH, "catch")
-A_, L_ = V((-1.75, -0.6, -1.32)), V((-0.32, 0.25, -0.32))
-shot("catch", A_, L_, lens0=24)
+A_, L_ = V((-1.95, -1.35, -1.45)), V((-0.25, 0.3, -0.3))
+shot("catch", A_, L_, lens0=22)
 cam_fill("catch", V((-1.2, -0.4, -0.7)), 28, (1.0, 0.8, 0.6))
 
 # ---------------- 32 PULL_UP: struggle, then he heaves it up to the edge; it scrambles onto D2; he pushes up to a sneak
@@ -1994,8 +2010,8 @@ root(hero, E("pull_up"), loc=H_UP, yaw=0, pitch=0)
 pose(hero, E("pull_up"), body=(20, 0, 0), arm_r=(-10, 0, 0), arm_l=(-10, 0, 0), head=(10, 0, 0))
 look(baby, F_HV1 + 8, headp(H_UP, 1.4), frm=B_ON_D2, base_yaw=YAW_B4)
 ev(F_HV1 + 7, "land_soft")
-A_, L_ = V((-1.45, 2.05, 2.3)), V((-0.42, 0.2, -0.4))
-shot("pull_up", A_, L_, lens0=24)
+A_, L_ = V((-2.3, 1.3, 0.9)), V((-0.3, 0.4, 0.0))
+shot("pull_up", A_, L_, lens0=18)
 cam_fill("pull_up", A_ + V((0, 0, 0.4)), 30)
 
 # ---------------- 33 BREATH: both on the bridge catching their breath
@@ -2007,7 +2023,7 @@ look(hero, f + 4, headp(B_ON_D2, 0.85), frm=H_UP, base_yaw=0)
 look(baby, f, headp(H_UP, 1.45), frm=B_ON_D2, base_yaw=YAW_B4)
 pose(baby, f, arms=(-74, 0, 0))
 tremble(f + 1, E("breath"), YAW_B4)
-A_, L_ = fcam(V((0.0, 1.2, 0.85)), 182, 2.6, 26, dz=0.1)
+A_, L_ = fcam(V((0.0, 1.2, 0.85)), 150, 3.5, 26, dz=0.8)
 shot("breath", A_, L_, lens0=26)
 cam_fill("breath", A_ + V((0, 0, 0.5)), 30)
 
@@ -2049,7 +2065,7 @@ POP_PT = fk("villager", B_GIFT, YAW_BG, {"arms": (-86, 0, 0)}, "arms", (0.0, -2.
 look(hero, f, headp(B_GIFT, 0.85), frm=HE, base_yaw=YAW_G)
 A_, L_ = fcam(B_GIFT + V((0, 0, 0.9)), 72, 1.25, 40, dz=0.5)
 shot("gift_a", A_, L_, *push(A_, L_, 0.04), lens0=40)
-cam_fill("gift_a", A_ + V((0, 0, 0.4)), 26)
+cam_fill("gift_a", A_ + V((0, 0, 0.4)), 60)
 
 # ---------------- 36 GIFT_B: reverse over the baby's shoulder: his hand comes down and takes the poppy; green sparkles; to his chest
 f = S("gift_b")
@@ -2086,7 +2102,7 @@ look_cap(F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), 4, 28); look_cap(F_TAKE + 22, B_G
 _HH = hand_r(HE, YAW_G, {"body": (4, 0, 0), "arm_r": A_MID})
 _p, _y = head_to(hero, _HH, hz=1.62, base_yaw=YAW_G, frm=HE); GIFT_END_HEAD = (min(_p - 14, 34), 0, _y)
 hero.key(E("gift_b"), head=GIFT_END_HEAD)
-A_, L_ = fcam(HE + V((0, 0, 1.55)), 222, 1.75, 35, dz=0.15)
+A_, L_ = fcam(HE + V((0, 0, 1.4)), 222, 2.6, 35, dz=0.25)
 shot("gift_b", A_, L_, *push(A_, L_, 0.04), lens0=35)
 cam_fill("gift_b", A_ + V((0, 0, 0.5)), 32)
 
@@ -2097,7 +2113,7 @@ pose(hero, f, arm_r=A_MID, body=(4, 0, 0)); pose(hero, f + 6, arm_r=A_HOLD, body
 hero.key(f, head=GIFT_END_HEAD)
 look(hero, f + 8, HAND_HOLD, base_yaw=YAW_G, frm=HE, extra=(-14, 0, 0)); look(hero, f + 18, headp(B_GIFT, 0.85), base_yaw=YAW_G, frm=HE, extra=(-12, 0, 0))
 eyes(hero, f, 2.0)
-A_, L_ = fcam(HE + V((0, 0, 1.55)), 232, 1.05, 45, dz=-0.08)
+A_, L_ = fcam(HE + V((0, 0, 1.55)), 232, 1.55, 45, dz=-0.08)
 shot("h_smile", A_, L_, *push(A_, L_, 0.06), lens0=45)
 cam_fill("h_smile", A_ + V((0, 0, 0.4)), 24)
 
@@ -2135,7 +2151,7 @@ AZF = 247.0
 _c = V((math.cos(R(AZF)), math.sin(R(AZF)), 0)); _r = V((-_c.y, _c.x, 0))
 def _lay(lat, dep):
     return V((HE.x, HE.y, 0)) + _r * lat - _c * dep
-VB_E = _lay(1.25, 1.0); VA_E = _lay(-2.0, 2.3); VC_E = _lay(-1.15, 1.05); G_END = _lay(0.72, 1.55)
+VB_E = _lay(1.1, 0.05); VA_E = _lay(-1.75, 2.3); VC_E = _lay(-1.15, 1.05); G_END = _lay(0.72, 1.55)
 def come_out(r_, f0, p_in, p_out, p_end, route=None, dur=60):
     hide(r_, f0, False); rest(r_, f0); snap(r_, f0, loc=p_in, yaw=yaw_to(p_in, p_out))
     okey(r_["arms"], f0, scale=(0.7, 1, 1))
@@ -2170,8 +2186,8 @@ cam_fill("doors_open", V((0, 0, -50)), 0)
 # ---------------- 40 GATHER_GOLEM: high wide: the village gathers round them; the golem plants itself behind him, facing 303
 f = S("gather_golem")
 look(hero, f + 10, headp(E_PAST), frm=HE, base_yaw=YAW_G)
-A_, L_ = V((5.6, -1.9, 4.7)), V((-0.4, 1.8, 0.3))
-shot("gather_golem", A_, L_, *push(A_, L_, 0.03), lens0=22)
+A_, L_ = V((5.6, -1.9, 4.7)), V((0.2, 2.2, 0.3))
+shot("gather_golem", A_, L_, *push(A_, L_, 0.03), lens0=20)
 cam_fill("gather_golem", A_ + V((0, 0, 0.5)), 50)
 
 # ---------------- 41 E_FADE: 303 alone across the lava: the smirk gone, his eyes die, he dissolves into grey smoke
@@ -2181,7 +2197,7 @@ root(ent, f, loc=E_PAST, yaw=YAW_EF)
 look(ent, f, headp(HE), frm=E_PAST, base_yaw=YAW_EF)
 face(ent, f + 4, "confused"); face(ent, f + 12, "grim")
 pose(ent, f + 4, arm_r=(-12, 0, 22), arm_l=(-12, 0, -22)); pose(ent, f + 14, arm_r=(0, 0, 3), arm_l=(0, 0, -3))
-eyes(ent, f + 10, 5.0); eyes(ent, f + 14, 0.0)
+eyes(ent, f, 3.4); eyes(ent, f + 10, 3.4); eyes(ent, f + 14, 0.0)
 E_FADE.outputs[0].default_value = 1.0; E_FADE.outputs[0].keyframe_insert("default_value", frame=f + 14)
 E_FADE.outputs[0].default_value = 0.0; E_FADE.outputs[0].keyframe_insert("default_value", frame=f + 32)
 for k_ in range(5):
@@ -2195,13 +2211,13 @@ ev(f + 12, "fade")
 hide(ent, f + 34, True)
 for o_ in ATTACHED.get("Entity303_aura", []):
     hide(o_, f + 34, True)
-A_, L_ = fcam(E_PAST + V((0, 0, 1.6)), 52, 1.3, 45, dz=-0.1)
+A_, L_ = fcam(E_PAST + V((0, 0, 1.55)), 52, 1.75, 45, dz=-0.1)
 shot("e_fade", A_, L_, lens0=45)
 cam_fill("e_fade", A_ + V((0, 0, 0.4)), 22)
 
 # ---------------- 42 FINAL: rock-steady 5 s across the pit: Herobrine with the poppy, the baby beside him, the golem behind, the village around
 f = S("final")
-FNA, FNL = V((-1.6, -1.2, 1.05)), V((0.2, 3.6, 1.3))
+FNA, FNL = V((-0.9, -0.2, 2.0)), V((0.5, 3.65, 1.1))
 YAW_HF = near(YAW_G, yaw_to(HE, FNA) + 14)
 snap(hero, f, loc=HE, yaw=YAW_HF)
 pose(hero, f, body=(0, 0, 0), arm_r=A_HOLD, arm_l=(0, 0, 0), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
@@ -2223,7 +2239,7 @@ for r_, p_ in ((vA, VA_E), (vB, VB_E), (vC, VC_E)):
     look(r_, f + 8, headp(HE), frm=p_, base_yaw=y_)
     look(r_, f + 60, FNA, frm=p_, base_yaw=y_); look(r_, E("final"), FNA, frm=p_, base_yaw=y_)
 ev(f + 30, "baby_yes"); ev(f + 70, "hmm", {"rig": "VillagerA"})
-shot("final", FNA, FNL, *push(FNA, FNL, 0.025), lens0=28)
+shot("final", FNA, FNL, *push(FNA, FNL, 0.025), lens0=24)
 cam_fill("final", FNA + V((0, 0, 0.6)), 30)
 EVENTS.append((0, "meta", {"total": TOTAL, "cuts": CUTS, "names": [n for n, _ in SHOT_LIST]}))
 
@@ -2363,7 +2379,7 @@ for fc in cam.animation_data.action.fcurves:
 if cam.data.animation_data and cam.data.animation_data.action:
     for fc in cam.data.animation_data.action.fcurves:
         for k in fc.keyframe_points:
-            k.interpolation = "CONSTANT" if int(round(k.co.x)) + 1 in CUTS else "LINEAR"
+            k.interpolation = "CONSTANT" if (int(round(k.co.x)) + 1 in CUTS or int(round(k.co.x)) + 1 in INNER_CUTS) else "LINEAR"
 # ================================================================== clip audit (PREVIEW=3)
 def audit():
     from mathutils.bvhtree import BVHTree
