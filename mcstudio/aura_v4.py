@@ -1179,6 +1179,17 @@ def look(rig, f, tgt, hz=None, extra=(0, 0, 0), base_yaw=None, frm=None):
         hz = {"Baby": 0.78, "Golem": 2.4}.get(rig.name, 1.62 * (0.92 if rig.name.startswith("Villager") else 1.0))
     p, y = head_to(rig, tgt, hz=hz, base_yaw=base_yaw, frm=frm)
     rig.key(f, head=(p + extra[0], extra[1], y + extra[2]))
+# (anim1 review) big head pitches hide MC villager faces (huge head, face on the front): clamp look-down pitch + roll
+def _clamp_head(rig, lim, roll=8):
+    k0 = rig.key
+    def k(frame, loc=None, rot=None, **parts):
+        if "head" in parts:
+            h = list(parts["head"]); h[0] = min(h[0], lim); h[1] = max(-roll, min(roll, h[1])); parts["head"] = tuple(h)
+        return k0(frame, loc=loc, rot=rot, **parts)
+    rig.key = k
+_clamp_head(baby, 14)
+for _r in (vA, vB, vC, vW):
+    _clamp_head(_r, 16)
 def headp(p, h=1.62):
     return V(p) + V((0, 0, h))
 def run(rig, f0, f1, p0, p1, **kw):
@@ -1364,7 +1375,7 @@ root(baby, f + 2, loc=B0, yaw=near(200, YAW_RUN))
 B_SKID = BM - B_RUN_DIR * 0.55
 run(baby, f + 4, f + 56, B0, B_SKID, yaw=near(200, YAW_RUN), period=8, amp=40, arms=False, lean=6)
 ev(f + 8, "baby_hmm")
-shot("flee", V((3.4, -7.6, 2.3)), V((0.0, 6.0, 0.6)), lens0=24)
+shot("flee", V((1.0, 2.6, 2.2)), V((5.2, 9.6, 1.0)), lens0=24)      # (anim1) follow A into H2: readable size
 cam_fill("flee", V((0, -4, 6)), 0)
 
 # ---------------- 5 DOORS: behind the running baby: H1's door slams shut before it gets there; it skids to a stop
@@ -1464,7 +1475,7 @@ LINE_W = flat_mat("CrackLineW", (0.8, 0.97, 1.0), emission=10.0)
 LINE_R = flat_mat("CrackLineR", (1.0, 0.16, 0.1), emission=10.0)
 for _m in (LINE_W, LINE_R):
     _m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.03, 0.03, 0.03, 1)
-LINE_OBS = []
+LINE_OBS = []; LINE_MAT = []
 def energy_line(pts, fr, mat, seed=0, w0=0.13, w1=0.08, branches=True, tip=True, z=0.006):
     """thin emissive segments revealed one per frame along pts (fr[i] = frame segment i appears), bright tip cube on the front."""
     rnd = random.Random(seed); obs = []
@@ -1488,7 +1499,7 @@ def energy_line(pts, fr, mat, seed=0, w0=0.13, w1=0.08, branches=True, tip=True,
             hide(br, 0, True); hide(br, fr[i] + 2, False); obs.append(br)
     if tp:
         tp.scale = (0, 0, 0); tp.keyframe_insert("scale", frame=fr[-1] + 1)
-    LINE_OBS.extend(obs)
+    LINE_OBS.extend(obs); LINE_MAT.extend([mat] * len(obs))
     return obs
 def jitter_line(p0, p1, n, amp, seed):
     rnd = random.Random(seed); p0, p1 = V(p0), V(p1); d_ = p1 - p0; nrm = V((-d_.y, d_.x, 0)).normalized()
@@ -1607,7 +1618,7 @@ item_fly(ITEM2, F_R2 + 20, V((-0.8, 2.1, 0.0)), IT2, F_R2 + 32, S("run_pickup") 
 ev(F_R2 + 16, "item_pop"); ev(F_R2 + 20, "item_pop")
 pose(baby, F_R2 + 2, arms=(-60, 0, 0), body=(0, 0, 0)); pose(baby, F_R2 + 6, arms=(-74, 0, 0), body=(0, 0, 0))
 look(baby, F_R2 + 6, V((-2.0, 0.05, -0.5)), frm=BM, base_yaw=YAW_B2)
-A_, L_ = V((-3.15, -2.75, 0.75)), V((-0.45, 0.5, -0.1))
+A_, L_ = V((-3.0, -2.6, 2.0)), V((-0.4, 0.4, -0.3))      # (anim1) above the rim: no glow slab in front of the lens
 shot("ring2_fall", A_, L_, *push(A_, L_, 0.03), lens0=20)
 cam_fill("ring2_fall", A_ + V((0, 0, 0.6)), 40)
 
@@ -2023,8 +2034,8 @@ look(hero, f + 4, headp(B_ON_D2, 0.85), frm=H_UP, base_yaw=0)
 look(baby, f, headp(H_UP, 1.45), frm=B_ON_D2, base_yaw=YAW_B4)
 pose(baby, f, arms=(-74, 0, 0))
 tremble(f + 1, E("breath"), YAW_B4)
-A_, L_ = V((-2.0, -1.2, 1.9)), V((0.0, 1.2, 0.8))
-shot("breath", A_, L_, lens0=26)
+A_, L_ = V((-1.6, -1.6, 2.4)), V((0.15, 1.2, 0.75))      # (anim1) baby left-low, his face clear
+shot("breath", A_, L_, lens0=24)
 cam_fill("breath", A_ + V((0, 0, 0.5)), 30)
 
 # ================================================================== BEAT 5 — THANKS (f1200-1409)
@@ -2049,8 +2060,8 @@ look(hero, f + 10, headp(B_GIFT + V((0, -0.6, 0)), 0.8), frm=H_UP.lerp(HE, 0.4),
 look(hero, E("back_to_rim"), headp(B_GIFT, 0.85), frm=HE, base_yaw=YAW_G)
 look(baby, E("back_to_rim"), headp(HE), frm=B_GIFT, base_yaw=YAW_BG)
 face(hero, f, "soft")
-A_, L_ = fcam(V((0.2, 2.5, 0.85)), 145, 3.6, 24, dz=0.5)
-shot("back_to_rim", A_, L_, *push(A_, L_ + V((0, 0.5, 0)), 0.02), lens0=24)
+A_ = V((-3.0, 0.6, 1.8))      # (anim1) side-on pan: both leave the bridge in frame
+shot("back_to_rim", A_, V((0.0, 1.4, 0.6)), A_, V((0.0, 2.9, 0.6)), lens0=20)
 cam_fill("back_to_rim", A_ + V((0, 0, 0.6)), 35)
 
 # ---------------- 35 GIFT_A: CU on the baby from his side: it looks up at him and holds out its poppy
@@ -2260,6 +2271,18 @@ for _o in ATTACHED.get("Entity303_aura", []):
     hide(_o, S("e_smirk"), True); hide(_o, S("run_pickup"), False)
 # lava light softer on the faces in the pit close-ups
 lkey(LAVA_GLOW, S("catch") - 1, 230.0); lkey(LAVA_GLOW, S("catch"), 60.0); lkey(LAVA_GLOW, E("catch"), 60.0); lkey(LAVA_GLOW, S("pull_up"), 120.0); lkey(LAVA_GLOW, E("pull_up"), 120.0); lkey(LAVA_GLOW, S("breath"), 230.0)
+
+# (anim1 review) energy lines: segments riding ring columns flew into the sky in ring2_fall -> gone at its cut;
+# rim segments faded to black ribbons -> hidden at the cut after they die (white: e_smirk, crimson: final)
+for _o, _m in zip(LINE_OBS, LINE_MAT):
+    if _o.parent is not None:
+        hide(_o, S("ring2_fall"), True)
+    else:
+        hide(_o, S("e_smirk") if _m is LINE_W else S("final"), True)
+
+# (anim1) the dive lunge smeared into a skin-coloured blob: short shutter on the lunge frames
+for _f in range(S("pillar_gives") + 10, E("catch") + 1):
+    SHUTTER[_f] = 0.08
 
 # ================================================================== overlap: heads trail the body by 2 frames (less mechanical motion)
 def overlap_heads(rigs, lag=2):
