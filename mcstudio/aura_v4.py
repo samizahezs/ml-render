@@ -2133,13 +2133,14 @@ cam_fill("h_smile", A_ + V((0, 0, 0.4)), 24)
 # ---------------- 38 BABY_RELIEF: the trembling stops, it nods twice
 f = S("baby_relief")
 pose(baby, f, body=(0, 0, 0), arms=(-60, 0, 0))
+look(baby, f, headp(HE, 1.0), frm=B_GIFT, base_yaw=YAW_BG, extra=(0, 0, 20))      # (anim2) eyes to his chest/hand: a -50 deg look-up hid the face
 for q, pp in enumerate((-12, 2, -12, 2)):
-    look(baby, f + 6 + 4 * q, headp(HE), frm=B_GIFT, base_yaw=YAW_BG, extra=(pp, 0, 0))
-look(baby, E("baby_relief"), headp(HE), frm=B_GIFT, base_yaw=YAW_BG)
+    look(baby, f + 6 + 4 * q, headp(HE, 1.0), frm=B_GIFT, base_yaw=YAW_BG, extra=(pp, 0, 20))
+look(baby, E("baby_relief"), headp(HE, 1.0), frm=B_GIFT, base_yaw=YAW_BG, extra=(0, 0, 20))
 ev(f + 6, "baby_yes_quiet")
-A_, L_ = fcam(B_GIFT + V((0, 0, 0.85)), 80, 1.3, 40, dz=0.5)      # (anim1) from his side: the face it lifts to him looks into the lens
+A_, L_ = fcam(B_GIFT + V((0, 0, 0.85)), 85, 1.5, 35, dz=0.3)      # (anim1) from his side: the face it lifts to him looks into the lens
 shot("baby_relief", A_, L_, lens0=35)
-cam_fill("baby_relief", A_ + V((0, 0, 0.4)), 25)
+cam_fill("baby_relief", A_ + V((0, 0, 0.4)), 45)
 
 # ================================================================== BEAT 6 — END (f1410-1679)
 f = S("doors_open")
