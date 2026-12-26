@@ -1622,13 +1622,15 @@ print("SOLVE take", A_TAKE, round(_err3, 3), "pop", tuple(round(c, 3) for c in P
 look(hero, F_OFFER + 6, POP_PT, base_yaw=YAW_G, frm=P_BACK)
 pose(hero, F_TAKE - 12, arm_r=(-20, 0, 8), body=(8, 0, 0)); pose(hero, F_TAKE, arm_r=A_TAKE, body=(LEAN_TAKE, 0, 0))
 hide(POPPY_B, F_TAKE, True); hide(POPPY_H, F_TAKE, False)
-okey(POPPY_H, F_TAKE - 1, scale=(1.6, 1.6, 1.6)); okey(POPPY_H, E("gift"), scale=(1.6, 1.6, 1.6)); okey(POPPY_H, S("h_smile"), scale=(1, 1, 1))
+okey(POPPY_H, F_TAKE - 1, scale=(1.4, 1.4, 1.4)); okey(POPPY_H, E("gift"), scale=(1.4, 1.4, 1.4)); okey(POPPY_H, S("h_smile"), scale=(1.4, 1.4, 1.4)); okey(POPPY_H, E("h_smile"), scale=(1.4, 1.4, 1.4))
 EVENTS.append((F_TAKE, "take", None))
 A_HOLD = (-55, 0, 35)
 pose(hero, F_TAKE + 5, arm_r=(-45, 0, 2), body=(14, 0, 0))
 A_GHOLD = (-40, 0, -14)         # gift shot only: hand ahead of him on the lens side so the poppy stays in view (A_HOLD hides it behind the arm)
 pose(hero, F_TAKE + 12, arm_r=A_GHOLD, body=(4, 0, 0)); pose(hero, E("gift"), arm_r=A_GHOLD, body=(4, 0, 0))
-pose(hero, S("h_smile"), arm_r=A_HOLD, body=(4, 0, 0))
+# v3: h_smile opens on the exact gift end pose (A_GHOLD) and lifts the poppy to his chest inside the CU (no pose jump at the cut)
+pose(hero, S("h_smile"), arm_r=A_GHOLD, body=(4, 0, 0)); pose(hero, S("h_smile") + 3, arm_r=A_GHOLD, body=(4, 0, 0))
+pose(hero, S("h_smile") + 8, arm_r=(-50, 0, 12), body=(4, 0, 0)); pose(hero, S("h_smile") + 13, arm_r=A_HOLD, body=(4, 0, 0))
 pose(baby, F_TAKE + 2, arms=(-80, 0, 0)); pose(baby, F_TAKE + 10, arms=(-43, 0, 0))
 HAPPY = tex_mat("particle/glint.png", alpha=True, emission=3.0, tint=(0.3, 1.0, 0.35), key="happy")
 for q in range(7):
@@ -1639,7 +1641,13 @@ for q in range(7):
 EVENTS.append((F_TAKE + 4, "baby_yes", None))
 for q, pp in enumerate((-14, 4, -12, 2)):      # nods keep its gaze on him (a bare head=(p,0,0) turned it away)
     look(baby, F_TAKE + 12 + 4 * q, P_BACK + V((0, 0, 1.62)), frm=B_GIFT, base_yaw=near(270, YAW_BG), extra=(pp * 0.6, 0, 0))
-face(hero, F_TAKE + 8, "smile"); look(hero, F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
+face(hero, F_TAKE + 8, "smile")
+def look_cap(f_, tgt_, body_p, cap):
+    p_, y_ = head_to(hero, tgt_, hz=1.62, base_yaw=YAW_G, frm=P_BACK)
+    p_ = min(p_, cap - body_p); hero.key(f_, head=(p_, 0, y_)); return (p_, 0, y_)
+# v3: gift B keeps his head lifted (world pitch <= ~34 deg) so the reverse sees his face, not the top of his head
+look_cap(S("gift") + 18, POP_PT, 9.5, 34); look_cap(F_TAKE, POP_PT, LEAN_TAKE, 36); look_cap(F_TAKE + 5, B_GIFT + V((0, 0, 0.8)), 14, 32)
+GIFT_END_HEAD = look_cap(F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), 4, 28); hero.key(E("gift"), head=GIFT_END_HEAD)
 GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
 # profile two-shot from the west (his acting right arm on the lens side): baby's face in profile/3/4, the poppy and the hand-off in clear silhouette
 # v2: two angles inside the shot (an internal cut at the reach, no SFX change):
@@ -1648,7 +1656,7 @@ GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
 F_GCUT = S("gift") + 18
 INNER_CUTS.add(F_GCUT)
 GFA, GFL = V((0.7, -0.6, 1.6)), V((2.05, -1.25, 0.8))
-GFB, GFLB = V((1.2, -2.5, 1.6)), V((2.05, -0.75, 1.1))   # reverse over the baby's shoulder: his face looks down toward the lens
+GFB, GFLB = V((1.2, -2.9, 1.4)), V((1.9, -0.55, 1.25))   # v3: lower + further: his lifted face to the lens, golem fully out of frame right, the take hand clear of the baby head   # reverse over the baby's shoulder: his face looks down toward the lens
 ck(S("gift"), GFA, GFL, 28); ck(F_GCUT - 1, *push(GFA, GFL, 0.04), 28)
 ck(F_GCUT, GFB, GFLB, 22); ck(E("gift"), *push(GFB, GFLB, 0.05), 22)
 CAMS["gift"] = (V(GFB), V(GFLB), 22)
@@ -1658,12 +1666,15 @@ CAM_FILL.location = GFB + V((0, 0, 0.7)); CAM_FILL.keyframe_insert("location", f
 # ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile (baby moves to his right side)
 f = S("h_smile")
 HAND_HOLD = hand_r(P_BACK, YAW_G, {"body": (4, 0, 0), "arm_r": A_HOLD})
-look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-14, 0, 0)); look(hero, f + 16, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-20, 0, 6))   # stays on the poppy (no eyeline flip after the west two-shot), head lifts as the smile comes
+hero.key(f, head=GIFT_END_HEAD); hero.key(f + 4, head=GIFT_END_HEAD); look(hero, f + 13, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-14, 0, 0)); look(hero, f + 20, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-20, 0, 6))   # stays on the poppy (no eyeline flip after the west two-shot), head lifts as the smile comes
 # chest-up from the south-east, a little below his eyes: poppy in front of his chest, face 3/4 above it (from the west his raised arm covers the mouth)
 HMA, HML = V((3.6, -1.6, 1.1)), V((1.98, -0.28, 1.35))
 shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=28)
 CLOUDS.hide_render = False; CLOUDS.keyframe_insert("hide_render", frame=0)
 CLOUDS.hide_render = True; CLOUDS.keyframe_insert("hide_render", frame=F_GCUT)
+for _a, _b in (("e_sees", "e_walks"), ("e_back", "window")):    # v3: pale cloud wedge in the low CUs of 303
+    CLOUDS.hide_render = True; CLOUDS.keyframe_insert("hide_render", frame=S(_a))
+    CLOUDS.hide_render = False; CLOUDS.keyframe_insert("hide_render", frame=S(_b))
 CLOUDS.hide_render = False; CLOUDS.keyframe_insert("hide_render", frame=S("doors"))
 cam_fill("h_smile", HMA + V((0, 0, 0.5)), 30)
 walk(golem, f + 15, S("golem") + 36, G2, G3, period=30, amp=22, bob=0.03, lean=3, arm_amp=0.5)
@@ -1750,8 +1761,8 @@ pose(ent, f, head=_gaze(50))
 for ff_, g_ in ((f + 6, -10), (f + 12, -8), (f + 18, -1), (f + 24, 14), (f + 30, 36), (f + 35, 48)):
     pose(ent, ff_, head=_gaze(g_, 5 if g_ < 20 else 2))
 root(ent, E("gather") + 1, loc=E_STOP, yaw=125)
-GAA, GAL = V((-0.5, -5.0, 3.0)), V((-2.2, 0.0, 0.6))   # v2: closer, pans with villager A from 303 to the group
-shot("gather", GAA, GAL, GAA + V((0.1, 0.2, -0.05)), V((0.35, 0.2, 0.65)), lens0=30, lens1=27)   # high wide: 303 alone at left, the villager crossing past him to the group at right   # look shifted east: keeps the bell post out of the left edge
+GAA, GAL = V((-0.5, -5.0, 3.8)), V((-2.2, 0.0, 0.9))   # v3: +0.8 m so villager A crosses below 303's face   # v2: closer, pans with villager A from 303 to the group
+shot("gather", GAA, GAL, GAA + V((0.1, 0.2, -0.05)), V((0.35, 0.2, 0.95)), lens0=30, lens1=27)   # high wide: 303 alone at left, the villager crossing past him to the group at right   # look shifted east: keeps the bell post out of the left edge
 cam_fill("gather", V((-1.1, 0.2, 3.0)), 45)
 
 # ---------------- 27 E_ALONE (1.5 s): 303 alone; the golem takes one heavy step toward him; he steps back
