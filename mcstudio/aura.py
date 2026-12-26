@@ -1102,6 +1102,7 @@ cam = mc.camera(lens=24)
 cam.data.clip_start = 0.03; cam.data.clip_end = 160
 cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 36.0
 INTERP = {}
+INNER_CUTS = set()
 CK_LOG = []
 def ck(f, loc, look, lens=None, interp="BEZIER"):
     CK_LOG.append((f, tuple(V(loc)), tuple(V(look)), lens))
@@ -1497,7 +1498,8 @@ root(ent, E("e_sees") - 3, loc=EP0); root(ent, E("e_sees"), loc=EP0)
 pose(ent, E("e_sees") - 3, leg_l=(0, 0, 0), leg_r=(0, 0, 0)); pose(ent, E("e_sees"), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
 pose(ent, f + 86, arm_r=(0, 0, 0), arm_l=(0, 0, 0), head=(0, 0, 0))
 EWA = V((1.0, 1.5, 1.4))   # v2: closer, dolly back + pan with 303 (both faces toward the lens)
-shot("e_walks", EWA, V((1.48, -2.44, 0.87)), V((-1.5, 2.5, 1.4)), V((0.27, -1.05, 0.9)), lens0=22)
+ck(S("e_walks"), V((1.0, 1.5, 1.1)), V((1.39, -2.47, 0.83)), 20); ck(S("e_walks") + 26, V((-0.2, 2.0, 1.1)), V((0.74, -1.88, 0.88)), 20)
+ck(E("e_walks"), V((-1.5, 2.5, 1.1)), V((0.19, -1.12, 0.9)), 20); CAMS["e_walks"] = (V((1.0, 1.5, 1.1)), V((1.39, -2.47, 0.83)), 20)
 cam_fill("e_walks", V((0.2, 0.4, 1.9)), 40)
 
 # ---------------- 17 H_DROPS (1.4 s): Herobrine drops his aura: brows soften, glow dims, cubes stop, cracks go dark; the sun warms
@@ -1640,11 +1642,18 @@ for q, pp in enumerate((-14, 4, -12, 2)):      # nods keep its gaze on him (a ba
 face(hero, F_TAKE + 8, "smile"); look(hero, F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
 GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
 # profile two-shot from the west (his acting right arm on the lens side): baby's face in profile/3/4, the poppy and the hand-off in clear silhouette
-GFA, GFL = V((4.1, 0.1, 1.3)), V((2.0, -0.6, 1.0))   # v2: from the ENE, low: his face in profile/3-4, the baby's face, the poppy between
-shot("gift", GFA, GFL, *push(GFA, GFL, 0.06), lens0=24)
-cam_fill("gift", GFA + V((0, 0, 0.6)), 70, (1.0, 0.92, 0.82))
-key_light("gift", V((3.6, -2.4, 2.6)), V((2.0, -0.8, 1.2)), 260, (1.0, 0.86, 0.68), size=55)
-key_light("h_smile", V((10.0, 1.0, 1.75)), WIN_C, 220, (1.0, 0.85, 0.65), size=40)
+# v2: two angles inside the shot (an internal cut at the reach, no SFX change):
+#  A (offer): close on the baby from his right side: its face up to him, the poppy held out
+#  B (take + smile): low from the south-west, looking up past the baby's shoulder at his face as he takes it
+F_GCUT = S("gift") + 18
+INNER_CUTS.add(F_GCUT)
+GFA, GFL = V((0.9, -0.5, 1.6)), V((2.05, -1.25, 0.8))
+GFB, GFLB = V((0.7, -2.1, 0.6)), V((2.05, -0.85, 1.1))
+ck(S("gift"), GFA, GFL, 28); ck(F_GCUT - 1, *push(GFA, GFL, 0.04), 28)
+ck(F_GCUT, GFB, GFLB, 24); ck(E("gift"), *push(GFB, GFLB, 0.05), 24)
+CAMS["gift"] = (V(GFB), V(GFLB), 24)
+cam_fill("gift", GFA + V((0, 0, 0.6)), 30)
+CAM_FILL.location = GFB + V((0, 0, 0.7)); CAM_FILL.keyframe_insert("location", frame=F_GCUT); lkey(CAM_FILL, F_GCUT, 40)
 
 # ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile (baby moves to his right side)
 f = S("h_smile")
@@ -1742,7 +1751,7 @@ for ff_, g_ in ((f + 6, -10), (f + 12, -8), (f + 18, -1), (f + 24, 14), (f + 30,
     pose(ent, ff_, head=_gaze(g_, 5 if g_ < 20 else 2))
 root(ent, E("gather") + 1, loc=E_STOP, yaw=125)
 GAA, GAL = V((-0.5, -5.0, 3.0)), V((-2.2, 0.0, 0.6))   # v2: closer, pans with villager A from 303 to the group
-shot("gather", GAA, GAL, GAA + V((0.1, 0.2, -0.05)), V((0.0, 0.2, 0.6)), lens0=30)   # high wide: 303 alone at left, the villager crossing past him to the group at right   # look shifted east: keeps the bell post out of the left edge
+shot("gather", GAA, GAL, GAA + V((0.1, 0.2, -0.05)), V((0.35, 0.2, 0.65)), lens0=30, lens1=27)   # high wide: 303 alone at left, the villager crossing past him to the group at right   # look shifted east: keeps the bell post out of the left edge
 cam_fill("gather", V((-1.1, 0.2, 3.0)), 45)
 
 # ---------------- 27 E_ALONE (1.5 s): 303 alone; the golem takes one heavy step toward him; he steps back
@@ -1929,7 +1938,7 @@ face_cam(POPPY_H, [(0, TOTAL - 1)])
 for fc in cam.animation_data.action.fcurves:
     for k in fc.keyframe_points:
         f = int(round(k.co.x))
-        if f + 1 in CUTS:
+        if f + 1 in CUTS or f + 1 in INNER_CUTS:
             k.interpolation = "CONSTANT"
         elif False:
             pass
