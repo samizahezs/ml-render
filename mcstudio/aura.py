@@ -1622,15 +1622,15 @@ print("SOLVE take", A_TAKE, round(_err3, 3), "pop", tuple(round(c, 3) for c in P
 look(hero, F_OFFER + 6, POP_PT, base_yaw=YAW_G, frm=P_BACK)
 pose(hero, F_TAKE - 12, arm_r=(-20, 0, 8), body=(8, 0, 0)); pose(hero, F_TAKE, arm_r=A_TAKE, body=(LEAN_TAKE, 0, 0))
 hide(POPPY_B, F_TAKE, True); hide(POPPY_H, F_TAKE, False)
-okey(POPPY_H, F_TAKE - 1, scale=(1.4, 1.4, 1.4)); okey(POPPY_H, E("gift"), scale=(1.4, 1.4, 1.4)); okey(POPPY_H, S("h_smile"), scale=(1.4, 1.4, 1.4)); okey(POPPY_H, E("h_smile"), scale=(1.4, 1.4, 1.4))
+okey(POPPY_H, F_TAKE - 1, scale=(1.4, 1.4, 1.4)); okey(POPPY_H, F_TAKE + 15, scale=(1.4, 1.4, 1.4)); okey(POPPY_H, F_TAKE + 23, scale=(1, 1, 1)); okey(POPPY_H, E("gift"), scale=(1, 1, 1)); okey(POPPY_H, S("h_smile"), scale=(1, 1, 1))   # v3: settles to the h_smile size as he draws it in
 EVENTS.append((F_TAKE, "take", None))
 A_HOLD = (-55, 0, 35)
 pose(hero, F_TAKE + 5, arm_r=(-45, 0, 2), body=(14, 0, 0))
 A_GHOLD = (-40, 0, -14)         # gift shot only: hand ahead of him on the lens side so the poppy stays in view (A_HOLD hides it behind the arm)
-pose(hero, F_TAKE + 12, arm_r=A_GHOLD, body=(4, 0, 0)); pose(hero, E("gift"), arm_r=A_GHOLD, body=(4, 0, 0))
-# v3: h_smile opens on the exact gift end pose (A_GHOLD) and lifts the poppy to his chest inside the CU (no pose jump at the cut)
-pose(hero, S("h_smile"), arm_r=A_GHOLD, body=(4, 0, 0)); pose(hero, S("h_smile") + 3, arm_r=A_GHOLD, body=(4, 0, 0))
-pose(hero, S("h_smile") + 8, arm_r=(-50, 0, 12), body=(4, 0, 0)); pose(hero, S("h_smile") + 13, arm_r=A_HOLD, body=(4, 0, 0))
+pose(hero, F_TAKE + 12, arm_r=A_GHOLD, body=(4, 0, 0)); pose(hero, F_TAKE + 15, arm_r=A_GHOLD, body=(4, 0, 0))
+# v3: he draws the poppy to his chest in the last frames of the take (A_HOLD) so h_smile opens on the same pose
+pose(hero, F_TAKE + 19, arm_r=(-50, 0, 12), body=(4, 0, 0)); pose(hero, F_TAKE + 23, arm_r=A_HOLD, body=(4, 0, 0)); pose(hero, E("gift"), arm_r=A_HOLD, body=(4, 0, 0))
+pose(hero, S("h_smile"), arm_r=A_HOLD, body=(4, 0, 0))   # v3: same pose as the gift end (continuous across the cut)
 pose(baby, F_TAKE + 2, arms=(-80, 0, 0)); pose(baby, F_TAKE + 10, arms=(-43, 0, 0))
 HAPPY = tex_mat("particle/glint.png", alpha=True, emission=3.0, tint=(0.3, 1.0, 0.35), key="happy")
 for q in range(7):
@@ -1647,7 +1647,10 @@ def look_cap(f_, tgt_, body_p, cap):
     p_ = min(p_, cap - body_p); hero.key(f_, head=(p_, 0, y_)); return (p_, 0, y_)
 # v3: gift B keeps his head lifted (world pitch <= ~34 deg) so the reverse sees his face, not the top of his head
 look_cap(S("gift") + 18, POP_PT, 9.5, 34); look_cap(F_TAKE, POP_PT, LEAN_TAKE, 36); look_cap(F_TAKE + 5, B_GIFT + V((0, 0, 0.8)), 14, 32)
-GIFT_END_HEAD = look_cap(F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), 4, 28); hero.key(E("gift"), head=GIFT_END_HEAD)
+look_cap(F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), 4, 28); look_cap(F_TAKE + 18, B_GIFT + V((0, 0, 0.8)), 4, 28)
+_HH = hand_r(P_BACK, YAW_G, {"body": (4, 0, 0), "arm_r": (-55, 0, 35)})
+_p, _y = head_to(hero, _HH, hz=1.62, base_yaw=YAW_G, frm=P_BACK); GIFT_END_HEAD = (_p - 14, 0, _y)
+hero.key(F_TAKE + 23, head=GIFT_END_HEAD); hero.key(E("gift"), head=GIFT_END_HEAD)
 GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
 # profile two-shot from the west (his acting right arm on the lens side): baby's face in profile/3/4, the poppy and the hand-off in clear silhouette
 # v2: two angles inside the shot (an internal cut at the reach, no SFX change):
@@ -1666,15 +1669,10 @@ CAM_FILL.location = GFB + V((0, 0, 0.7)); CAM_FILL.keyframe_insert("location", f
 # ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile (baby moves to his right side)
 f = S("h_smile")
 HAND_HOLD = hand_r(P_BACK, YAW_G, {"body": (4, 0, 0), "arm_r": A_HOLD})
-hero.key(f, head=GIFT_END_HEAD); hero.key(f + 4, head=GIFT_END_HEAD); look(hero, f + 13, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-14, 0, 0)); look(hero, f + 20, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-20, 0, 6))   # stays on the poppy (no eyeline flip after the west two-shot), head lifts as the smile comes
+look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-14, 0, 0)); look(hero, f + 16, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-20, 0, 6))   # stays on the poppy (no eyeline flip after the west two-shot), head lifts as the smile comes
 # chest-up from the south-east, a little below his eyes: poppy in front of his chest, face 3/4 above it (from the west his raised arm covers the mouth)
 HMA, HML = V((3.6, -1.6, 1.1)), V((1.98, -0.28, 1.35))
 shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=28)
-# v3: the CU opens framed on the outstretched poppy hand (gift end pose) and eases back onto his face as he lifts it to his chest
-_hb, _hlb = push(HMA, HML, 0.05); _fw = (HML - HMA).normalized(); _rt = V((_fw.y, -_fw.x, 0.0)).normalized()
-for _ff in range(S("h_smile"), S("h_smile") + 15, 2):
-    _t = (_ff - S("h_smile")) / (E("h_smile") - S("h_smile")); _u = min(1.0, (_ff - S("h_smile")) / 14.0); _u = 1 - _u * _u * (3 - 2 * _u)
-    ck(_ff, V(HMA).lerp(_hb, _t), V(HML).lerp(_hlb, _t) - _rt * 0.25 * _u, 28)
 CLOUDS.hide_render = False; CLOUDS.keyframe_insert("hide_render", frame=0)
 CLOUDS.hide_render = True; CLOUDS.keyframe_insert("hide_render", frame=F_GCUT)
 for _a, _b in (("e_sees", "e_walks"), ("e_back", "window")):    # v3: pale cloud wedge in the low CUs of 303
