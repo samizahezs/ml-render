@@ -1346,6 +1346,8 @@ def crack_line(sgn, mat, key, seed):
     tip.location = pts[-1] + V((0, 0, 0.08)); tip.keyframe_insert("location", frame=fe)
     tip.scale = (0, 0, 0); tip.keyframe_insert("scale", frame=fe + 1)
 crack_line(1, LINE_W, "W", 41); crack_line(-1, LINE_R, "R", 43)
+for _o in LINE_OBS["W"] + LINE_OBS["R"]:          # the racing energy lines end in the clash burst; the block cracks along x = 0 stay
+    hide(_o, S("clash") + 2, True)
 f = S("cracks")
 for yy in (4, 3):
     fq = int(round(_front_frame(4.3 - yy)))
@@ -1776,22 +1778,23 @@ AZF = 205.0
 _c = V((math.cos(R(AZF)), math.sin(R(AZF)), 0)); _r = V((-_c.y, _c.x, 0))
 def _lay(lat, dep):
     return V((HS.x, HS.y, 0)) + _r * lat - _c * dep
-B_END = _lay(0.85, -0.05); VA_E = _lay(-1.75, 2.8); VB_E = _lay(1.45, 1.7); VC_E = _lay(2.3, 3.0); G_END = _lay(-0.55, 1.4)
+B_END = _lay(0.85, -0.05); VA_E = _lay(-1.75, 2.8); VB_E = _lay(1.75, 2.2); VC_E = _lay(0.95, 3.4); G_END = _lay(-0.55, 1.4)
 FNA = V((HS.x, HS.y, 1.05)) + _c * 3.0; FNL = V((HS.x, HS.y, 1.25)) + _r * 0.1
 YAW_HF = yaw_to(HS, FNA) + 18
 snap(hero, f, loc=HS, yaw=YAW_HF)
 pose(hero, f, body=(0, 0, 0), arm_r=A_HOLD, arm_l=(0, 0, 0), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
 face(hero, f + 10, "smile")
-look(hero, f, B_END + V((0, 0, 0.8)), base_yaw=YAW_HF, frm=HS); look(hero, f + 6, B_END + V((0, 0, 0.8)), base_yaw=YAW_HF, frm=HS)
-look(hero, f + 56, B_END + V((0, 0, 0.8)), base_yaw=YAW_HF, frm=HS); look(hero, f + 70, FNA + V((0.3, 0, 0)), base_yaw=YAW_HF, frm=HS)
+look(hero, f, B_END + V((0, 0, 1.3)), base_yaw=YAW_HF, frm=HS); look(hero, f + 24, B_END + V((0, 0, 1.3)), base_yaw=YAW_HF, frm=HS)   # a glance down at the baby (face still reads), then out to us
+look(hero, f + 38, FNA + V((0.3, 0, 0)), base_yaw=YAW_HF, frm=HS); look(hero, E("final"), FNA + V((0.3, 0, 0)), base_yaw=YAW_HF, frm=HS)
 _by0 = near(yaw_of(baby), yaw_to(B_END, HS)); _by1 = near(_by0, yaw_to(B_END, FNA) - 25)
 snap(baby, f, loc=B_END, yaw=_by0); rest(baby, f, arms=(-43, 0, 0))
 look(baby, f, HS + V((0, 0, 1.6)), frm=B_END, base_yaw=_by0)
 root(baby, f + 40, loc=B_END, yaw=_by0); root(baby, f + 50, loc=B_END, yaw=_by1)
 look(baby, f + 40, HS + V((0, 0, 1.6)), frm=B_END, base_yaw=_by0)
-look(baby, f + 50, HS + V((0, 0, 1.6)), frm=B_END, base_yaw=_by1)
-snap(golem, f, loc=G_END, yaw=near(yaw_of(golem), yaw_to(G_END, HS) + 30)); rest(golem, f)
-look(golem, f, HS + V((0, 0, 1.4)), frm=G_END); look(golem, f + 4, HS + V((0, 0, 1.4)), frm=G_END)
+look(baby, f + 50, FNA, frm=B_END, base_yaw=_by1); look(baby, E("final"), FNA, frm=B_END, base_yaw=_by1)
+_gy = near(yaw_of(golem), yaw_to(G_END, FNA) + 12)        # the golem faces out toward the lens (his face reads), guarding
+snap(golem, f, loc=G_END, yaw=_gy); rest(golem, f)
+pose(golem, f, head=(4, 0, 6)); pose(golem, E("final"), head=(4, 0, 6))
 for r_, p_ in ((vA, VA_E), (vB, VB_E), (vC, VC_E)):
     y_ = yaw_to(p_, HS)
     snap(r_, f, loc=p_, yaw=near(yaw_of(r_), y_)); rest(r_, f)
