@@ -1648,10 +1648,10 @@ GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
 F_GCUT = S("gift") + 18
 INNER_CUTS.add(F_GCUT)
 GFA, GFL = V((0.7, -0.6, 1.6)), V((2.05, -1.25, 0.8))
-GFB, GFLB = V((0.3, -1.5, 0.85)), V((2.0, -0.85, 1.1))
+GFB, GFLB = V((1.2, -2.5, 1.6)), V((2.05, -0.75, 1.1))   # reverse over the baby's shoulder: his face looks down toward the lens
 ck(S("gift"), GFA, GFL, 28); ck(F_GCUT - 1, *push(GFA, GFL, 0.04), 28)
-ck(F_GCUT, GFB, GFLB, 24); ck(E("gift"), *push(GFB, GFLB, 0.05), 24)
-CAMS["gift"] = (V(GFB), V(GFLB), 24)
+ck(F_GCUT, GFB, GFLB, 22); ck(E("gift"), *push(GFB, GFLB, 0.05), 22)
+CAMS["gift"] = (V(GFB), V(GFLB), 22)
 cam_fill("gift", GFA + V((0, 0, 0.6)), 30)
 CAM_FILL.location = GFB + V((0, 0, 0.7)); CAM_FILL.keyframe_insert("location", frame=F_GCUT); lkey(CAM_FILL, F_GCUT, 40)
 
@@ -1663,7 +1663,7 @@ look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-14, 0, 0)); look(he
 HMA, HML = V((3.6, -1.6, 1.1)), V((1.98, -0.28, 1.35))
 shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=28)
 CLOUDS.hide_render = False; CLOUDS.keyframe_insert("hide_render", frame=0)
-CLOUDS.hide_render = True; CLOUDS.keyframe_insert("hide_render", frame=S("h_smile"))
+CLOUDS.hide_render = True; CLOUDS.keyframe_insert("hide_render", frame=F_GCUT)
 CLOUDS.hide_render = False; CLOUDS.keyframe_insert("hide_render", frame=S("doors"))
 cam_fill("h_smile", HMA + V((0, 0, 0.5)), 30)
 walk(golem, f + 15, S("golem") + 36, G2, G3, period=30, amp=22, bob=0.03, lean=3, arm_amp=0.5)
