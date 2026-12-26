@@ -1245,9 +1245,9 @@ eyes(hero, S("axis"), 5.0); eyes(ent, S("axis"), 4.5)
 
 # ---------------- 3 AXIS (1.5 s): high behind Herobrine's right shoulder down the axis: 303 far, the baby with its poppy, lava pool
 f = S("axis")
-AXA = V((-0.6, 12.6, 4.4)); AXL = V((1.2, 0.1, 0.4))
-shot("axis", AXA, AXL, *push(AXA, AXL, 0.06), lens0=32)
-cam_fill("axis", HP0 + V((-1.5, 1.5, 2.0)), 80)
+AXA = V((3.0, 3.2, 2.6)); AXL = V((2.5, -1.6, 0.35))   # v2: high over the baby from the hero side: baby + lava edge big, 303 far behind
+shot("axis", AXA, AXL, *push(AXA, AXL, 0.06), lens0=28)
+cam_fill("axis", AXA + V((0, 0, 0.5)), 40)
 look(baby, f, HERO_HEAD, frm=B_PLAY); look(baby, f + 16, ENT_HEAD, frm=B_PLAY); look(baby, f + 34, HERO_HEAD, frm=B_PLAY)
 for r_ in (vA, vB, vC):
     look(r_, f + 8, HERO_HEAD)
@@ -1496,9 +1496,9 @@ walk(ent, f - 4, f + 84, EP0, E_STOP, period=14, amp=32, lean=3, head=(2, 0, 0))
 root(ent, E("e_sees") - 3, loc=EP0); root(ent, E("e_sees"), loc=EP0)
 pose(ent, E("e_sees") - 3, leg_l=(0, 0, 0), leg_r=(0, 0, 0)); pose(ent, E("e_sees"), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
 pose(ent, f + 86, arm_r=(0, 0, 0), arm_l=(0, 0, 0), head=(0, 0, 0))
-EWA = V((3.5, 3.1, 1.6))
-shot("e_walks", EWA, V((1.35, -3.2, 0.85)), EWA + V((0.0, 0.1, 0.0)), V((0.75, -1.7, 1.0)), lens0=22)
-cam_fill("e_walks", V((2.2, -2.6, 1.3)), 30)
+EWA = V((1.0, 1.5, 1.4))   # v2: closer, dolly back + pan with 303 (both faces toward the lens)
+shot("e_walks", EWA, V((1.48, -2.44, 0.87)), V((-1.5, 2.5, 1.4)), V((0.27, -1.05, 0.9)), lens0=22)
+cam_fill("e_walks", V((0.2, 0.4, 1.9)), 40)
 
 # ---------------- 17 H_DROPS (1.4 s): Herobrine drops his aura: brows soften, glow dims, cubes stop, cracks go dark; the sun warms
 f = S("h_drops")
@@ -1625,7 +1625,7 @@ EVENTS.append((F_TAKE, "take", None))
 A_HOLD = (-55, 0, 35)
 pose(hero, F_TAKE + 5, arm_r=(-45, 0, 2), body=(14, 0, 0))
 A_GHOLD = (-40, 0, -14)         # gift shot only: hand ahead of him on the lens side so the poppy stays in view (A_HOLD hides it behind the arm)
-pose(hero, F_TAKE + 12, arm_r=A_GHOLD, body=(4, 0, 0)); pose(hero, E("gift"), arm_r=A_GHOLD, body=(4, 0, 0))
+pose(hero, F_TAKE + 12, arm_r=A_HOLD, body=(4, 0, 0)); pose(hero, E("gift"), arm_r=A_HOLD, body=(4, 0, 0))   # v2: east camera: poppy in front of his chest
 pose(hero, S("h_smile"), arm_r=A_HOLD, body=(4, 0, 0))
 pose(baby, F_TAKE + 2, arms=(-80, 0, 0)); pose(baby, F_TAKE + 10, arms=(-43, 0, 0))
 HAPPY = tex_mat("particle/glint.png", alpha=True, emission=3.0, tint=(0.3, 1.0, 0.35), key="happy")
@@ -1640,9 +1640,11 @@ for q, pp in enumerate((-14, 4, -12, 2)):      # nods keep its gaze on him (a ba
 face(hero, F_TAKE + 8, "smile"); look(hero, F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
 GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
 # profile two-shot from the west (his acting right arm on the lens side): baby's face in profile/3/4, the poppy and the hand-off in clear silhouette
-GFA, GFL = V((-0.6, -1.15, 1.2)), V((1.96, -0.8, 0.9))
-shot("gift", GFA, GFL, *push(GFA, GFL, 0.08), lens0=26)
-cam_fill("gift", GFA + V((0, 0, 0.6)), 35)
+GFA, GFL = V((4.1, 0.1, 1.3)), V((2.0, -0.6, 1.0))   # v2: from the ENE, low: his face in profile/3-4, the baby's face, the poppy between
+shot("gift", GFA, GFL, *push(GFA, GFL, 0.06), lens0=24)
+cam_fill("gift", GFA + V((0, 0, 0.6)), 70, (1.0, 0.92, 0.82))
+key_light("gift", V((3.6, -2.4, 2.6)), V((2.0, -0.8, 1.2)), 260, (1.0, 0.86, 0.68), size=55)
+key_light("h_smile", V((10.0, 1.0, 1.75)), WIN_C, 220, (1.0, 0.85, 0.65), size=40)
 
 # ---------------- 23 H_SMILE (1.0 s): CU: he looks at the poppy, then at the baby: a small closed smile (baby moves to his right side)
 f = S("h_smile")
@@ -1650,7 +1652,10 @@ HAND_HOLD = hand_r(P_BACK, YAW_G, {"body": (4, 0, 0), "arm_r": A_HOLD})
 look(hero, f, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-14, 0, 0)); look(hero, f + 16, HAND_HOLD, base_yaw=YAW_G, frm=P_BACK, extra=(-20, 0, 6))   # stays on the poppy (no eyeline flip after the west two-shot), head lifts as the smile comes
 # chest-up from the south-east, a little below his eyes: poppy in front of his chest, face 3/4 above it (from the west his raised arm covers the mouth)
 HMA, HML = V((3.6, -1.6, 1.1)), V((1.98, -0.28, 1.35))
-shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=32)
+shot("h_smile", HMA, HML, *push(HMA, HML, 0.05), lens0=28)
+CLOUDS.hide_render = False; CLOUDS.keyframe_insert("hide_render", frame=0)
+CLOUDS.hide_render = True; CLOUDS.keyframe_insert("hide_render", frame=S("h_smile"))
+CLOUDS.hide_render = False; CLOUDS.keyframe_insert("hide_render", frame=S("doors"))
 cam_fill("h_smile", HMA + V((0, 0, 0.5)), 30)
 walk(golem, f + 15, S("golem") + 36, G2, G3, period=30, amp=22, bob=0.03, lean=3, arm_amp=0.5)
 B_AFTER = B_GIFT
@@ -1673,9 +1678,11 @@ okey(vW["arms"], f + 19, scale=(1, 1, 1)); okey(vW["arms"], f + 20, scale=(0.7, 
 walk(vW, f + 24, f + 44, V((12.6, 3.12, 0)), V((10.3, 3.12, 0)), yaw=270, period=14, amp=26, arms=False)
 okey(vW["arms"], f + 48, scale=(1, 1, 1))
 walk(vW, f + 46, S("final") - 10, V((10.3, 3.12, 0)), V((6.4, 3.4, 0)), period=16, amp=24, arms=False)
-DRA, DRL = V((-1.6, 3.3, 1.55)), V((-6.0, 9.4, 1.2))
-shot("doors", DRA, DRL, DRA + V((-0.1, 0.15, 0)), DRL, lens0=20)
-cam_fill("doors", V((-3.6, 6.4, 2.4)), 0)
+DRA, DRL = V((-3.6, 5.0, 1.4)), V((-6.0, 8.6, 1.0))   # v2: close 3/4 on the doorway, faces lit
+shot("doors", DRA, DRL, *push(DRA, DRL, 0.04), lens0=24)
+cam_fill("doors", DRA + V((0.3, 0, 0.6)), 110, (1.0, 0.9, 0.78))
+key_light("doors", V((-4.0, 7.2, 2.8)), V((-6.1, 9.4, 1.3)), 380, (1.0, 0.82, 0.6), size=55)
+key_light("golem", V((10.0, 1.0, 1.75)), WIN_C, 220, (1.0, 0.85, 0.65), size=40)   # restore the pre-v2 key state for the later shots
 look(hero, f + 10, V((-6, 10.5, 1.5)), base_yaw=YAW_G, frm=KP)
 
 # ---------------- 25 GOLEM (1.7 s): he walks off the edge toward his rival (poppy in hand); the golem plants itself behind him
@@ -1734,8 +1741,8 @@ pose(ent, f, head=_gaze(50))
 for ff_, g_ in ((f + 6, -10), (f + 12, -8), (f + 18, -1), (f + 24, 14), (f + 30, 36), (f + 35, 48)):
     pose(ent, ff_, head=_gaze(g_, 5 if g_ < 20 else 2))
 root(ent, E("gather") + 1, loc=E_STOP, yaw=125)
-GAA, GAL = V((-0.5, -6.2, 3.8)), V((0.1, 2.0, 0.7))
-shot("gather", GAA, GAL, *push(GAA, GAL, 0.06), lens0=26)   # high wide: 303 alone at left, the villager crossing past him to the group at right   # look shifted east: keeps the bell post out of the left edge
+GAA, GAL = V((-0.5, -5.0, 3.0)), V((-2.2, 0.0, 0.6))   # v2: closer, pans with villager A from 303 to the group
+shot("gather", GAA, GAL, GAA + V((0.1, 0.2, -0.05)), V((0.0, 0.2, 0.6)), lens0=30)   # high wide: 303 alone at left, the villager crossing past him to the group at right   # look shifted east: keeps the bell post out of the left edge
 cam_fill("gather", V((-1.1, 0.2, 3.0)), 45)
 
 # ---------------- 27 E_ALONE (1.5 s): 303 alone; the golem takes one heavy step toward him; he steps back
