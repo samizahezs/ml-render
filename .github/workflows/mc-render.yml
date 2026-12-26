@@ -87,7 +87,7 @@ jobs:
           N=$(ls ../all/*.png | wc -l)
           T=$(echo "$JOB" | jq -r '.frames'); : > $NAME/missing.txt
           for i in $(seq 0 $((T-1))); do f=$(printf "../all/f_%04d.png" $i); [ -f "$f" ] || echo $i >> $NAME/missing.txt; done
-          if [ "$N" -le 60 ]; then
+          if [ "$N" -le 320 ]; then
             cp ../all/*.png $NAME/
           else
             sudo apt-get install -y -qq ffmpeg >/dev/null

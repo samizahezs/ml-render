@@ -1305,14 +1305,53 @@ EAA, EAL = fcam(EP0 + V((0, 0, 1.45)), 70, 2.7, 24, dz=-0.35)
 shot("e_aura", EAA, EAL, *push(EAA, EAL, 0.1), lens0=22)
 cam_fill("e_aura", EAA + V((0, 0, 0.6)), 40)
 
-# ---------------- 8 CRACKS (1.1 s): top-down: two glowing crack lines race along x = 0 toward the centre
+# ---------------- 8 CRACKS (1.1 s): top-down: two thin glowing crack lines race from the auras along x = 0 toward the centre
+LINE_W = flat_mat("CrackLineW", (0.8, 0.97, 1.0), emission=7.0)
+LINE_R = flat_mat("CrackLineR", (1.0, 0.16, 0.1), emission=7.0)
+LINE_OBS = {"W": [], "R": []}
+for _m in (LINE_W, LINE_R):
+    _m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.03, 0.03, 0.03, 1)
+def _front_frame(d):
+    """frame at which the crack front is d metres from its patch edge (y 4.3): fast in the top-down shot, then steady to the meeting."""
+    if d <= 2.0:
+        return S("cracks") + 4 + d / 2.0 * 26.0          # 4.3 -> 2.3 over 26 frames
+    if d <= 2.4:
+        return S("cracks") + 30 + (d - 2.0) / 0.4 * 16.0  # 2.3 -> 1.9 by S("blocked") + 13 (flash in front of the baby)
+    return S("blocked") + 13 + (d - 2.4) / 1.9 * 31.0    # 1.9 -> 0 at the clash
+def crack_line(sgn, mat, key, seed):
+    rnd = random.Random(seed)
+    y0 = 4.3; n = 22; pts = [V((0.0, sgn * y0, 0.0))]
+    for i in range(1, n + 1):
+        yy = y0 * (1 - i / n)
+        xx = 0.0 if i == n else rnd.uniform(-0.2, 0.2)
+        pts.append(V((xx, sgn * yy, 0.0)))
+    tip = box("CrackTip", (1, 1, 1), mat, pts[0], origin_bottom=False); tip.scale = (0, 0, 0)
+    tip.keyframe_insert("scale", frame=_front_frame(0) - 1)
+    for i in range(n):
+        a_, b_ = pts[i], pts[i + 1]; d_ = b_ - a_
+        fi = int(round(_front_frame(y0 * i / n)))
+        w_ = 0.13 - 0.05 * i / n
+        o = box("CrackLine", (w_, d_.length + 0.04, 0.012), mat, (a_ + b_) * 0.5 + V((0, 0, 0.006)))
+        o.rotation_euler = (0, 0, math.atan2(-d_.x, d_.y)); o.visible_shadow = False
+        hide(o, 0, True); hide(o, fi, False); LINE_OBS[key].append(o)
+        tip.location = a_ + V((0, 0, 0.08)); tip.scale = (0.16, 0.16, 0.16)
+        tip.keyframe_insert("location", frame=fi); tip.keyframe_insert("scale", frame=fi)
+        if i % 4 == 2:            # short side branches
+            ang = math.atan2(-d_.x, d_.y) + rnd.choice((-1, 1)) * rnd.uniform(0.6, 1.0)
+            L2 = rnd.uniform(0.25, 0.45)
+            br = box("CrackLine", (0.06, L2, 0.012), mat, a_ + V((-math.sin(ang) * L2 / 2, math.cos(ang) * L2 / 2, 0.006)))
+            br.rotation_euler = (0, 0, ang); br.visible_shadow = False
+            hide(br, 0, True); hide(br, fi + 2, False); LINE_OBS[key].append(br)
+    fe = int(round(_front_frame(y0)))
+    tip.location = pts[-1] + V((0, 0, 0.08)); tip.keyframe_insert("location", frame=fe)
+    tip.scale = (0, 0, 0); tip.keyframe_insert("scale", frame=fe + 1)
+crack_line(1, LINE_W, "W", 41); crack_line(-1, LINE_R, "R", 43)
 f = S("cracks")
-for k_, yy in enumerate(range(4, 2, -1)):
-    crack_at(0, yy, f + 6 + 5 * k_, CRACK_W, seed=k_); crack_at(0, -yy, f + 6 + 5 * k_, CRACK_R, seed=k_ + 5)
-for yy in range(5, 7):
-    pass
+for yy in (4, 3):
+    fq = int(round(_front_frame(4.3 - yy)))
+    crack_at(0, yy, fq, CRACK_W, seed=yy); crack_at(0, -yy, fq, CRACK_R, seed=yy + 5)
 EVENTS.append((f + 6, "crackle", {"n": 6}))
-CRA, CRL = V((0.9, -3.2, 15.0)), V((0.9, 0.2, 0.0))
+CRA, CRL = V((0.9, -2.7, 12.5)), V((0.9, 0.2, 0.0))
 shot("cracks", CRA, CRL, lens0=24)
 cam_fill("cracks", V((0, 0, 0)) + V((0, 0, -50)), 0)
 # the baby starts for home (north-west)
@@ -1321,10 +1360,11 @@ walk(baby, f + 14, f + 44, B_PLAY, V((1.1, 1.62, 0)), period=10, amp=30, arms=Fa
 # ---------------- 9 BLOCKED (1.4 s): the white line shoots across in front of it: hop back, "no", it backs away
 f = S("blocked")
 walk(baby, f + 9, f + 14, V((1.1, 1.62, 0)), V((0.86, 1.88, 0)), period=10, amp=30, arms=False)
-pose(baby, f, head=(0, 0, 0)); pose(baby, f + 10, head=(0, 0, 0))       # eyes on its path home (3/4 face to the lens)
-look(baby, f + 15, V((0.0, 1.9, 0.0)), frm=V((0.86, 1.88, 0)), base_yaw=near(270, yaw_to(V((1.1, 1.62)), V((0.86, 1.88)))), extra=(-18, 0, 0))   # the crack: face to the lens
+pose(baby, f, head=(0, 0, 0)); pose(baby, f + 13, head=(0, 0, 0))       # eyes on its path home (3/4 face to the lens)
+look(baby, f + 16, V((0.0, 1.9, 0.0)), frm=V((0.86, 1.88, 0)), base_yaw=near(270, yaw_to(V((1.1, 1.62)), V((0.86, 1.88)))), extra=(-18, 0, 0))   # the crack: face to the lens
 for k_, yy in enumerate((2, 1)):
-    crack_at(0, yy, f + 13 + 3 * k_, CRACK_W, seed=k_ + 9); crack_at(0, -yy, f + 13 + 3 * k_, CRACK_R, seed=k_ + 3)
+    fq = int(round(_front_frame(4.3 - yy)))
+    crack_at(0, yy, fq, CRACK_W, seed=k_ + 9); crack_at(0, -yy, fq, CRACK_R, seed=k_ + 3)
 burst(f + 13, V((0.05, 1.9, 0.1)), 10, AURA_W, spread=1.0, up=1.5, size=0.05, life=10, seed=21)
 EVENTS.append((f + 13, "crack_hiss", None))
 hop(baby, f + 16, V((0.86, 1.88, 0)), V((1.32, 1.4, 0)), h=0.3, dur=8)
@@ -1338,6 +1378,8 @@ EVENTS.append((f + 26, "baby_no", None))
 pose(baby, f + 34, head=(0, 0, 0)); pose(baby, f + 38, head=(0, 0, 0))
 BLA, BLL = V((-1.1, 1.45, 1.1)), V((1.0, 1.55, 0.5))
 shot("blocked", BLA, BLL, *push(BLA, BLL, 0.05), lens0=26)
+ck(f + 30, BLA.lerp(BLA.lerp(BLL, 0.05), 30 / 41), BLL, 26)
+ck(E("blocked"), BLA.lerp(BLL, 0.05), V((1.2, 1.0, 0.5)), 26)
 cam_fill("blocked", V((-0.6, 1.2, 1.7)), 40)
 walk(baby, f + 36, S("clash") + 21, V((1.32, 1.4, 0)), B_EDGE0, period=8, amp=34, arms=False, lean=4)
 root(baby, S("clash") + 21, loc=B_EDGE0); root(baby, S("clash") + 25, loc=B_EDGE0, yaw=270)
@@ -1463,6 +1505,8 @@ eyes(hero, f + 6, 4.0); eyes(hero, f + 18, 2.2)
 pose(hero, f + 8, arm_r=(-8, 18, 0), arm_l=(-8, -18, 0)); pose(hero, f + 20, arm_r=(0, 0, 0), arm_l=(0, 0, 0))
 CRACK_W_EM.default_value = 3.5; CRACK_W_EM.keyframe_insert("default_value", frame=f + 8)
 CRACK_W_EM.default_value = 0.0; CRACK_W_EM.keyframe_insert("default_value", frame=f + 22)
+_lw = LINE_W.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+_lw.default_value = 7.0; _lw.keyframe_insert("default_value", frame=f + 8); _lw.default_value = 0.0; _lw.keyframe_insert("default_value", frame=f + 22)
 EVENTS.append((f + 8, "power_off", {"who": "hero"}))
 sun_key(f, 3.6, (1.0, 0.8, 0.56)); sun_key(f + 30, 3.8, (1.0, 0.72, 0.45))
 grade(f, (0.98, 1.0, 1.05)); grade(f + 20, (1.05, 1.0, 0.94))
@@ -1576,8 +1620,10 @@ pose(hero, F_TAKE - 12, arm_r=(-20, 0, 8), body=(8, 0, 0)); pose(hero, F_TAKE, a
 hide(POPPY_B, F_TAKE, True); hide(POPPY_H, F_TAKE, False)
 EVENTS.append((F_TAKE, "take", None))
 A_HOLD = (-55, 0, 35)
-pose(hero, F_TAKE + 5, arm_r=(-45, 0, 36), body=(14, 0, 0))
-pose(hero, F_TAKE + 12, arm_r=A_HOLD, body=(4, 0, 0))
+pose(hero, F_TAKE + 5, arm_r=(-50, 0, 16), body=(14, 0, 0))
+A_GHOLD = (-58, 0, 6)          # gift shot only: hand ahead of him on the lens side so the poppy stays in view (A_HOLD hides it behind the arm)
+pose(hero, F_TAKE + 12, arm_r=A_GHOLD, body=(4, 0, 0)); pose(hero, E("gift"), arm_r=A_GHOLD, body=(4, 0, 0))
+pose(hero, S("h_smile"), arm_r=A_HOLD, body=(4, 0, 0))
 pose(baby, F_TAKE + 2, arms=(-80, 0, 0)); pose(baby, F_TAKE + 10, arms=(-43, 0, 0))
 HAPPY = tex_mat("particle/glint.png", alpha=True, emission=3.0, tint=(0.3, 1.0, 0.35), key="happy")
 for q in range(7):
@@ -1586,8 +1632,8 @@ for q in range(7):
     f0_ = F_TAKE + 4 + q * 2
     sprite_path(o_, [(f0_ - 1, p0_, 0.0), (f0_, p0_, 1.0), (f0_ + 12, p0_ + V((0, 0, 0.25)), 0.8), (min(f0_ + 16, E("gift")), p0_ + V((0, 0, 0.3)), 0.0)])
 EVENTS.append((F_TAKE + 4, "baby_yes", None))
-for q, pp in enumerate((-14, 4, -12, 2)):
-    pose(baby, F_TAKE + 12 + 4 * q, head=(pp, 0, 0))
+for q, pp in enumerate((-14, 4, -12, 2)):      # nods keep its gaze on him (a bare head=(p,0,0) turned it away)
+    look(baby, F_TAKE + 12 + 4 * q, P_BACK + V((0, 0, 1.62)), frm=B_GIFT, base_yaw=near(270, YAW_BG), extra=(pp * 0.6, 0, 0))
 face(hero, F_TAKE + 8, "smile"); look(hero, F_TAKE + 14, B_GIFT + V((0, 0, 0.8)), base_yaw=YAW_G, frm=P_BACK)
 GMID = (P_BACK + B_GIFT) * 0.5 + V((0, 0, 0.95))
 # profile two-shot from the west (his acting right arm on the lens side): baby's face in profile/3/4, the poppy and the hand-off in clear silhouette
@@ -1685,8 +1731,8 @@ pose(ent, f, head=_gaze(50))
 for ff_, g_ in ((f + 6, -10), (f + 12, -8), (f + 18, -1), (f + 24, 14), (f + 30, 36), (f + 35, 48)):
     pose(ent, ff_, head=_gaze(g_, 5 if g_ < 20 else 2))
 root(ent, E("gather") + 1, loc=E_STOP, yaw=125)
-GAA, GAL = V((-1.1, -3.4, 4.0)), V((-0.95, 2.2, 0.9))
-shot("gather", GAA, GAL, *push(GAA, GAL, 0.1), lens0=34)   # look shifted east: keeps the bell post out of the left edge
+GAA, GAL = V((-0.5, -6.2, 3.8)), V((0.1, 2.0, 0.7))
+shot("gather", GAA, GAL, *push(GAA, GAL, 0.06), lens0=26)   # high wide: 303 alone at left, the villager crossing past him to the group at right   # look shifted east: keeps the bell post out of the left edge
 cam_fill("gather", V((-1.1, 0.2, 3.0)), 45)
 
 # ---------------- 27 E_ALONE (1.5 s): 303 alone; the golem takes one heavy step toward him; he steps back
@@ -1712,6 +1758,8 @@ for k_ in range(5):
     smoke(f + 12 + 4 * k_, E_BACK + V((random.uniform(-0.3, 0.3), random.uniform(-0.3, 0.3), 0.5 + 0.3 * k_)), n=4, size=0.45)
 CRACK_R_EM.default_value = 3.5; CRACK_R_EM.keyframe_insert("default_value", frame=f + 14)
 CRACK_R_EM.default_value = 0.0; CRACK_R_EM.keyframe_insert("default_value", frame=f + 34)
+_lr = LINE_R.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+_lr.default_value = 7.0; _lr.keyframe_insert("default_value", frame=f + 14); _lr.default_value = 0.0; _lr.keyframe_insert("default_value", frame=f + 34)
 EVENTS.append((f + 12, "fade", None))
 hide(ent, f + 36, True)
 for o_ in ATTACHED.get("Entity303_aura", []):
@@ -1720,21 +1768,36 @@ EFA, EFL = fcam(E_BACK + V((0, 0, 1.5)), 232, 2.0, 40, dz=0.0)
 shot("e_fade", EFA, EFL, lens0=40)
 cam_fill("e_fade", EFA + V((0, 0, 0.5)), 20)
 
-# ---------------- 29 FINAL (4.5 s): rock-steady low shot: Herobrine with the poppy (soft eyes, small smile), the baby at his side, golem behind, villagers
+# ---------------- 29 FINAL (4.5 s): rock-steady medium-wide: Herobrine (poppy in front of his chest) in the middle with space round him,
+# the baby at his right-front, the golem behind his right shoulder (screen left), villagers spread in depth (B left, C and A right)
 f = S("final")
+AZF = 205.0
+_c = V((math.cos(R(AZF)), math.sin(R(AZF)), 0)); _r = V((-_c.y, _c.x, 0))
+def _lay(lat, dep):
+    return V((HS.x, HS.y, 0)) + _r * lat - _c * dep
+B_END = _lay(0.6, -0.4); VA_E = _lay(-2.5, 2.4); VB_E = _lay(-0.85, 0.0); VC_E = _lay(1.15, 0.8); G_END = _lay(-0.55, 1.4)
+FNA = V((HS.x, HS.y, 1.6)) + _c * 3.7; FNL = V((HS.x, HS.y, 1.0)) + _r * -0.1
+YAW_HF = yaw_to(HS, FNA) + 18
+snap(hero, f, loc=HS, yaw=YAW_HF)
+pose(hero, f, body=(0, 0, 0), arm_r=A_HOLD, arm_l=(0, 0, 0), leg_l=(0, 0, 0), leg_r=(0, 0, 0))
 face(hero, f + 10, "smile")
-look(hero, f + 6, B_FIN + V((0, 0, 0.8)), frm=HS); look(hero, f + 60, V((-2.0, 1.2, 1.4)), frm=HS)
-FNA, FNL = V((-2.18, -1.06, 0.8)), V((0.73, 0.58, 1.1))
-look(baby, f, HS + V((0, 0, 1.6)), frm=B_FIN)
-_by0 = yaw_of(baby); _by1 = near(_by0, (yaw_to(B_FIN, HS) + yaw_to(B_FIN, FNA)) / 2 if abs(yaw_to(B_FIN, HS) - yaw_to(B_FIN, FNA)) < 180 else yaw_to(B_FIN, FNA))
-root(baby, f + 40, loc=B_FIN, yaw=_by0); root(baby, f + 50, loc=B_FIN, yaw=_by1)
-look(baby, f + 50, FNA + V((0, 0, 0.4)), frm=B_FIN, base_yaw=_by1)
-look(golem, f + 4, HS + V((0, 0, 1.4)), frm=G4)
-for r_ in (vA, vB, vC):
-    look(r_, f + 8, HS + V((0, 0, 1.6)), frm=where(r_))
+look(hero, f, B_END + V((0, 0, 0.8)), base_yaw=YAW_HF, frm=HS); look(hero, f + 6, B_END + V((0, 0, 0.8)), base_yaw=YAW_HF, frm=HS)
+look(hero, f + 56, B_END + V((0, 0, 0.8)), base_yaw=YAW_HF, frm=HS); look(hero, f + 70, FNA + V((0.3, 0, 0)), base_yaw=YAW_HF, frm=HS)
+_by0 = near(yaw_of(baby), yaw_to(B_END, HS)); _by1 = near(_by0, yaw_to(B_END, FNA) - 25)
+snap(baby, f, loc=B_END, yaw=_by0); rest(baby, f, arms=(-43, 0, 0))
+look(baby, f, HS + V((0, 0, 1.6)), frm=B_END, base_yaw=_by0)
+root(baby, f + 40, loc=B_END, yaw=_by0); root(baby, f + 50, loc=B_END, yaw=_by1)
+look(baby, f + 40, HS + V((0, 0, 1.6)), frm=B_END, base_yaw=_by0)
+look(baby, f + 50, HS + V((0, 0, 1.6)), frm=B_END, base_yaw=_by1)
+snap(golem, f, loc=G_END, yaw=near(yaw_of(golem), yaw_to(G_END, HS) + 30)); rest(golem, f)
+look(golem, f, HS + V((0, 0, 1.4)), frm=G_END); look(golem, f + 4, HS + V((0, 0, 1.4)), frm=G_END)
+for r_, p_ in ((vA, VA_E), (vB, VB_E), (vC, VC_E)):
+    y_ = yaw_to(p_, HS)
+    snap(r_, f, loc=p_, yaw=near(yaw_of(r_), y_)); rest(r_, f)
+    look(r_, f + 8, HS + V((0, 0, 1.6)), frm=p_, base_yaw=near(yaw_of(r_), y_))
+hide(vW, f, True)
 EVENTS.append((f + 30, "baby_yes", None)); EVENTS.append((f + 70, "hmm", {"rig": "VillagerA"}))
-FNC = V((1.0, 0.25, 1.05))
-shot("final", FNA, FNL, *push(FNA, FNL, 0.05), lens0=22)
+shot("final", FNA, FNL, *push(FNA, FNL, 0.05), lens0=20)
 cam_fill("final", FNA + V((0, 0, 0.6)), 30)
 EVENTS.append((0, "meta", {"total": TOTAL, "cuts": CUTS, "names": [n for n, _ in SHOT_LIST]}))
 
