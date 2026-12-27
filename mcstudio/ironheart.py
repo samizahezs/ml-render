@@ -1998,7 +1998,8 @@ face(f + 20, "smile")
 for k_, z_ in enumerate((Z3, Z2, Z4, Z1)):
     snap(z_, f, loc=V((LAND[z_].x, LAND[z_].y, 0.29)), yaw=yaw_of(z_), pitch=-90)
     z_.key(f, arm_r=(-170, 0, 12), arm_l=(-170, 0, -12))
-    get_up(z_, f + 18 + k_ * 3, dur=14)
+    if z_ is not Z2:                                   # Z2 lies 1.6 m from this lens: getting up it filled the left of the frame
+        get_up(z_, f + 18 + k_ * 3, dur=14)
 snap(Zd, f, loc=V((ZD_LAND.x, ZD_LAND.y, 0.29)), yaw=yaw_to(ZD_LAND, ZD_P), pitch=-90); get_up(Zd, f + 22, dur=14)
 ev(f + 26, "zombie_say_far")
 shot("repair3", B_A, B_L, lens0=24); shot_lights("repair3", key=B_KEY, cfill=(B_A + V((0, 0, 0.5)), 60, (0.75, 0.82, 1.0)))
