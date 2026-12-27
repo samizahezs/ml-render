@@ -992,7 +992,9 @@ tcw = wn.new("ShaderNodeTexCoord"); sep = wn.new("ShaderNodeSeparateXYZ"); mr = 
 wl.new(tcw.outputs["Generated"], sep.inputs[0]); wl.new(sep.outputs["Z"], mr.inputs[0])
 mr.inputs[1].default_value = -0.02; mr.inputs[2].default_value = 0.55
 ramp = wn.new("ShaderNodeValToRGB")
-RAMP_E = [ramp.color_ramp.elements[0], ramp.color_ramp.elements.new(0.35), ramp.color_ramp.elements[1]]
+ramp.color_ramp.elements.new(0.35)                       # k3 fix: elements[1] after new() IS the new one; the old white end stop stayed white (= the big white sky disc)
+_els = ramp.color_ramp.elements
+RAMP_E = [_els[0], _els[1], _els[2]]
 RAMP_E[2].position = 1.0
 wl.new(mr.outputs[0], ramp.inputs[0])
 # stars: thresholded noise, faded in by STARS value (night only)
@@ -1288,7 +1290,8 @@ INGOTS = []
 for _k, _off in enumerate(((-0.085, 0.012, 0.0), (0.0, -0.03, 0.01), (0.085, 0.012, 0.0))):
     _o = item_obj(f"Ingot{_k}", "item/iron_ingot.png", 0.0128, grip=(8.0, 8.0)); _o.parent = ING_S; _o.location = _off
     INGOTS.append(_o)
-EM_A_S = socket(arm, "arms", "EmArmSock", (0.0, -3.4, -3.2), (0, 0, 0))
+EM_SOCK = (0.0, -2.2, -8.0)
+EM_A_S = socket(arm, "arms", "EmArmSock", EM_SOCK, (0, 0, 0))
 EM_A = item_obj("EmeraldArm", "item/emerald.png", 0.0145, grip=(8.0, 9.0)); EM_A.parent = EM_A_S
 EM_H_S = socket(hero, "arm_r", "EmHeroSock", (-1.0, -2.2, -10.8), (0, 0, 0))
 EM_H = item_obj("EmeraldHero", "item/emerald.png", 0.0135, grip=(8.0, 8.0)); EM_H.parent = EM_H_S
@@ -1847,8 +1850,8 @@ pose(hero, F_BOLT + 1, body=(24, 0, 0), leg_r=(-10, 0, 4), leg_l=(10, 0, -4), ar
 hide(hero, f, True); hide(hero, F_BOLT + 1, False)
 face(f, "set"); eyes(f, 4.0)
 shake(F_BOLT, 8, 0.06)
-BTA_, BTL_ = V((-2.14, 15.61, 0.95)), V((1.07, 11.78, 2.1))
-shot("bolt", BTA_, BTL_, lens0=24)
+BTA_, BTL_ = V((-2.6, 9.6, 3.55)), V((1.1, 11.45, 1.45))
+shot("bolt", BTA_, BTL_, lens0=20)
 shot_lights("bolt", cfill=(BTA_ + V((0, 0, 0.6)), 40, (0.7, 0.78, 1.0)))
 
 # ---------------- 20 RISE: low MCU in the smoke: he straightens, brows set, white eyes flare to full
@@ -2002,14 +2005,15 @@ shot("repair3", B_A, B_L, lens0=24); shot_lights("repair3", key=B_KEY, cfill=(B_
 
 # ---------------- 27 WINDOWS: frontal telephoto on three windows: the armorer + the two E2 villagers, fear -> soft
 f = S("windows")
-for r_, p_ in ((arm, V((4.86, 11.0, 0))), (vB, V((4.86, 13.0, 0))), (vD, V((4.86, 15.0, 0)))):
+for r_, p_ in ((vB, V((4.84, 12.99, 0))), (vD, V((5.75, 13.43, 0)))):          # two neighbours in E2 window: one at the sill, one peeking behind
     hide(r_, f, False); snap(r_, f, loc=p_, yaw=270); rest(r_, f, arms=(-44, 0, 0))
     vface(r_, f, "fear"); vface(r_, f + 9 + (3 if r_ is vD else 0), "wonder")
-    look(r_, f, V((0.6, 10.4, 1.6)), base_yaw=270, frm=p_); look(r_, E("windows"), V((0.6, 10.4, 1.6)), base_yaw=270, frm=p_)
+    look(r_, f, V((0.9, 11.4, 1.3)), base_yaw=270, frm=p_); look(r_, E("windows"), V((0.9, 11.4, 1.3)), base_yaw=270, frm=p_)
 snap(hero, f, loc=RP, yaw=YAW_RP); pose(hero, f, arm_r=(-70, -60, 10), **H_SNK)
-WNA_, WNL_ = V((-0.4, 12.0, 2.6)), V((4.6, 12.0, 1.55))           # two windows (armorer + librarian) big enough to read faces
-shot("windows", WNA_, WNL_, lens0=35)
-shot_lights("windows", key=(V((2.4, 12.0, 2.9)), V((4.8, 12.0, 1.5)), 2800, (0.75, 0.82, 1.0), None, 85))
+WNA_, WNL_ = V((0.6, 12.55, 1.62)), V((4.7, 13.12, 1.40))           # frontal telephoto: one window, two witnesses' faces
+shot("windows", WNA_, WNL_, lens0=50)
+shot_lights("windows", key=(V((2.0, 13.0, 2.15)), V((4.95, 13.0, 1.45)), 650, (0.75, 0.82, 1.0), None, 32),
+            cfill=(WNA_ + V((0, 0, 0.3)), 10, (0.75, 0.82, 1.0)))
 ev(f + 4, "villager_ambient")
 
 # ================================================================== ACT 4 — SIDE BY SIDE (night -> dawn)
@@ -2127,8 +2131,6 @@ look(hero, E("side"), headp(G_K, 2.45), base_yaw=near(268, yaw_to(H28, G_K) - 40
 face(f + 20, "soft"); eyes(f, 2.4)
 snap(golem, f, loc=G_K, yaw=270); rest(golem, f)
 look(golem, f + 8, headp(H28, 1.7), base_yaw=270, frm=G_K, hz=2.45); look(golem, E("side"), headp(H28, 1.6), base_yaw=270, frm=G_K, hz=2.45)
-for k_ in range(4):
-    smoke(f + k_ * 6, V((-1.4 + k_ * 0.2, 7.6 + k_ * 0.4, 0.6)), n=3, size=0.5)
 SDA_, SDL_ = V((-1.9, 7.6, 0.85)), V((0.9, 10.9, 1.95))
 shot("side", SDA_, SDL_, lens0=22)
 shot_lights("side", cfill=(SDA_ + V((0, 0, 0.3)), 20, (1.0, 0.86, 0.72)))
@@ -2198,6 +2200,7 @@ def come_out(r_, hn, f_open, p_end, dur=16):
     walk(r_, f_open + 9, f_open + 2 + dur, po, p_end, period=14, amp=20, sound=False, ramp=False)
     vface(r_, f_open, "wonder")
     look(r_, f_open + 4 + dur, headp(H0, 1.4), base_yaw=yaw_to(pi, p_end), frm=p_end)
+hide(vB, f, True); hide(vD, f, True)                  # inside E2 until their own come_out
 door("W2", f + 1, True, dur=5); come_out(vA, "W2", f + 3, V((-2.1, 13.7, 0)))
 door("E2", f + 9, True, dur=5); come_out(vB, "E2", f + 11, V((2.0, 14.35, 0))); come_out(vD, "E2", f + 18, V((2.7, 15.7, 0)), dur=14)
 door("W3", f + 17, True, dur=5); come_out(vC, "W3", f + 19, V((-2.2, 20.6, 0)), dur=14)
@@ -2231,7 +2234,7 @@ arm.key(f + 9, head=(4, 0, 0)); arm.key(f + 13, head=(14, 0, 0)); arm.key(f + 17
 snap(hero, f, loc=H0, yaw=YAW_H0); rest(hero, f, arm_l=(-30, 0, -6))
 look(hero, f, headp(AG, 1.4), base_yaw=YAW_H0, frm=H0)
 _af = AG + V((0, 0, 1.45))
-GVA_ = H0 + fwd(YAW_H0) * 0.25 + rightv(YAW_H0) * 0.8 + V((0, 0, 1.35)); GVL_ = _af - V((0, 0, 0.12))
+GVA_, GVL_ = V((-1.02, 8.68, 2.15)), V((0.52, 8.96, 1.43))          # high on Herobrine's left: the armorer's face + the emerald at his arm tips
 shot("give_cu", GVA_, GVL_, lens0=28)
 shot_lights("give_cu", cfill=(GVA_ + V((0, 0, 0.3)), 10, (1.0, 0.95, 0.85)))
 ev(f + 4, "villager_yes")
@@ -2242,7 +2245,7 @@ INNER_CUTS.add(f)
 snap(arm, f, loc=AG, yaw=YAG); rest(arm, f, arms=(-80, 0, 0)); vface(arm, f, "happy")
 look(arm, f, headp(H0, 1.62), base_yaw=YAG, frm=AG)
 snap(hero, f, loc=H0, yaw=YAW_H0); rest(hero, f, arm_l=(-30, 0, -6))
-_em = fk("villager", AG, YAG, {"arms": (-80, 0, 0)}, "arms", (0.0, -3.4, -3.2), scale=0.92)
+_em = fk("villager", AG, YAG, {"arms": (-80, 0, 0)}, "arms", EM_SOCK, scale=0.92)
 H_PALM = (-58, -60, 8)
 look(hero, f, _em, base_yaw=YAW_H0, frm=H0)
 pose(hero, f + 4, arm_r=(0, 0, 0)); pose(hero, f + 10, arm_r=H_PALM)
@@ -2255,8 +2258,8 @@ pose(hero, f + 27, arm_r=H_ARM_CHEST); pose(hero, E("take"), arm_r=H_ARM_CHEST)
 arm.key(f + 22, arms=(-80, 0, 0)); arm.key(f + 28, arms=(-43, 0, 0))
 look(hero, f + 26, headp(AG, 1.4), base_yaw=YAW_H0, frm=H0)
 face(f, "soft"); face(f + 24, "smile")
-TKA_, TKL_ = V((0.92, 9.9, 2.58)), V((0.22, 8.47, 1.58))          # high over the armorer: his face down-pitched to the lens
-shot("take", TKA_, TKL_, lens0=26)
+TKA_, TKL_ = V((0.22, 11.76, 2.41)), V((0.33, 8.65, 1.61))          # high over the armorer: his face down-pitched to the lens
+shot("take", TKA_, TKL_, lens0=28)
 shot_lights("take", cfill=(TKA_ + V((0, 0, 0.2)), 10, (1.0, 0.95, 0.85)))
 
 # ---------------- 39 FINAL: 4.5 s, shot 1's exact camera: emerald where the ingots were, poppy in the left hand, small smile;
