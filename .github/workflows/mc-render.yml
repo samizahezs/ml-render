@@ -84,7 +84,8 @@ jobs:
           cd out
           if git ls-remote --exit-code --heads origin mc-output >/dev/null; then git checkout -q mc-output; else git checkout -q --orphan mc-output && git rm -rfq . ; fi
           rm -rf $NAME && mkdir -p $NAME
-          N=$(ls ../all/*.png | wc -l)
+          mkdir -p ../all; N=$(ls ../all/*.png 2>/dev/null | wc -l)
+          if [ "$N" -eq 0 ]; then echo "no frames (audit run?) - nothing to publish"; exit 0; fi
           T=$(echo "$JOB" | jq -r '.frames'); : > $NAME/missing.txt
           for i in $(seq 0 $((T-1))); do f=$(printf "../all/f_%04d.png" $i); [ -f "$f" ] || echo $i >> $NAME/missing.txt; done
           if [ "$N" -le 320 ]; then
