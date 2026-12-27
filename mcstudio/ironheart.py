@@ -2061,13 +2061,15 @@ shot_lights("g_throw", key=(V((-1.8, 8.0, 3.4)), V((0.5, 10.2, 1.6)), 650, (0.72
 # ---------------- 30 H_PUSH: medium 3/4: he shoves a zombie back with an open hand (knockback, no weapon)
 HP_D = 0
 f = S("h_push")
+HP_DIST, HP_SPL, HP_RZ = 1.08, -35, 12
 hide(Z2, f, True)
 HPY = 268 + HP_D
 snap(hero, f, loc=H28, yaw=HPY); rest(hero, f)
-Z3_P = H28 + fwd(HPY) * 1.24
+Z3_P = H28 + fwd(HPY) * HP_DIST
 zstand(Z3, f, Z3_P + fwd(HPY) * 0.5, yaw_to(Z3_P, H28)); zwalk(Z3, f, f + 6, Z3_P + fwd(HPY) * 0.5, Z3_P, yaw=yaw_to(Z3_P, H28))
 F_HP = f + 9
-pose(hero, F_HP - 5, arm_r=(-40, 0, 10), body=(-4, 0, 0)); pose(hero, F_HP, arm_r=(-92, 0, 0), body=(8, 0, 0))
+Z3.key(f + 6, arm_r=(ZARMS[0], 0, HP_SPL), arm_l=(ZARMS[0], 0, -HP_SPL)); Z3.key(F_HP - 1, arm_r=(ZARMS[0], 0, HP_SPL), arm_l=(ZARMS[0], 0, -HP_SPL))
+pose(hero, F_HP - 5, arm_r=(-40, 0, 10), body=(-4, 0, 0)); pose(hero, F_HP, arm_r=(-92, 0, HP_RZ), body=(8, 0, 0))
 pose(hero, F_HP + 6, arm_r=(-80, 0, 0), body=(2, 0, 0)); pose(hero, E("h_push"), arm_r=(-60, 0, 4), body=(0, 0, 0))
 look(hero, f, headp(Z3_P, 1.6), base_yaw=HPY, frm=H28)
 Z3_L = Z3_P + fwd(HPY) * 2.0
