@@ -2507,7 +2507,7 @@ for k_ in range(0, 36, 4):
     SUN.data.energy = 0.6 + 2.4 * k_ / 34; SUN.data.keyframe_insert("energy", frame=f + k_)
     sun_disc.location = d * 120 + V((2, 8, 0)); sun_disc.keyframe_insert("location", frame=f + k_)
 hide(sun_disc, f, False)
-DWA_, DWL_ = V((2.9, 17.3, 1.4)), V((13.0, 28.0, 8.0))
+DWA_, DWL_ = V((0.5, 9.0, 8.6)), V((13.0, 26.0, 11.0))
 shot("dawn", DWA_, DWL_, lens0=22)
 shot_lights("dawn", cfill=(DWA_, 0))
 ev(f + 6, "dawn_swell")
