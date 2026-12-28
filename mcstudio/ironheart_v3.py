@@ -787,6 +787,7 @@ HERO_FACES = face_variants(hero, "entity/player/herobrine.png", "entity/player",
     "sad": _px_edits({10: "S.BSSB.S", 11: "SBSSSSBS", 13: ".S....S.", 14: "SSSMMSSS", 15: "SSMSSMSS"}),
     "soft": _px_edits({10: "SBBSSBBS", 11: "SSSSSSSS", 14: "SSSSSSSS", 15: "SSMMMMSS"}),
     "smile": _px_edits({10: "SBBSSBBS", 11: "SSSSSSSS", 13: "SDSSSSDS", 14: "SMSSSSMS", 15: "SSMMMMSS"}),
+    "smile2": _px_edits({10: "SBBSSBBS", 11: "SSSSSSSS", 13: "SSSSSSSS", 14: "SMSSSSMS", 15: "SSMMMMSS"}),   # final hold: clean closed U
     "set": _px_edits({10: "SBSSSSBS", 11: "SSBSSBSS"}),                 # inner brow ends low = resolve (not anger: no mouth change)
 })
 def face(f, which=None):
@@ -823,6 +824,7 @@ VFACES = {
     "fear": _vedits({12: "SBBSSBBS", 13: "SWWSSWWS", 14: "LWG..GWL"}),          # brows up + split, tall white eyes, small pupils
     "happy": _vedits({12: "SBBBBBBS", 13: "SSSSSSSS"}),                          # brows lifted: delight
     "wonder": _vedits({12: "SSBBBBSS", 13: "SBSSSSBS", 14: "LWG..GWL"}),         # soft arch: wonder / gratitude
+    "sleep": _vedits({13: "SSSSSSSS", 14: "SBBSSBBS"}),                          # eyes shut: two dark lid lines
 }
 VFACE_SOCKS = {}
 def villager(name, profession):
@@ -1766,19 +1768,41 @@ HWA_ = V((8.9, 19.6, 9.0))
 shot("hill_walk", HWA_, P9a + V((0.6, 0.6, 1.2)), HWA_, SEAT + V((-0.2, -0.3, 1.1)), lens0=24)
 shot_lights("hill_walk", cfill=(HWA_, 0))
 
-# ---------------- 10 WINDOW: night. Frontal telephoto on the armorer's window: the baby at the sill; behind it the armorer asleep
+# ---------------- 10 WINDOW: night, INSIDE the armorer's house: the armorer asleep in his bed (big, foreground), the baby on a
+#                  barrel at the moonlit window (small, big head); it looks back at the sleeping armorer, then toward the door
 f = S("window"); tod(f, "night")
 snap(hero, f, loc=SEAT, yaw=YAW_HILL); pose(hero, f, **SIT_POSE)
-WIN_B = V((4.76, 11.0, 0.52))             # baby stands on its bed-chest; the wall hides its feet
-place(baby, f, WIN_B, 270, arms=(-43, 0, 0))
-look(baby, f, V((-2.0, 11.6, 1.6)), base_yaw=270, frm=WIN_B)
-look(baby, f + 16, V((10.0, 22.0, 6.0)) * 0 + V((-1.0, 17.0, 2.6)), base_yaw=270, frm=WIN_B)          # off right: toward the hill
-look(baby, E("window"), V((-1.0, 17.0, 2.6)), base_yaw=270, frm=WIN_B)
-hide(arm, f, False); snap(arm, f, loc=V((6.1, 9.15, 0.58)), yaw=0, pitch=-90); rest(arm, f, arms=(-43, 0, 0), head=(0, 0, 0))   # asleep, lying down
+_M_RW = tex_mat("block/red_wool.png", alpha=False, rough=0.95); _M_WW = tex_mat("block/white_wool.png", alpha=False, rough=0.95)
+_M_PL = tex_mat("block/oak_planks.png", alpha=False, rough=0.9)
+_mbed = MB("ArmorerBed")
+_mbed.add((7, 9, 0), [((0, 3, 0), (16, 9, 16), faces_all(_M_RW))])                                  # foot (east, by the camera)
+_mbed.add((6, 9, 0), [((0, 3, 0), (16, 9, 16), {"up": (_M_WW, None), "north": (_M_RW, None), "south": (_M_RW, None),
+                                                 "west": (_M_RW, None), "east": (_M_RW, None), "down": (_M_RW, None)})])   # head (west): white pillow
+for _cx in (6, 7):
+    for _lx in (0, 13):
+        _mbed.add((_cx, 9, 0), [((_lx, 0, 0), (_lx + 3, 3, 3), faces_all(_M_PL)), ((_lx, 0, 13), (_lx + 3, 3, 16), faces_all(_M_PL))])
+BED = _mbed.build()
+_mbar = MB("WindowCrate")
+_mbar.add((5, 11, 0), [((2, 0, 2), (14, 16, 14), faces_all(_M_PL))])
+CRATE = _mbar.build()
+hide(CRATE, 0, True); hide(CRATE, f, False); hide(CRATE, E("window") + 1, True)
+WIN_B = V((4.92, 11.0, 1.0))              # the baby stands on the crate, its whole small body in the window opening
+YB_OUT = 270.0
+place(baby, f, WIN_B, near(0, yaw_to(WIN_B, V((0.0, 11.0, 0)))), arms=(-43, 0, 0))
+YB_OUT = yaw_of(baby)
+look(baby, f, V((-2.0, 11.6, 1.8)), base_yaw=YB_OUT, frm=WIN_B)
+ARM_BED = V((7.36, 9.0, 0.5625 + 0.19))
+hide(arm, f, False); snap(arm, f, loc=ARM_BED, yaw=90, pitch=-90); rest(arm, f, arms=(-43, 0, 0), head=(0, 0, 0)); vface(arm, f, "sleep")
+_ahead = ARM_BED + V((-1.45, 0, 0.12))
+YB_BACK = near(YB_OUT, yaw_to(WIN_B, _ahead))
+root(baby, f + 10, loc=WIN_B, yaw=YB_OUT); root(baby, f + 16, loc=WIN_B, yaw=YB_BACK)
+look(baby, f + 10, V((-2.0, 11.6, 1.8)), base_yaw=YB_OUT, frm=WIN_B); look(baby, f + 15, _ahead, base_yaw=YB_BACK, frm=WIN_B)
+look(baby, f + 30, _ahead, base_yaw=YB_BACK, frm=WIN_B); look(baby, E("window"), HA_IN + V((0, 0, 0.9)), base_yaw=YB_BACK, frm=WIN_B)
+bface(f, None)
 ev(f + 4, "villager_sleep")
-WNA_, WNL_ = V((0.2, 11.15, 1.62)), V((4.6, 10.95, 1.38))
-shot("window", WNA_, WNL_, *push(WNA_, WNL_, 0.04), lens0=70)
-shot_lights("window", key=(V((2.6, 11.25, 2.3)), V((4.5, 11.0, 1.45)), 170, NIGHT_KEY, None, 36), cfill=(WNA_ + V((0, 0, 0.3)), 0))
+WNA_, WNL_ = V((7.3, 8.7, 2.4)), V((5.0, 10.2, 1.1))
+shot("window", WNA_, WNL_, *push(WNA_, WNL_, 0.04), lens0=16)
+shot_lights("window", key=(V((2.4, 11.3, 2.7)), V((5.0, 11.0, 1.4)), 260, NIGHT_KEY, None, 40), cfill=(WNA_ + V((-0.3, -0.4, 0.1)), 18, (1.0, 0.8, 0.6)))
 
 # ---------------- 11 DOOR_OUT: the door opens, the baby steps out, the door swings shut, the baby toddles off RIGHT
 f = S("door_out")
@@ -1813,9 +1837,9 @@ Z12 = {Z1: (V((-6.4, 8.6, 0)), V((-2.5, 8.9, 0))), Z2: (V((-7.6, 7.2, 0)), V((-3
 for k_, (z_, (p0_, p1_)) in enumerate(Z12.items()):
     zplace(z_, f, p0_, yaw_to(p0_, p1_)); zwalk(z_, f + k_ * 3, E("night_wide"), p0_, p1_)
     look(z_, E("night_wide") - 8, headp(B12b, 1.0), base_yaw=yaw_to(p0_, p1_), frm=p1_)
-NWA_, NWL_ = V((-2.4, -2.5, 8.5)), V((-1.3, 15.0, 0.6))
+NWA_, NWL_ = V((2.2, 0.5, 6.0)), V((-2.0, 12.5, 0.8))                 # down the street, over the golem: every zombie reads in the gap (left)
 shot("night_wide", NWA_, NWL_, lens0=16)
-shot_lights("night_wide", cfill=(V((-1.5, 6.0, 4.5)), 140, (0.7, 0.78, 1.0)))
+shot_lights("night_wide", key=(V((1.5, 4.5, 6.5)), V((-3.0, 8.0, 0.8)), 700, NIGHT_KEY, None, 55), cfill=(V((-0.5, 6.0, 4.5)), 140, (0.7, 0.78, 1.0)))
 
 # ---------------- 13 BABY_CU: the baby turns: fear. A BABY ZOMBIE sprints in ahead of three adults
 f = S("baby_cu")
@@ -1915,7 +1939,10 @@ P17a, P17b = V((11.6, 22.6, 0)), V((8.3, 19.3, 0))
 P17a.z = hill_z(P17a.x, P17a.y); P17b.z = hill_z(P17b.x, P17b.y)
 YR17 = yaw_to(P17a, P17b)
 snap(hero, f, loc=P17a, yaw=YR17)
-run(hero, f, E("slope_run"), P17a, P17b, yaw=YR17, period=8, amp=38, lean=12, zf=lambda x_, y_: hill_z(x_, y_) + 0.2, arm_hold=(-20, 0, 8), ramp=False)
+_d17 = (P17b - P17a); _d17.z = 0; _d17.normalize()
+def _zf17(x_, y_):                         # the trailing foot keeps him up until it clears each terrace edge (no foot in the grass)
+    return max(hill_z(x_, y_), hill_z(x_ - _d17.x * 0.5, y_ - _d17.y * 0.5)) + 0.2
+run(hero, f, E("slope_run"), P17a, P17b, yaw=YR17, period=8, amp=38, lean=12, zf=_zf17, arm_hold=(-20, 0, 8), ramp=False)
 face(f, "set"); eyes(f, 3.6, light=2.0)
 for k_ in range(0, 24, 4):
     t_ = k_ / 23; p_ = P17a.lerp(P17b, t_); p_.z = hill_z(p_.x, p_.y)
@@ -1937,9 +1964,9 @@ Z18 = [(Z2, V((-5.5, 8.6, 0)), V((-2.4, 10.6, 0))), (Z3, V((-7.0, 8.8, 0)), V((-
 for k_, (z_, p0_, p1_) in enumerate(Z18):
     zplace(z_, f, p0_, yaw_to(p0_, p1_)); zwalk(z_, f + (k_ % 3), E("more_z"), p0_, p1_)
 hide(Z1, f, True)
-MZA_, MZL_ = V((-9.0, 4.5, 11.5)), V((-1.2, 11.6, 0.6))
-shot("more_z", MZA_, MZL_, *push(MZA_, MZL_, 0.05), lens0=24)
-shot_lights("more_z", cfill=(V((-4.0, 8.0, 5.0)), 220, (0.7, 0.78, 1.0)))
+MZA_, MZL_ = V((2.6, 13.8, 5.4)), V((-4.5, 9.0, -1.0))                 # high, behind the golem's shoulder: golem + baby near, the waves pouring through the gap
+shot("more_z", MZA_, MZL_, *push(MZA_, MZL_, 0.04), lens0=18)
+shot_lights("more_z", key=(V((1.0, 10.0, 6.0)), V((-3.5, 9.0, 0.8)), 800, NIGHT_KEY, None, 60), cfill=(V((-1.0, 11.0, 4.0)), 200, (0.7, 0.78, 1.0)))
 
 # ---------------- 19 CRACK1: low OTS behind the BABY: a zombie hits the golem from the side -> crack 1; it swings round and flings it
 f = S("crack1")
@@ -2204,19 +2231,27 @@ SNA_, SNL_ = V((-3.1, 11.0, 1.25)), V((0.3, 11.15, 1.15))
 shot("sneak", SNA_, SNL_, lens0=24)
 shot_lights("sneak", key=(V((-1.8, 13.5, 3.4)), V((0.3, 11.0, 1.2)), 600, NIGHT_KEY), cfill=(SNA_ + V((0, 0, 0.5)), 40, (0.75, 0.82, 1.0)))
 
-def repair(f0, f_hit, i, hits=()):
+ARM_COUNT = (-150, 0, -25)                  # hand out beside his head on the right: the ingot count reads against the sky
+def repair(f0, f_hit, i, hits=(), show=None):
     """repair i: the ingot presses on the golem's back at f_hit -> it vanishes, cracks 3-i -> 2-i; zombies hit his back."""
-    snap(hero, f0, loc=HR, yaw=180); pose(hero, f0, arm_r=ARM_SHOW, **H_SNK)
+    show = show or ARM_SHOW
+    snap(hero, f0, loc=HR, yaw=180); pose(hero, f0, arm_r=show, **H_SNK)
     tgt = gback()
     tgt = tgt + (HR + V((0, 0, 1.4)) - tgt).normalized() * 0.16
     arm_hit, err = solve_arm(HR + V((0, 0, 0.018)), 180, {"body": (SNEAK, 0, 0)}, tgt, rx_rng=(-175, 0), rz_rng=(-70, 70))
-    pose(hero, f_hit - 8, arm_r=(ARM_SHOW[0] - 18, 0, ARM_SHOW[2]))
+    pose(hero, f_hit - 8, arm_r=(show[0] - 18, 0, show[2]))
     pose(hero, f_hit - 5, arm_r=(arm_hit[0] - 34, 0, arm_hit[2] - 8))
     pose(hero, f_hit - 2, arm_r=(arm_hit[0] - 12, 0, arm_hit[2] - 2))
     pose(hero, f_hit, arm_r=arm_hit)
     pose(hero, f_hit + 5, arm_r=(arm_hit[0] - 24, 0, arm_hit[2]))
-    pose(hero, f_hit + 13, arm_r=ARM_SHOW if i < 2 else (-96, 0, 6))
-    look(hero, f0, tgt, base_yaw=180, frm=HR); look(hero, f_hit + 8, tgt + V((0, 0, 0.3)), base_yaw=180, frm=HR)
+    pose(hero, f_hit + 13, arm_r=show if i < 2 else (-96, 0, 6))
+    if show is ARM_COUNT:
+        _hc = hand_r(HR, 180, {"arm_r": ARM_COUNT, "body": (SNEAK, 0, 0)})
+        look(hero, f0, _hc, base_yaw=180, frm=HR); look(hero, f_hit - 7, _hc, base_yaw=180, frm=HR)
+        look(hero, f_hit - 3, tgt, base_yaw=180, frm=HR)
+    else:
+        look(hero, f0, tgt, base_yaw=180, frm=HR)
+    look(hero, f_hit + 8, tgt + V((0, 0, 0.3)), base_yaw=180, frm=HR)
     ingots(f_hit, 2 - i)
     iron_puff(f_hit, tgt)
     GOL.crack(2 - i, f_hit)
@@ -2232,11 +2267,13 @@ f = S("repair1")
 gcollapsed(f, GC, 180); bsit(f, BABY_C, YBC)
 face(f, "set"); eyes(f, 2.6)
 F_R1 = f + 16
-_a1, _t1 = repair(f, F_R1, 0, hits=(F_R1 + 2,))
-pose(hero, F_R1 + 22, arm_r=(-146, 0, 8)); pose(hero, E("repair1"), arm_r=(-146, 0, 8))           # shows the 2 left
+_a1, _t1 = repair(f, F_R1, 0, hits=(F_R1 + 2,), show=ARM_COUNT)
+_hc1 = hand_r(HR, 180, {"arm_r": ARM_COUNT, "body": (SNEAK, 0, 0)})
+pose(hero, F_R1 + 20, arm_r=ARM_COUNT); pose(hero, E("repair1"), arm_r=ARM_COUNT)                   # shows the 2 left, beside his face
+look(hero, F_R1 + 19, _hc1, base_yaw=180, frm=HR); look(hero, E("repair1"), _hc1, base_yaw=180, frm=HR)
 zring_back(f, 3); zhit(Z3, F_R1 + 2); zhit(Z4, F_R1 + 24)
-R1A_ = V((0.62, 12.5, 2.02)); R1L_ = V((0.28, 11.45, 1.55))
-shot("repair1", R1A_, R1L_, lens0=20)
+R1A_ = V((0.9, 13.9, 2.6)); R1L_ = V((0.42, 11.9, 1.6))                     # over the golem's cracked back: face, ingots, cracks in one frame
+shot("repair1", R1A_, R1L_, lens0=30)
 shot_lights("repair1", key=(HR + V((1.4, 1.6, 2.4)), HR + V((0, 0, 1.4)), 140, NIGHT_KEY), cfill=(R1A_ + V((0, 0, 0.3)), 10, (0.75, 0.82, 1.0)))
 
 # ---------------- 30 MISREAD: the armorer's POV through his window: white eyes over the fallen golem; the arm rises and comes
@@ -2286,14 +2323,17 @@ shot_lights("topdown", key=(V((0.3, 11.6, 6.5)), V((0.3, 11.6, 0.5)), 900, NIGHT
 f = S("repair3")
 gcollapsed(f, GC, 180); bsit(f, BABY_C, YBC)
 F_R3 = f + 12
-repair(f, F_R3, 2)
-H_PALM0 = (-138, -60, 20)
-pose(hero, F_R3 + 16, arm_r=H_PALM0); pose(hero, E("repair3"), arm_r=H_PALM0)
+repair(f, F_R3, 2, show=ARM_COUNT)
+H_PALM0 = (ARM_COUNT[0] - 6, -22, ARM_COUNT[2])                                  # the same count spot, now EMPTY, turned a little toward the lens: 0
+pose(hero, F_R3 + 14, arm_r=ARM_COUNT); pose(hero, F_R3 + 18, arm_r=H_PALM0); pose(hero, E("repair3"), arm_r=H_PALM0)
+_hc3 = hand_r(HR, 180, {"arm_r": ARM_COUNT, "body": (SNEAK, 0, 0)})
+look(hero, F_R3 + 12, _hc3, base_yaw=180, frm=HR); look(hero, F_R3 + 26, _hc3, base_yaw=180, frm=HR)
+look(hero, E("repair3"), headp(GC + V((0, 1.5, 0)), 1.6), base_yaw=180, frm=HR)
 golem.key(F_R3 + 2, head=(-28, 0, 0)); golem.key(F_R3 + 10, head=(-14, 6, 0))
 eyes(f, 2.8); face(F_R3 + 6, "soft")
 zring_back(f, 3); zhit(Z6, f + 6)
-R3A_ = V((-0.05, 12.45, 1.98)); R3L_ = V((0.32, 11.45, 1.5))
-shot("repair3", R3A_, R3L_, lens0=22)
+R3A_ = V((0.95, 13.85, 2.5)); R3L_ = V((0.4, 11.9, 1.58))
+shot("repair3", R3A_, R3L_, *push(R3A_, R3L_, 0.05), lens0=30)
 shot_lights("repair3", key=(HR + V((-1.3, 1.4, 2.4)), HR + V((0, 0, 1.4)), 140, NIGHT_KEY), cfill=(R3A_ + V((0, 0, 0.3)), 10, (0.75, 0.82, 1.0)))
 
 # ---------------- 34 DOOR_OTS: over the armorer's shoulder from INSIDE his doorway (door open a crack): the golem, uncracked,
@@ -2460,7 +2500,7 @@ f = S("g_burst")
 snap(golem, f, loc=GB, yaw=270); rest(golem, f)
 snap(hero, f, loc=HB, yaw=90); rest(hero, f); bstand(f, BB, 180)
 Z41 = GB + V((-1.3, 0.0, 0))
-zplace(Z8, f, Z41 + V((-0.6, -0.1, 0)), 90); zwalk(Z8, f, f + 5, Z41 + V((-0.6, -0.1, 0)), Z41, yaw=90)
+zplace(Z8, f, Z41 + V((-0.6, -0.1, 0)), 90); zwalk(Z8, f, f + 4, Z41 + V((-0.6, -0.1, 0)), Z41, yaw=90)
 zlunge(Z8, f + 7, d=0.1)
 gfling(f + 11, Z8, Z41 + V((-1.6, -2.6, 0)), h=4.2, dur=12, spin=50)
 hide(Z3, f, True); hide(Z9, f, True); hide(Z4, f, True)
@@ -2587,7 +2627,7 @@ shot_lights("poppy_give", cfill=(PPA_ + V((0, 0, 0.4)), 20, (1.0, 0.95, 0.85)))
 _cf = V(HL_) - V(HA_); _cf.z = 0; _cf.normalize(); _cr = V((_cf.y, -_cf.x, 0))
 def _lay(lat, dep):
     return H0 + _cf * dep + _cr * lat
-FINAL_V = {arm: _lay(-1.3, 2.2), vA: V((-2.25, 6.1, 0)), vC: _lay(-2.0, 4.4), vB: _lay(-2.6, 7.0),
+FINAL_V = {arm: _lay(-0.9, 4.2), vA: V((-2.25, 6.1, 0)), vC: _lay(-2.0, 4.4), vB: _lay(-2.6, 7.0),
            vD: _lay(2.9, 7.2), vE: V((-2.55, 4.4, 0)), vF: V((1.7, 5.5, 0))}
 GF = _lay(1.2, 1.8)
 # ---------------- 37 GIVE_CU: CU of the armorer from his side: the emerald held up; soft brows; a small nod
@@ -2632,10 +2672,11 @@ shot_lights("take", cfill=(TKA_ + V((0, 0, 0.2)), 10, (1.0, 0.95, 0.85)))
 # ---------------- 39 FINAL: 4.5 s, shot 1's exact camera: emerald where the ingots were, poppy in the left hand, small smile;
 #                  the golem behind his shoulder; the villagers fill the street behind
 f = S("final")
-snap(hero, f, loc=H0, yaw=YAW_H0); rest(hero, f, arm_r=H_ARM_CHEST, arm_l=(-40, 0, -8))
-look(hero, f, ARM_W + V((0, 0, 1.4)), base_yaw=YAW_H0, frm=H0); look(hero, f + 40, HA_ + V((0, 0, 0.3)), base_yaw=YAW_H0, frm=H0)
-look(hero, E("final"), HA_ + V((0, 0, 0.3)), base_yaw=YAW_H0, frm=H0)
-face(f, "smile"); eyes(f, 2.0)
+HFIN = H0 - fwd(YAW_H0) * 0.5                     # exactly where he stands on frame 1: the loop lands on the same spot
+snap(hero, f, loc=HFIN, yaw=YAW_H0); rest(hero, f, arm_r=H_ARM_CHEST, arm_l=(-40, 0, -8))
+look(hero, f, ARM_W + V((0, 0, 1.4)), base_yaw=YAW_H0, frm=HFIN); look(hero, f + 40, HA_ + V((0, 0, 0.3)), base_yaw=YAW_H0, frm=HFIN)
+look(hero, E("final"), HA_ + V((0, 0, 0.3)), base_yaw=YAW_H0, frm=HFIN)
+face(f, "smile2"); eyes(f, 2.0)
 snap(golem, f, loc=GF, yaw=YAW_H0); rest(golem, f)
 look(golem, f + 20, headp(H0, 1.7), base_yaw=YAW_H0, frm=GF, hz=2.45); look(golem, E("final"), headp(H0, 1.7), base_yaw=YAW_H0, frm=GF, hz=2.45)
 
@@ -2652,10 +2693,10 @@ ev(f + 10, "villager_ambient"); ev(f + 60, "golem_step")
 EVENTS.append((0, "meta", {"total": TOTAL, "cuts": CUTS, "names": [n for n, _ in SHOT_LIST]}))
 
 # the baby beside his leg in the final hold, looking up at him
-BFIN = _lay(-0.72, 1.45)
+BFIN = HFIN + _cr * (-0.56) + _cf * (0.12)
 f = S("final")
-place(baby, f, BFIN, yaw_to(BFIN, H0), arms=(-43, 0, 0)); bface(f, "happy")
-look(baby, f + 4, headp(H0, 1.7), base_yaw=yaw_to(BFIN, H0), frm=BFIN)
+place(baby, f, BFIN, yaw_to(BFIN, HFIN), arms=(-43, 0, 0)); bface(f, "happy")
+look(baby, f + 4, headp(HFIN, 1.7), base_yaw=yaw_to(BFIN, HFIN), frm=BFIN)
 door_set("HA", f, True)
 # ================================================================== post: items face the camera
 ITEM_RIG = {o.name: hero for o in INGOTS + [EM_H, POP_H]}
