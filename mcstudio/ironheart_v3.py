@@ -2235,7 +2235,7 @@ F_R1 = f + 16
 _a1, _t1 = repair(f, F_R1, 0, hits=(F_R1 + 2,))
 pose(hero, F_R1 + 22, arm_r=(-146, 0, 8)); pose(hero, E("repair1"), arm_r=(-146, 0, 8))           # shows the 2 left
 zring_back(f, 3); zhit(Z3, F_R1 + 2); zhit(Z4, F_R1 + 24)
-R1A_ = V((1.34, 12.76, 1.45)); R1L_ = V((0.3, 11.6, 1.4))
+R1A_ = V((0.62, 12.5, 2.02)); R1L_ = V((0.28, 11.45, 1.55))
 shot("repair1", R1A_, R1L_, lens0=20)
 shot_lights("repair1", key=(HR + V((1.4, 1.6, 2.4)), HR + V((0, 0, 1.4)), 140, NIGHT_KEY), cfill=(R1A_ + V((0, 0, 0.3)), 10, (0.75, 0.82, 1.0)))
 
@@ -2292,7 +2292,7 @@ pose(hero, F_R3 + 16, arm_r=H_PALM0); pose(hero, E("repair3"), arm_r=H_PALM0)
 golem.key(F_R3 + 2, head=(-28, 0, 0)); golem.key(F_R3 + 10, head=(-14, 6, 0))
 eyes(f, 2.8); face(F_R3 + 6, "soft")
 zring_back(f, 3); zhit(Z6, f + 6)
-R3A_ = V((1.45, 12.9, 1.05)); R3L_ = V((0.3, 11.6, 1.5))
+R3A_ = V((-0.05, 12.45, 1.98)); R3L_ = V((0.32, 11.45, 1.5))
 shot("repair3", R3A_, R3L_, lens0=22)
 shot_lights("repair3", key=(HR + V((-1.3, 1.4, 2.4)), HR + V((0, 0, 1.4)), 140, NIGHT_KEY), cfill=(R3A_ + V((0, 0, 0.3)), 10, (0.75, 0.82, 1.0)))
 
