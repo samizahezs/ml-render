@@ -624,7 +624,7 @@ def ground_z(x, y):
     return float(hill_h(int(round(x)), int(round(y))))
 
 def busy(i, j):
-    return in_street(i, j) or W.get((i, j, hill_h(i, j) - 1)) not in ("grass",) or (i, j, hill_h(i, j)) in W or (-10 <= i <= -3 and 5 <= j <= 11)
+    return (i >= 3 and j >= 16) or in_street(i, j) or W.get((i, j, hill_h(i, j) - 1)) not in ("grass",) or (i, j, hill_h(i, j)) in W or (-10 <= i <= -3 and 5 <= j <= 11)
 GRASS_PTS, FLOWERS = [], {"poppy": [], "dandelion": [], "cornflower": [], "oxeye_daisy": [], "azure_bluet": []}
 for i in range(-28, 29):
     for j in range(-22, 36):
@@ -1449,7 +1449,7 @@ def bwalk(f0, f1, p0, p1, period=8, **kw):
 def zlunge(z, f, d=0.35):
     """zombie lunge: a quick step at the target with the arms thrust forward on frame f."""
     p_ = where(z); y_ = yaw_of(z); q_ = p_ + fwd(y_) * d
-    root(z, f - 5, loc=p_); root(z, f, loc=q_); root(z, f + 7, loc=q_)
+    root(z, f - 3, loc=p_); root(z, f, loc=q_); root(z, f + 7, loc=q_)
     z.key(f - 5, arm_r=(-100, 0, 0), arm_l=(-100, 0, 0), body=(-4, 0, 0)); z.key(f, arm_r=(-82, 0, 0), arm_l=(-84, 0, 0), body=(10, 0, 0))
     z.key(f + 7, arm_r=ZARMS, arm_l=ZARMS, body=(0, 0, 0))
     ev(f, "zombie_hit", {"rig": z.name})
@@ -1555,7 +1555,7 @@ def go_inside(r_, hn, f0, f_out, f_in, p0=None, run_=True):
     hide(r_, f_in + 1, True)
 HA_OUT, HA_IN = door_pts("HA")
 H6 = V((1.15, 9.0, 0.0))
-B0 = V((2.4, 10.2, 0.0))                   # the baby beside the armorer (south-east of him, by the door)
+B0 = V((2.15, 10.1, 0.0))                  # the baby beside the armorer (south-east of him, by the door)
 POP_G_S2 = None
 
 # ================================================================== ACT 1 — REJECTION + THREE PLANTS (afternoon)
@@ -1689,6 +1689,7 @@ root(baby, f + 23, loc=B6, yaw=near(YBG, YBG)); root(baby, f + 26, loc=B6, yaw=n
 B6b = V((1.75, 10.1, 0))
 bwalk(f + 26, f + 31, B6, B6b, period=8, yaw=near(YBG, YBD))
 root(baby, f + 33, loc=B6b, yaw=near(YBG, 270)); look(baby, f + 33, headp(H6, 1.62), base_yaw=270, frm=B6b, extra=(0, 0, -30))   # looks back at Herobrine
+look(arm, f + 31, V((-3.0, 10.07, 1.5)), base_yaw=270, frm=A6)
 walk(arm, f + 31, f + 39, A6, HA_IN + V((0.2, 0, 0)), yaw=270, period=12, amp=16, arms=False, ramp=False, sound=False, bob=0.0)
 arms_slim(arm, f + 32, f + 40); hide(arm, f + 40, True)
 bwalk(f + 35, f + 41, B6b, HA_OUT + V((0, 0.07, 0)), period=8, yaw=near(270, 90 + 180) if False else yaw_to(B6b, HA_OUT))
@@ -1698,7 +1699,7 @@ golem.key(f + 40, arm_r=GARM6); golem.key(E("poppy_slam"), arm_r=GARM6)
 look(golem, f + 30, headp(HA_OUT, 1.0), base_yaw=YG6, frm=G6); look(golem, E("poppy_slam"), V((4.0, 10.0, 1.3)), base_yaw=YG6, frm=G6)
 look(hero, f + 30, headp(HA_OUT, 1.2), base_yaw=YH6, frm=H6)
 face(f + 44, "sad")
-PSA_, PSL_ = V((-1.75, 11.35, 1.6)), V((2.55, 10.75, 1.0))
+PSA_, PSL_ = V((-3.15, 10.75, 1.75)), V((2.3, 10.9, 1.05))
 shot("poppy_slam", PSA_, PSL_, lens0=24)
 shot_lights("poppy_slam", key=(V((0.0, 8.0, 3.2)), V((2.0, 11.0, 1.2)), 420, (1.0, 0.86, 0.68)), cfill=(PSA_ + V((0, 0, 0.4)), 14))
 
@@ -1738,7 +1739,7 @@ def sit_root(th):
 # fight geography
 G_F = V((-0.25, 12.3, 0.0))               # golem fighting stance, faces west (270)
 B_F = V((0.98, 13.3, 0.0))                # baby behind the golem's right (north-east)
-BABY_C = V((0.3, 13.5, 0.0))              # baby sitting under the collapsed golem
+BABY_C = V((0.15, 13.5, 0.0))             # baby sitting under the collapsed golem
 GC = V((0.3, 11.55, 0.0))                 # collapsed golem root (faces north, 180)
 HR = V((0.3, 11.3, 0.0))                  # Herobrine's repair spot at the golem's back (faces north)
 def hill_z(x, y):
@@ -1789,7 +1790,7 @@ root(baby, f + 16, loc=B11a, yaw=270); root(baby, f + 19, loc=B11a, yaw=near(270
 bwalk(f + 20, f + 26, B11a, B11w, period=8, yaw=near(270, yaw_to(B11a, B11w)))
 bwalk(f + 26, E("door_out"), B11w, B11b, period=8, yaw=near(270, YB11))
 look(baby, f + 16, headp(V((-1.0, 17.0, 0)), 2.0), base_yaw=YB11, frm=B11a)
-DOA_, DOL_ = V((1.25, 12.85, 0.75)), V((3.3, 10.35, 0.95))
+DOA_, DOL_ = V((0.9, 8.3, 0.85)), V((3.1, 10.45, 0.85))
 shot("door_out", DOA_, DOL_, lens0=24)
 shot_lights("door_out", key=(V((1.4, 9.0, 2.8)), V((3.2, 10.3, 0.8)), 300, (1.0, 0.75, 0.5)), cfill=(DOA_ + V((0, 0, 0.4)), 25, (0.75, 0.82, 1.0)))
 
@@ -1804,13 +1805,13 @@ bwalk(f, E("night_wide") - 6, B12a, B12b, period=8, yaw=yaw_to(B12a, B12b))
 hide(golem, f, False)
 G12a, G12b = V((0.6, 3.6, 0.0)), V((0.6, 5.4, 0.0))
 snap(golem, f, loc=G12a, yaw=180); walk(golem, f, E("night_wide"), G12a, G12b, yaw=180, period=30, amp=16, arms=True, arm_amp=0.4, bob=0.02)
-Z12 = {Z1: (V((-9.0, 8.6, 0)), V((-6.4, 9.0, 0))), Z2: (V((-10.2, 7.2, 0)), V((-7.6, 7.8, 0))), Z3: (V((-8.4, 6.0, 0)), V((-6.2, 6.9, 0))),
+Z12 = {Z1: (V((-9.0, 8.6, 0)), V((-6.4, 9.0, 0))), Z2: (V((-10.2, 7.2, 0)), V((-7.6, 7.8, 0))), Z3: (V((-8.4, 6.5, 0)), V((-6.2, 7.1, 0))),
        bz: (V((-7.6, 9.6, 0)), V((-5.0, 9.9, 0)))}
 for k_, (z_, (p0_, p1_)) in enumerate(Z12.items()):
     zplace(z_, f, p0_, yaw_to(p0_, p1_)); zwalk(z_, f + k_ * 3, E("night_wide"), p0_, p1_)
     look(z_, E("night_wide") - 8, headp(B12b, 1.0), base_yaw=yaw_to(p0_, p1_), frm=p1_)
-NWA_, NWL_ = V((-2.0, -1.0, 8.0)), V((1.0, 15.0, 1.2))
-shot("night_wide", NWA_, NWL_, lens0=20)
+NWA_, NWL_ = V((-1.0, -5.0, 9.5)), V((-0.6, 15.0, 0.5))
+shot("night_wide", NWA_, NWL_, lens0=16)
 shot_lights("night_wide", cfill=(V((-1.5, 6.0, 4.5)), 140, (0.7, 0.78, 1.0)))
 
 # ---------------- 13 BABY_CU: the baby turns: fear. A BABY ZOMBIE sprints in ahead of three adults
@@ -1834,8 +1835,8 @@ for k_, (z_, p0_, p1_) in enumerate(((bz, V((-5.4, 9.4, 0)), V((-2.2, 10.7, 0)))
         ev(f + 2, "baby_zombie")
     else:
         zwalk(z_, f, E("baby_cu"), p0_, p1_)
-BCA_, BCL_ = fcam(B12b + V((0, 0, 0.95)), YB13 - 90 + 50, 1.55, 30, dz=0.05)
-BCL_ = B12b + V((-0.35, -0.25, 0.85))
+BCA_, BCL_ = fcam(B12b + V((0, 0, 0.95)), 285, 2.2, 30, dz=0.1)
+BCL_ = B12b + V((0, 0, 0.95)) + (ZSRC - B12b).normalized() * 0.35
 shot("baby_cu", BCA_, BCL_, *push(BCA_, BCL_, 0.06), lens0=30)
 shot_lights("baby_cu", key=(B12b + V((1.6, 1.2, 2.2)), B12b + V((0, 0, 0.9)), 160, NIGHT_KEY), cfill=(BCA_ + V((0, 0, 0.3)), 14, (0.75, 0.82, 1.0)))
 
@@ -1878,7 +1879,8 @@ look(golem, f + 20, V((-3.0, 11.0, 1.4)), base_yaw=270, frm=G_F)
 snap(baby, f, loc=B12b, yaw=YB13b); rest(baby, f, arms=(-43, 0, 0)); bface(f, "fear")
 bwalk(f + 14, f + 22, B12b, B_F, period=8, yaw=near(YB13b, yaw_to(B12b, B_F)))
 root(baby, f + 25, loc=B_F, yaw=270); look(baby, f + 26, headp(G_F, 2.2), base_yaw=270, frm=B_F)
-Z15 = {bz: V((-2.0, 11.2, 0)), Z1: V((-2.35, 12.9, 0)), Z2: V((-2.4, 9.5, 0))}
+Z15 = {bz: V((-2.0, 11.6, 0)), Z1: V((-2.35, 12.9, 0))}
+hide(Z2, f, True)
 for z_, p_ in Z15.items():
     p0_ = p_ + V((-1.6, -0.6, 0))
     zplace(z_, f, p0_, yaw_to(p0_, G_F)); zwalk(z_, f, f + 26, p0_, p_)
@@ -1911,7 +1913,7 @@ P17a, P17b = V((11.6, 22.6, 0)), V((8.3, 19.3, 0))
 P17a.z = hill_z(P17a.x, P17a.y); P17b.z = hill_z(P17b.x, P17b.y)
 YR17 = yaw_to(P17a, P17b)
 snap(hero, f, loc=P17a, yaw=YR17)
-run(hero, f, E("slope_run"), P17a, P17b, yaw=YR17, period=8, amp=55, lean=12, zf=lambda x_, y_: hill_z(x_, y_) + 0.14, arm_hold=(-20, 0, 8), ramp=False)
+run(hero, f, E("slope_run"), P17a, P17b, yaw=YR17, period=8, amp=38, lean=12, zf=lambda x_, y_: hill_z(x_, y_) + 0.2, arm_hold=(-20, 0, 8), ramp=False)
 face(f, "set"); eyes(f, 3.6, light=2.0)
 for k_ in range(0, 24, 4):
     t_ = k_ / 23; p_ = P17a.lerp(P17b, t_); p_.z = hill_z(p_.x, p_.y)
@@ -1927,13 +1929,13 @@ hide(hero, f, True)
 snap(golem, f, loc=G_F, yaw=270); rest(golem, f)
 root(golem, f + 8, loc=G_F, yaw=270); root(golem, f + 16, loc=G_F, yaw=250); root(golem, f + 26, loc=G_F, yaw=280)
 snap(baby, f, loc=B_F, yaw=270); rest(baby, f, arms=(-43, 0, 0))
-Z18 = [(Z2, V((-5.5, 8.0, 0)), V((-2.4, 10.6, 0))), (Z3, V((-7.5, 8.8, 0)), V((-3.0, 10.0, 0))), (Z4, V((-8.0, 7.0, 0)), V((-4.4, 9.2, 0))),
-       (Z5, V((-9.5, 8.2, 0)), V((-5.6, 9.3, 0))), (Z6, V((-6.6, 6.2, 0)), V((-3.8, 8.3, 0))), (Z7, V((-10.5, 9.8, 0)), V((-6.8, 9.6, 0))),
+Z18 = [(Z2, V((-5.5, 8.6, 0)), V((-2.4, 10.6, 0))), (Z3, V((-7.0, 8.8, 0)), V((-3.4, 9.4, 0))), (Z4, V((-8.4, 7.2, 0)), V((-4.8, 8.0, 0))),
+       (Z5, V((-9.6, 9.4, 0)), V((-6.0, 9.6, 0))), (Z6, V((-6.6, 6.4, 0)), V((-3.6, 7.4, 0))), (Z7, V((-10.8, 8.2, 0)), V((-7.4, 8.4, 0))),
        (bz, V((-3.0, 12.4, 0)), V((-2.0, 12.0, 0)))]
 for k_, (z_, p0_, p1_) in enumerate(Z18):
     zplace(z_, f, p0_, yaw_to(p0_, p1_)); zwalk(z_, f + (k_ % 3), E("more_z"), p0_, p1_)
 hide(Z1, f, True)
-MZA_, MZL_ = V((-9.0, 4.5, 7.5)), V((-1.4, 11.2, 0.4))
+MZA_, MZL_ = V((-10.0, 7.6, 10.0)), V((-1.4, 11.2, 0.4))
 shot("more_z", MZA_, MZL_, *push(MZA_, MZL_, 0.05), lens0=24)
 shot_lights("more_z", cfill=(V((-4.0, 8.0, 5.0)), 220, (0.7, 0.78, 1.0)))
 
@@ -1956,7 +1958,7 @@ for z_, p_ in ((Z3, V((-2.9, 10.6, 0))), (bz, V((-2.2, 12.6, 0))), (Z4, V((-4.4,
     zplace(z_, f, p_, yaw_to(p_, G_F))
 for z_ in (Z5, Z6, Z7):
     hide(z_, f, True)
-C1A_, C1L_ = V((1.55, 13.75, 0.72)), V((-0.6, 12.05, 1.75))
+C1A_, C1L_ = V((2.45, 14.45, 0.85)), V((-0.6, 12.05, 1.65))
 shot("crack1", C1A_, C1L_, lens0=20)
 shot_lights("crack1", key=(V((-1.4, 9.0, 3.6)), V((-0.3, 12.2, 1.6)), 800, NIGHT_KEY), cfill=(C1A_ + V((0, 0, 0.6)), 30, (0.75, 0.82, 1.0)))
 
@@ -1976,9 +1978,9 @@ golem.key(F_C2, body=(0, 0, 0), head=(0, 0, 0), arm_r=(0, 0, 4), arm_l=(0, 0, -4
 golem.key(F_C2 + 3, body=(10, 0, 0), head=(14, 0, 0), arm_r=(-8, 0, 10), arm_l=(-8, 0, -10), leg_r=(-6, 0, 3), leg_l=(6, 0, -3))
 golem.key(E("crack2"), body=(8, 0, 0), head=(4, 0, 0), arm_r=(-14, 0, 8), arm_l=(-14, 0, -8), leg_r=(-6, 0, 3), leg_l=(6, 0, -3))
 root(baby, F_C2 + 2, loc=B_F); root(baby, F_C2 + 6, loc=B_F + V((-0.12, -0.08, 0))); look(baby, F_C2 + 3, headp(G_F, 2.4), base_yaw=270, frm=B_F)
-for z_, p_ in ((bz, V((-2.3, 12.9, 0))), (Z5, V((-3.6, 10.4, 0))), (Z6, V((-4.0, 12.6, 0)))):
+for z_, p_ in ((bz, V((-2.6, 13.8, 0))), (Z5, V((-3.6, 10.4, 0))), (Z6, V((-3.0, 14.6, 0)))):
     zplace(z_, f, p_, yaw_to(p_, G_F))
-C2A_, C2L_ = fcam(G_F + V((-0.2, 0.15, 1.45)), 140, 3.2, 22, dz=-0.55)
+C2A_, C2L_ = fcam(G_F + V((-0.2, 0.15, 1.3)), 135, 4.2, 22, dz=0.9)
 shot("crack2", C2A_, C2L_, lens0=22)
 shot_lights("crack2", key=(V((-2.0, 15.0, 3.6)), V((-0.4, 12.2, 1.5)), 700, NIGHT_KEY), cfill=(C2A_ + V((0, 0, 0.6)), 30, (0.75, 0.82, 1.0)))
 
@@ -1988,7 +1990,7 @@ hide(hero, f, False)
 P21a, P21b, P21c = V((8.2, 20.8, 2.0)), V((7.0, 20.5, 1.0)), V((5.5, 20.0, 0.0))
 YR21 = yaw_to(P21a, P21c)
 snap(hero, f, loc=P21a, yaw=YR21)
-run(hero, f, f + 6, P21a, P21b + V((0, 0, 0)), yaw=YR21, period=8, amp=50, lean=12, zf=lambda x_, y_: hill_z(x_, y_) + 0.14, ramp=False, arm_hold=(-20, 0, 8))
+run(hero, f, f + 6, P21a, P21b + V((0, 0, 0)), yaw=YR21, period=8, amp=50, lean=12, zf=lambda x_, y_: hill_z(x_, y_) + 0.2, ramp=False, arm_hold=(-20, 0, 8))
 hop(hero, f + 8, P21b, P21c, h=0.9, dur=10)
 pose(hero, f + 9, arm_r=(-120, 0, 12), arm_l=(-110, 0, -12), body=(10, 0, 0)); pose(hero, f + 18, arm_r=(-30, 0, 8), arm_l=(-20, 0, -8), body=(14, 0, 0))
 run(hero, f + 19, E("fence"), P21c, P21c + fwd(YR21) * 1.0, yaw=YR21, period=8, amp=50, lean=12, ramp=False, arm_hold=(-20, 0, 8))
@@ -2006,16 +2008,20 @@ look(golem, f, V((-2.0, 12.3, 1.5)), base_yaw=270, frm=G_F)
 snap(baby, f, loc=B_F, yaw=270); rest(baby, f, arms=(-43, 0, 0)); bface(f, "fear")
 Z22 = G_F + V((-1.6, 0.05, 0))
 zplace(Z5, f, Z22, 90)
-gfling(f + 8, Z5, Z22 + V((-2.1, -4.1, 0)), h=2.4, dur=14, spin=35)
+gfling(f + 8, Z5, Z22 + V((-1.6, -3.2, 0)), h=1.9, dur=14, spin=35)
 F_C3 = f + 14
-ATT = [(Z3, G_F + V((-1.45, -0.55, 0))), (Z4, G_F + V((0.1, -1.5, 0))), (Z6, G_F + V((-0.2, 1.5, 0))), (bz, G_F + V((-1.3, 0.85, 0)))]
+ATT = [(Z7, G_F + V((-1.8, 0.0, 0))), (Z4, G_F + V((0.1, -1.5, 0))), (Z6, G_F + V((-0.2, 1.5, 0))), (bz, G_F + V((-1.3, 0.85, 0)))]
+hide(Z3, f, True)
 for z_, p_ in ATT:
     y_ = yaw_to(p_, G_F); p0_ = p_ - fwd(y_) * 1.2; pw_ = p_ - fwd(y_) * 0.45
-    zplace(z_, f, p0_, y_); zwalk(z_, f, F_C3 - 6, p0_, pw_, yaw=y_)
+    if z_ is Z7:
+        p0_ = p_ + V((-1.2, -0.5, 0)); hide(z_, f, True); hide(z_, f + 9, False); zstand(z_, f + 9, p0_, y_); zwalk(z_, f + 9, F_C3 - 4, p0_, pw_, yaw=y_)
+    else:
+        zplace(z_, f, p0_, y_); zwalk(z_, f, F_C3 - 6, p0_, pw_, yaw=y_)
     root(z_, F_C3 - 3, loc=pw_); root(z_, F_C3, loc=p_)
     zhit(z_, F_C3)
-    p2_ = p_ - fwd(y_) * 0.6
-    root(z_, F_C3 + 2, loc=p_); root(z_, F_C3 + 8, loc=p2_)
+    p2_ = p_ - fwd(y_) * 0.85
+    root(z_, F_C3 + 1, loc=p_); root(z_, F_C3 + 5, loc=p2_)
 GOL.crack(3, F_C3); flash(GOL.hurt, F_C3, hold=2, amt=0.35); shake(F_C3, 4, 0.04); ev(F_C3, "golem_hurt")
 golem.key(F_C3, arm_r=(-100, 0, 8), arm_l=(-100, 0, -8), body=(-6, 0, 0))
 golem.key(F_C3 + 4, arm_r=(-40, 0, 8), arm_l=(-40, 0, -8), body=(10, 0, 0), head=(16, 0, 0))     # the stagger
@@ -2026,8 +2032,8 @@ golem.key(F_C3 + 10, arm_r=(-20, 0, 6), arm_l=(-20, 0, -6), body=(4, 0, 0), leg_
 _fall = [(0.0, 6), (0.25, 14), (0.55, 28), (0.85, 40), (1.0, 45)]
 for k_, (t_, pt_) in enumerate(_fall):
     ff = F_C3 + 14 + k_ * 2
-    p_ = G_F.lerp(GC, 0.3 + 0.7 * t_); p_.z = GCOL_DZ * t_ + 0.07 * math.sin(math.pi * t_)
-    root(golem, ff, loc=p_, yaw=240 + (180 - 240) * t_, pitch=pt_)
+    p_ = G_F.lerp(GC, 0.3 + 0.7 * t_); p_.z = max(GCOL_DZ * t_, 0.17 * math.sin(R(pt_)) + 0.09)
+    root(golem, ff, loc=p_, yaw=240 + (180 - 240) * min(1.0, t_ * 1.8), pitch=pt_)
     golem.key(ff, arm_r=(-20 - 58 * t_, 0, 4), arm_l=(-20 - 58 * t_, 0, -4), leg_r=(-14 * t_, 0, 0), leg_l=(-14 * t_, 0, 0),
               body=(0, 0, 0), head=(-28 * t_, 0, 0))
 F_LAND = F_C3 + 22
@@ -2036,10 +2042,10 @@ root(golem, F_LAND + 1);
 shake(F_LAND, 6, 0.06); ev(F_LAND, "golem_land")
 # the baby ducks under its chest and sits
 YBC = 180
-root(baby, F_C3 + 5, loc=B_F, yaw=270)
-bwalk(F_C3 + 6, F_C3 + 13, B_F, BABY_C, period=6, yaw=near(270, yaw_to(B_F, BABY_C)))
-root(baby, F_C3 + 15, loc=BABY_C, yaw=YBC); rest(baby, F_C3 + 15, arms=(-43, 0, 0))
-root(baby, F_C3 + 16, loc=V((BABY_C.x, BABY_C.y, BABY_SIT_Z)), yaw=YBC); baby.key(F_C3 + 16, **BABY_SIT)
+root(baby, F_C3 + 2, loc=B_F, yaw=270)
+bwalk(F_C3 + 3, F_C3 + 9, B_F, BABY_C, period=6, yaw=near(270, yaw_to(B_F, BABY_C)))
+root(baby, F_C3 + 11, loc=BABY_C, yaw=YBC); rest(baby, F_C3 + 11, arms=(-43, 0, 0))
+root(baby, F_C3 + 12, loc=V((BABY_C.x, BABY_C.y, BABY_SIT_Z)), yaw=YBC); baby.key(F_C3 + 12, **BABY_SIT)
 iron_flakes = None
 burst(F_LAND, GC + V((0, 2.2, 0.1)), 14, flat_mat("Dirt", (0.45, 0.32, 0.2)), spread=1.4, up=1.6, size=0.08, life=16, gravity=8.0, floor=0.0, seed=22)
 burst(F_LAND, GC + V((0, 1.0, 1.4)), 10, M_IRON, spread=1.0, up=1.4, size=0.06, life=14, gravity=8.0, floor=0.0, seed=23)
@@ -2057,7 +2063,7 @@ golem.key(f + 2, head=(-24, 0, 0)); golem.key(f + 30, head=(-24, 0, 0))
 bsit(f, BABY_C, YBC); bface(f, "fear")
 look(baby, f, V((3.0, 15.0, 0.6)), base_yaw=YBC, frm=BABY_C); look(baby, f + 20, V((2.4, 15.2, 0.4)), base_yaw=YBC, frm=BABY_C)
 for z_, p_ in ATT:
-    zstand(z_, f, p_ - fwd(yaw_to(p_, G_F)) * 0.6, yaw_to(p_, GC))
+    zstand(z_, f, p_ - fwd(yaw_to(p_, G_F)) * 0.85, yaw_to(p_, GC))
 hide(Z5, f, True)
 shake(f, 6, 0.05); ev(f, "anvil_thud")
 burst(f, GC + V((0.7, 2.45, 0.05)), 12, flat_mat("Dirt2", (0.45, 0.32, 0.2)), spread=1.2, up=1.5, size=0.07, life=18, gravity=8.0, floor=0.0, seed=31)
@@ -2080,7 +2086,7 @@ def hflinch(f, amt=0.3):
     hero.key(f, body=(SNEAK + 10, 0, 0), head=(-10, 0, 0)); hero.key(f + 4, body=(SNEAK, 0, 0), head=(0, 0, 0))
     ev(f, "player_hurt")
 ZBACK = {Z3: HR + V((math.cos(R(225)) * 1.45, math.sin(R(225)) * 1.45, 0)), Z4: HR + V((math.cos(R(300)) * 1.45, math.sin(R(300)) * 1.45, 0)),
-         Z6: HR + V((math.cos(R(15)) * 1.45, math.sin(R(15)) * 1.45, 0)), bz: HR + V((-1.3, 0.1, 0))}
+         Z6: HR + V((math.cos(R(160)) * 1.45, math.sin(R(160)) * 1.45, 0)), bz: HR + V((-1.3, 0.1, 0))}
 def zring_back(f, n=4):
     for z_, p_ in list(ZBACK.items())[:n]:
         zplace(z_, f, p_, yaw_to(p_, HR))
@@ -2088,6 +2094,7 @@ def zring_back(f, n=4):
 # ---------------- 24 SKID: high angle over the golem's back: a zombie's arms rise for the final blow — Herobrine skids in and
 #                  shoves it away with an open palm; he lands between the zombies and the golem
 f = S("skid")
+hide(Z7, f, True)
 gcollapsed(f, GC, 180)
 bsit(f, BABY_C, YBC); bface(f, "fear")
 Z24 = V((0.3, 10.45, 0))
@@ -2134,7 +2141,7 @@ for k_ in range(3):
             break
         s_ = 0.3 + 1.4 * (kk % 21) / 21
         o.scale = (s_, s_, 1); o.keyframe_insert("scale", frame=ff)
-for z_, p_ in ((Z4, V((-1.0, 8.6, 0))), (Z6, V((1.4, 8.4, 0))), (Z3, V((-0.4, 7.7, 0)))):
+for z_, p_ in ((Z4, V((-1.0, 8.6, 0))), (Z6, V((1.4, 8.4, 0))), (Z3, V((-0.1, 7.1, 0)))):
     zplace(z_, f, p_, yaw_to(p_, H25))
 hide(bz, f, True)
 ev(f + 4, "beacon_build")
@@ -2163,24 +2170,23 @@ shot_lights("g_flinch", key=(H25 + V((0, 0, 1.6)), _gh, 300, (0.85, 0.94, 1.0)),
 # ---------------- 27 CUTOFF: CU, frontal: he sees it and cuts the glow off (eyes 9 -> 2). Decision.
 f = S("cutoff")
 gcollapsed(f, GC, 180, head=(-18, -4, 4)); bsit(f, BABY_C, YBC)
-snap(hero, f, loc=H25, yaw=YHS); rest(hero, f, arm_r=(-14, 0, 22), arm_l=(-14, 0, -22), body=(-3, 0, 0))
-look(hero, f, V((0.0, 7.0, 1.4)), base_yaw=YHS, frm=H25)
-look(hero, f + 1, headp(GC + V((0, 1.0, 0)), 0.6), base_yaw=YHS, frm=H25)
+snap(hero, f, loc=H25, yaw=180); rest(hero, f, arm_r=(-14, 0, 22), arm_l=(-14, 0, -22), body=(-3, 0, 0))
+look(hero, f, headp(GC + V((0, 1.0, 0)), 0.9), base_yaw=180, frm=H25)
 eyes(f, 9.0, light=4.5); eyes(f + 3, 9.0, light=4.5); eyes(f + 5, 2.0, light=0.7)
 face(f + 5, "sad")
 pose(hero, f + 5, arm_r=(-6, 0, 4), arm_l=(-6, 0, -4), body=(0, 0, 0))
 ev(f + 4, "beacon_cut")
 _hh = H25 + V((0, 0, 1.62))
-CTA_ = _hh + fwd(YHS) * 1.35 + V((0, 0, 0.1)); CTL_ = _hh + V((0, 0, -0.05))
+CTA_ = V((0.62, 12.15, 2.05)); CTL_ = _hh + V((0, 0, -0.05))
 shot("cutoff", CTA_, CTL_, lens0=30)
-shot_lights("cutoff", key=(H25 + fwd(YHS) * 1.5 + V((0.8, 0, 2.2)), _hh, 120, NIGHT_KEY), cfill=(CTA_ + V((0, 0, 0.3)), 8, (0.75, 0.82, 1.0)))
+shot_lights("cutoff", key=(H25 + V((0.8, 1.6, 2.4)), _hh, 120, NIGHT_KEY), cfill=(CTA_ + V((0, 0, 0.3)), 8, (0.75, 0.82, 1.0)))
 
 # ---------------- 28 SNEAK: medium profile from the left: he turns his back to the zombies, sneaks over the golem's back and
 #                  raises his hand: the 3 ingots in the moonlight
 f = S("sneak")
 gcollapsed(f, GC, 180); bsit(f, BABY_C, YBC)
-snap(hero, f, loc=H25, yaw=YHS); rest(hero, f, arm_r=(-6, 0, 4), arm_l=(-6, 0, -4))
-root(hero, f + 3, loc=H25, yaw=YHS); root(hero, f + 10, loc=HR, yaw=180)
+snap(hero, f, loc=H25, yaw=180); rest(hero, f, arm_r=(-6, 0, 4), arm_l=(-6, 0, -4))
+root(hero, f + 3, loc=H25, yaw=180); root(hero, f + 10, loc=HR, yaw=180)
 H_SNK = dict(body=(SNEAK, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0))
 ARM_SHOW = (-140, 0, 12)
 pose(hero, f + 10, body=(0, 0, 0), arm_r=(-30, 0, 8))
@@ -2199,12 +2205,13 @@ def repair(f0, f_hit, i, hits=()):
     """repair i: the ingot presses on the golem's back at f_hit -> it vanishes, cracks 3-i -> 2-i; zombies hit his back."""
     snap(hero, f0, loc=HR, yaw=180); pose(hero, f0, arm_r=ARM_SHOW, **H_SNK)
     tgt = gback()
-    tgt = tgt + (HR + V((0, 0, 1.4)) - tgt).normalized() * 0.08
+    tgt = tgt + (HR + V((0, 0, 1.4)) - tgt).normalized() * 0.16
     arm_hit, err = solve_arm(HR + V((0, 0, 0.018)), 180, {"body": (SNEAK, 0, 0)}, tgt, rx_rng=(-175, 0), rz_rng=(-70, 70))
     pose(hero, f_hit - 8, arm_r=(ARM_SHOW[0] - 18, 0, ARM_SHOW[2]))
-    pose(hero, f_hit - 3, arm_r=(arm_hit[0] - 14, 0, arm_hit[2] - 4))
+    pose(hero, f_hit - 5, arm_r=(arm_hit[0] - 34, 0, arm_hit[2] - 8))
+    pose(hero, f_hit - 2, arm_r=(arm_hit[0] - 12, 0, arm_hit[2] - 2))
     pose(hero, f_hit, arm_r=arm_hit)
-    pose(hero, f_hit + 5, arm_r=(arm_hit[0] + 6, 0, arm_hit[2]))
+    pose(hero, f_hit + 5, arm_r=(arm_hit[0] - 24, 0, arm_hit[2]))
     pose(hero, f_hit + 13, arm_r=ARM_SHOW if i < 2 else (-96, 0, 6))
     look(hero, f0, tgt, base_yaw=180, frm=HR); look(hero, f_hit + 8, tgt + V((0, 0, 0.3)), base_yaw=180, frm=HR)
     ingots(f_hit, 2 - i)
@@ -2225,7 +2232,7 @@ F_R1 = f + 16
 _a1, _t1 = repair(f, F_R1, 0, hits=(F_R1 + 2,))
 pose(hero, F_R1 + 22, arm_r=(-146, 0, 8)); pose(hero, E("repair1"), arm_r=(-146, 0, 8))           # shows the 2 left
 zring_back(f, 3); zhit(Z3, F_R1 + 2); zhit(Z4, F_R1 + 24)
-R1A_ = V((0.95, 12.65, 2.35)); R1L_ = HR + V((-0.05, 0.25, 1.3))
+R1A_ = V((0.98, 11.97, 1.08)); R1L_ = HR + V((-0.05, 0.2, 1.5))
 shot("repair1", R1A_, R1L_, lens0=22)
 shot_lights("repair1", key=(HR + V((1.4, 1.6, 2.4)), HR + V((0, 0, 1.4)), 140, NIGHT_KEY), cfill=(R1A_ + V((0, 0, 0.3)), 10, (0.75, 0.82, 1.0)))
 
@@ -2265,7 +2272,7 @@ snap(hero, f, loc=HR, yaw=180); pose(hero, f, arm_r=ARM_SHOW, **H_SNK)
 zring_back(f, 3)
 for k_, (z_, h_) in enumerate(((Z3, f + 8), (Z4, f + 14), (Z6, f + 20))):
     zhit(z_, h_); hflinch(h_, 0.25)
-pose(hero, f + 16, body=(SNEAK + 16, 0, 0), arm_l=(-40, 0, -48), arm_r=(-160, 0, 10)); pose(hero, f + 30, body=(SNEAK + 12, 0, 0), arm_l=(-40, 0, -48), arm_r=(-160, 0, 10))
+pose(hero, f + 16, body=(SNEAK + 16, 0, 0), arm_l=(-40, 0, -48), arm_r=(-176, 0, 10)); pose(hero, f + 30, body=(SNEAK + 12, 0, 0), arm_l=(-40, 0, -48), arm_r=(-176, 0, 10))
 look(baby, f + 10, V((1.5, 15.5, 0.6)), base_yaw=YBC, frm=BABY_C)
 TDA_, TDL_ = V((0.35, 11.6, 8.2)), V((0.3, 11.65, 0.0))
 shot("topdown", TDA_, TDL_, *push(TDA_, TDL_, 0.06), lens0=26)
@@ -2282,7 +2289,7 @@ pose(hero, F_R3 + 16, arm_r=H_PALM0); pose(hero, E("repair3"), arm_r=H_PALM0)
 golem.key(F_R3 + 2, head=(-28, 0, 0)); golem.key(F_R3 + 10, head=(-14, 6, 0))
 eyes(f, 2.8); face(F_R3 + 6, "soft")
 zring_back(f, 3); zhit(Z6, f + 6)
-R3A_ = V((-0.55, 12.6, 2.3)); R3L_ = HR + V((0.1, 0.3, 1.35))
+R3A_ = V((-0.4, 11.97, 1.1)); R3L_ = HR + V((0.1, 0.2, 1.5))
 shot("repair3", R3A_, R3L_, lens0=22)
 shot_lights("repair3", key=(HR + V((-1.3, 1.4, 2.4)), HR + V((0, 0, 1.4)), 140, NIGHT_KEY), cfill=(R3A_ + V((0, 0, 0.3)), 10, (0.75, 0.82, 1.0)))
 
@@ -2295,9 +2302,9 @@ look(arm, f, GC + V((0, 1.0, 1.2)), base_yaw=270, frm=A34)
 okey(DOOR_OB["HA"], f, rot=(0, 0, DOORS["HA"]["yaw"])); okey(DOOR_OB["HA"], f + 10, rot=(0, 0, DOORS["HA"]["yaw"] + 55)); ev(f + 2, "door_open_slow")
 gcollapsed(f, GC, 180, head=(-14, 6, 0)); golem.key(f + 8, head=(-14, 6, 0)); golem.key(f + 22, head=(-2, 10, 0))
 bsit(f, BABY_C, YBC); bface(f, None); look(baby, f + 6, V((4.0, 10.5, 1.4)), base_yaw=YBC, frm=BABY_C)
-snap(hero, f, loc=HR, yaw=180); pose(hero, f, arm_r=H_PALM0, **H_SNK); pose(hero, f + 8, arm_r=(-30, 0, 25))
+snap(hero, f, loc=HR, yaw=180); pose(hero, f, arm_r=H_PALM0, **H_SNK); pose(hero, f + 4, arm_r=(-120, 0, 60)); pose(hero, f + 9, arm_r=(-10, 0, 38))
 zring_back(f, 3); zhit(Z3, f + 10); hflinch(f + 10, 0.22); zhit(Z4, f + 20)
-DTA_, DTL_ = A34 + V((0.85, 0.45, 1.75)), GC + V((0, 0.6, 0.9))
+DTA_, DTL_ = V((5.8, 9.05, 1.7)), V((0.3, 12.0, 0.95))
 shot("door_ots", DTA_, DTL_, lens0=28)
 shot_lights("door_ots", key=(V((2.0, 12.5, 3.0)), GC + V((0, 0.6, 1.0)), 450, NIGHT_KEY), cfill=(V((3.2, 10.0, 1.8)), 20, (0.75, 0.82, 1.0)))
 
@@ -2307,7 +2314,7 @@ snap(arm, f, loc=A34, yaw=270); rest(arm, f, arms=(-44, 0, 0)); vface(arm, f, "f
 look(arm, f, GC + V((0, 1.0, 1.2)), base_yaw=270, frm=A34)
 okey(DOOR_OB["HA"], f, rot=(0, 0, DOORS["HA"]["yaw"] + 55))
 gcollapsed(f, GC, 180, head=(-2, 10, 0)); bsit(f, BABY_C, YBC)
-snap(hero, f, loc=HR, yaw=180); pose(hero, f, arm_r=(-30, 0, 25), **H_SNK)
+snap(hero, f, loc=HR, yaw=180); pose(hero, f, arm_r=(-10, 0, 38), **H_SNK)
 _ah = A34 + V((0, 0, 1.45))
 AWA_, AWL_ = _ah + V((-1.55, -0.75, 0.05)), _ah + V((0, 0, -0.02))
 shot("arm_wonder", AWA_, AWL_, lens0=32)
@@ -2327,9 +2334,9 @@ for k_, t_ in enumerate((0.0, 0.2, 0.45, 0.75, 0.92, 1.0)):
     root(golem, ff, loc=p_, yaw=180, pitch=GCOL_PITCH * (1 - t_) ** 1.3)
     golem.key(ff, arm_r=(-78 * (1 - t_), 0, 4), arm_l=(-78 * (1 - t_), 0, -4), leg_r=(-14 * (1 - t_), 0, 0), leg_l=(-14 * (1 - t_), 0, 0),
               head=(-2 * (1 - t_), 10 * (1 - t_), 0), body=(0, 0, 0))
-root(golem, f + 4, loc=GCR, yaw=180, pitch=GCOL_PITCH); golem.key(f + 4, body=(6, 0, 0))     # anticipation: sinks
+root(golem, f + 4, loc=GCR, yaw=180, pitch=GCOL_PITCH); golem.key(f + 4, head=(8, 10, 0))     # anticipation: head down
 golem.key(f + 22, **GSTAND); ev(f + 16, "golem_step"); ev(f + 22, "golem_step"); shake(f + 22, 3, 0.03)
-root(baby, f + 12, loc=V((BABY_C.x, BABY_C.y, BABY_SIT_Z)), yaw=YBC); baby.key(f + 12, **BABY_SIT)
+root(baby, f + 13, loc=V((BABY_C.x, BABY_C.y, BABY_SIT_Z)), yaw=YBC); baby.key(f + 13, **BABY_SIT)
 root(baby, f + 14, loc=BABY_C, yaw=YBC); rest(baby, f + 14, arms=(-43, 0, 0))
 snap(hero, f, loc=HR, yaw=180); pose(hero, f, arm_r=(-140, 0, 8), **H_SNK)
 walk(hero, f + 4, f + 14, HR, H36, yaw=180, period=14, amp=18, arms=False, lean=0, ramp=False)
@@ -2373,10 +2380,10 @@ for z_, a_ in RING37.items():
     d_ = V((math.cos(R(a_)), math.sin(R(a_)), 0)); r_ = 6.0
     if abs(d_.x) > 1e-3:
         r_ = min(r_, ((2.75 if d_.x > 0 else -2.75) - H37.x) / d_.x - (0.0 if abs(d_.x) < 0.5 else 0.2))
-    r_ = max(min(r_, 3.4), 2.9)
+    r_ = max(min(r_, 3.2 if abs(d_.x) < 0.8 else 2.7), 2.5)
     p1_ = H37 + d_ * r_
     root(z_, ff - 1)
-    fling(z_, ff, p_, p1_, h=1.3, dur=13, spin=(80 if d_.x < -0.5 else (-80 if d_.x > 0.5 else 0)))
+    fling(z_, ff, p_, p1_, h=1.3, dur=13, end_pitch=0, land_z=0.0)
     flash(ZHURT[z_.name], ff)
 golem.key(F_BL, body=(0, 0, 0), arm_r=(0, 0, 4), arm_l=(0, 0, -4)); golem.key(F_BL + 3, body=(-9, 0, 0), arm_r=(10, 0, 14), arm_l=(10, 0, -14))
 golem.key(F_BL + 16, body=(-3, 0, 0), arm_r=(4, 0, 8), arm_l=(4, 0, -8))
@@ -2405,7 +2412,7 @@ face(f + 8, "sad")
 snap(golem, f, loc=GC, yaw=180); rest(golem, f)
 ev(f + 2, "beacon_off")
 _hh = H37 + V((0, 0, 1.6))
-COSA_, COSL_ = _hh + V((-1.45, 0.25, 0.05)), _hh + V((0, 0, -0.05))
+COSA_, COSL_ = fcam(_hh, 0 - 90 - 45, 1.6, 30, dz=0.05)
 shot("cost", COSA_, COSL_, *push(COSA_, COSL_, 0.06), lens0=30)
 shot_lights("cost", key=(H37 + V((-1.0, -1.6, 2.4)), _hh, 130, NIGHT_KEY), cfill=(COSA_ + V((0, 0, 0.2)), 10, (0.75, 0.82, 1.0)))
 
@@ -2642,7 +2649,7 @@ ev(f + 10, "villager_ambient"); ev(f + 60, "golem_step")
 EVENTS.append((0, "meta", {"total": TOTAL, "cuts": CUTS, "names": [n for n, _ in SHOT_LIST]}))
 
 # the baby beside his leg in the final hold, looking up at him
-BFIN = _lay(-0.85, 0.3)
+BFIN = _lay(-0.95, 1.15)
 f = S("final")
 place(baby, f, BFIN, yaw_to(BFIN, H0), arms=(-43, 0, 0)); bface(f, "happy")
 look(baby, f + 4, headp(H0, 1.7), base_yaw=yaw_to(BFIN, H0), frm=BFIN)
