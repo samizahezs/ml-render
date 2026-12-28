@@ -2010,14 +2010,14 @@ look(golem, f, V((-2.0, 12.3, 1.5)), base_yaw=270, frm=G_F)
 snap(baby, f, loc=B_F, yaw=270); rest(baby, f, arms=(-43, 0, 0)); bface(f, "fear")
 Z22 = G_F + V((-1.6, 0.05, 0))
 zplace(Z5, f, Z22, 90)
-gfling(f + 8, Z5, Z22 + V((-1.1, -3.6, 0)), h=1.9, dur=14, spin=35)
+gfling(f + 8, Z5, Z22 + V((-0.7, -3.8, 0)), h=1.7, dur=14, spin=35)
 F_C3 = f + 14
 ATT = [(Z7, G_F + V((-1.95, 0.0, 0))), (Z4, G_F + V((0.1, -1.5, 0))), (Z6, G_F + V((-0.2, 1.5, 0))), (bz, G_F + V((-1.3, 0.85, 0)))]
 hide(Z3, f, True)
 for z_, p_ in ATT:
     y_ = yaw_to(p_, G_F); p0_ = p_ - fwd(y_) * 1.2; pw_ = p_ - fwd(y_) * 0.45
     if z_ is Z7:
-        p0_ = p_ + V((-1.2, -0.5, 0)); hide(z_, f, True); hide(z_, f + 9, False); zstand(z_, f + 9, p0_, y_); zwalk(z_, f + 9, F_C3 - 4, p0_, pw_, yaw=y_)
+        p0_ = p_ + V((-0.9, -1.0, 0)); hide(z_, f, True); hide(z_, f + 9, False); zstand(z_, f + 9, p0_, y_); zwalk(z_, f + 9, F_C3 - 4, p0_, pw_, yaw=y_)
     else:
         zplace(z_, f, p0_, y_); zwalk(z_, f, F_C3 - 6, p0_, pw_, yaw=y_)
     root(z_, F_C3 - 3, loc=pw_); root(z_, F_C3, loc=p_)
