@@ -1802,7 +1802,8 @@ bface(f, None)
 ev(f + 4, "villager_sleep")
 WNA_, WNL_ = V((7.3, 8.7, 2.4)), V((5.0, 10.2, 1.1))
 shot("window", WNA_, WNL_, *push(WNA_, WNL_, 0.04), lens0=16)
-shot_lights("window", key=(V((2.4, 11.3, 2.7)), V((5.0, 11.0, 1.4)), 260, NIGHT_KEY, None, 40), cfill=(WNA_ + V((-0.3, -0.4, 0.1)), 18, (1.0, 0.8, 0.6)))
+shot_lights("window", key=(V((2.0, 11.4, 2.6)), V((5.0, 11.0, 1.2)), 320, NIGHT_KEY, None, 35), cfill=(WNA_ + V((-0.3, -0.4, 0.1)), 14, (1.0, 0.8, 0.6)))
+lkey(INTERIOR["HA"], f, 12.0); lkey(INTERIOR["HA"], E("window") + 1, 90.0)           # lamp turned low: bedtime; moonlight through the window
 
 # ---------------- 11 DOOR_OUT: the door opens, the baby steps out, the door swings shut, the baby toddles off RIGHT
 f = S("door_out")
@@ -2322,19 +2323,19 @@ shot_lights("topdown", key=(V((0.3, 11.6, 6.5)), V((0.3, 11.6, 0.5)), 900, NIGHT
 #                  the last ingot -> CRACKS 1->0; the golem's eyes brighten; he turns his EMPTY hand palm-out: 0
 f = S("repair3")
 gcollapsed(f, GC, 180); bsit(f, BABY_C, YBC)
-F_R3 = f + 12
+F_R3 = f + 16                                                                   # hold the last ingot (1) long enough to count it
 repair(f, F_R3, 2, show=ARM_COUNT)
 H_PALM0 = (ARM_COUNT[0] - 6, -22, ARM_COUNT[2])                                  # the same count spot, now EMPTY, turned a little toward the lens: 0
-pose(hero, F_R3 + 14, arm_r=ARM_COUNT); pose(hero, F_R3 + 18, arm_r=H_PALM0); pose(hero, E("repair3"), arm_r=H_PALM0)
+pose(hero, F_R3 + 13, arm_r=ARM_COUNT); pose(hero, F_R3 + 16, arm_r=H_PALM0); pose(hero, E("repair3"), arm_r=H_PALM0)
 _hc3 = hand_r(HR, 180, {"arm_r": ARM_COUNT, "body": (SNEAK, 0, 0)})
-look(hero, F_R3 + 12, _hc3, base_yaw=180, frm=HR); look(hero, F_R3 + 26, _hc3, base_yaw=180, frm=HR)
+look(hero, F_R3 + 11, _hc3, base_yaw=180, frm=HR); look(hero, E("repair3") - 6, _hc3, base_yaw=180, frm=HR)
 look(hero, E("repair3"), headp(GC + V((0, 1.5, 0)), 1.6), base_yaw=180, frm=HR)
 golem.key(F_R3 + 2, head=(-28, 0, 0)); golem.key(F_R3 + 10, head=(-14, 6, 0))
 eyes(f, 2.8); face(F_R3 + 6, "soft")
 zring_back(f, 3); zhit(Z6, f + 6)
 R3A_ = V((0.95, 13.85, 2.5)); R3L_ = V((0.4, 11.9, 1.58))
 shot("repair3", R3A_, R3L_, *push(R3A_, R3L_, 0.05), lens0=30)
-shot_lights("repair3", key=(HR + V((-1.3, 1.4, 2.4)), HR + V((0, 0, 1.4)), 140, NIGHT_KEY), cfill=(R3A_ + V((0, 0, 0.3)), 10, (0.75, 0.82, 1.0)))
+shot_lights("repair3", key=(HR + V((1.4, 1.6, 2.4)), HR + V((0, 0, 1.4)), 170, NIGHT_KEY), cfill=(R3A_ + V((0, 0, 0.3)), 10, (0.75, 0.82, 1.0)))
 
 # ---------------- 34 DOOR_OTS: over the armorer's shoulder from INSIDE his doorway (door open a crack): the golem, uncracked,
 #                  lifts its head; the baby's face under it; Herobrine hunched over them, taking the blows
@@ -2345,7 +2346,7 @@ look(arm, f, GC + V((0, 1.0, 1.2)), base_yaw=270, frm=A34)
 okey(DOOR_OB["HA"], f, rot=(0, 0, DOORS["HA"]["yaw"])); okey(DOOR_OB["HA"], f + 10, rot=(0, 0, DOORS["HA"]["yaw"] + 55)); ev(f + 2, "door_open_slow")
 gcollapsed(f, GC, 180, head=(-14, 6, 0)); golem.key(f + 8, head=(-14, 6, 0)); golem.key(f + 22, head=(-2, 10, 0))
 bsit(f, BABY_C, YBC); bface(f, None); look(baby, f + 6, V((4.0, 10.5, 1.4)), base_yaw=YBC, frm=BABY_C)
-snap(hero, f, loc=HR, yaw=180); pose(hero, f, arm_r=H_PALM0, **H_SNK); pose(hero, f + 4, arm_r=(-120, 0, 60)); pose(hero, f + 9, arm_r=(-10, 0, 38))
+snap(hero, f, loc=HR, yaw=180); pose(hero, f, arm_r=H_PALM0, **H_SNK); pose(hero, f + 4, arm_r=(-100, 0, -35)); pose(hero, f + 9, arm_r=(-12, 0, -22))      # lowers on the outside, clear of the golem
 zring_back(f, 3); zhit(Z3, f + 10); hflinch(f + 10, 0.22); zhit(Z4, f + 20)
 DTA_, DTL_ = V((5.8, 9.05, 1.7)), V((0.3, 12.0, 0.95))
 shot("door_ots", DTA_, DTL_, lens0=28)
