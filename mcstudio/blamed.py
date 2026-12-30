@@ -1858,8 +1858,8 @@ for c_ in HOLES:
     plank(c_, F_OUT[c_[2]], False)
 for z_, ff in F_OUT.items():
     hiss(ff, V((1.0, 3.2, z_ + 0.4)), n=5, size=0.55)
-_c, _l = V((0.05, 1.98, 2.05)), V((1.15, 3.5, 2.05))
-shot("hiss", _c, _l, *push(_c, _l, 0.05), lens0=30)
+_c, _l = V((3.1, 0.6, 1.6)), V((0.2, 2.7, 1.7))
+shot("hiss", _c, _l, *push(_c, _l, 0.05), lens0=24)
 shot_lights("hiss", key=(V((0.4, 1.0, 3.6)), V((1.0, 3.4, 2.0)), 90, NIGHT_KEY, None, 50), cfill=(_c + V((0, 0, 0.3)), 5))
 
 # ---------------- 12 TOSS: Herobrine side-on at the smoking wall; Steve sneaks out and tosses the flint behind his heels
@@ -1951,7 +1951,7 @@ okey(FLINT_G, F_PICK, loc=_hp)
 FLINT_G.hide_render = True; FLINT_G.keyframe_insert("hide_render", frame=F_PICK + 1)
 item_vis(FLINT_H, F_PICK + 1, True); ev(F_PICK, "pickup")
 smolder(f, E("scoop"), HOLES, every=9)
-_c, _l = V((-0.75, 3.05, 3.15)), V((1.0, 1.05, 0.85))
+_c, _l = V((-0.9, 2.35, 2.9)), V((1.0, 0.95, 0.8))
 shot("scoop", _c, _l, lens0=24)
 shot_lights("scoop", key=(V((2.6, 0.2, 3.0)), HW + V((0, 0, 1.2)), 110, NIGHT_KEY, None, 55), cfill=(_c + V((0, 0, 0.3)), 8))
 
@@ -2115,8 +2115,11 @@ walk(parent, f + 10, f + 26, C_DOOR_IN + V((0.12, 0, 0)), C_DOOR_IN + V((0.12, -
 hide(parent, f + 27, True)
 look(vD, f, headp(H_UP, 1.4), base_yaw=180)
 ev(f + 8, "golem_step")
-_eye = H_UP + V((0.9, 0.7, 1.95))
-shot("fist_pov", _eye, V((-2.5, -0.9, 1.25)), lens0=24)
+_fh = V((_fist.x - H_UP.x, _fist.y - H_UP.y, 0.0))
+_fwd = V((G2.x - H_UP.x, G2.y - H_UP.y, 0.0)).normalized()
+_side = (_fh - _fwd * _fh.dot(_fwd)).normalized()
+_eye = _fist - _fwd * 0.75 + _side * 0.32 + V((0, 0, 0.22))
+shot("fist_pov", _eye, G2 + V((0, 0, 1.3)), lens0=24)
 shot_lights("fist_pov", key=(V((0.5, -2.5, 3.0)), G2W + V((0, 0, 1.8)), 300, NIGHT_KEY, None, 60), cfill=(_eye + V((0.2, 0, 0.3)), 4))
 
 # ---------------- 27 RESTRAINT: frontal MCU, slow push-in: the charged fist beside his face; brows soften, glow fades; he lowers the hand
@@ -2357,8 +2360,8 @@ snap(baby, f + 6, loc=B_LAND, yaw=near(180, yaw_to(B_LAND, _bw1))); rest(baby, f
 bwalk(f + 8, f + 26, B_LAND, _bw1, period=8, amp=28)
 bwalk(f + 26, S("climax") + 30, _bw1, _bw2, period=8, amp=28)
 bwalk(S("climax") + 30, S("climax") + 42, _bw2, B_END, period=8, amp=28)
-_c, _l = V((3.0, 1.05, 0.32)), V((-1.3, 2.0, 0.55))
-shot("land2", _c, _l, lens0=18)
+_c, _l = V((0.6, 0.7, 0.42)), V((-2.0, 2.1, 0.45))
+shot("land2", _c, _l, lens0=20)
 shot_lights("land2", key=(V((1.5, 0.0, 2.8)), S_LAND + V((0.9, 0, 0.4)), 750, NIGHT_KEY, None, 60), cfill=(_c + V((0, 0, 0.5)), 10))
 
 # ---------------- 38 CLIMAX: Steve's POV, extreme low, slow push-in: Herobrine over him, white eyes, moon above; the golem steps in
@@ -2369,6 +2372,7 @@ eyes(f, 3.4); face(f, None)
 pose(hero, f, arm_r=(-30, 0, 12), arm_l=(0, 0, 0), body=(0, 0, 0)); pose(hero, E("climax"), arm_r=(-30, 0, 12))
 ev(f + 34, "golem_step_heavy"); shake(f + 34, 3, 0.02)
 look(golem, f + 48, headp(S_HEAD, 0.3), base_yaw=YG_END, frm=G_END)
+pose(steve, f, arm_r=(-8, 0, 14), arm_l=(-8, 0, -14))
 _cc = S_HEAD + V((0.0, 0.0, 0.55))
 _cl = H_ST + V((0.0, 0.05, 1.42))
 shot("climax", _cc, _cl, *push(_cc, _cl, 0.12), lens0=16)
@@ -2513,7 +2517,8 @@ look(hero, f, T_LP, base_yaw=180)
 F_LAST = f + 12
 plank((1, 4, 1), F_LAST, True); item_vis(PLANK_H, F_LAST, False); ev(F_LAST, "wood_place")
 snap(baby, f, loc=V((0.0, 1.4, 0)), yaw=180); rest(baby, f, arms=(-43, 0, 0))
-shot("last_plank", C_HOOK[0], C_HOOK[1], *push(C_HOOK[0], C_HOOK[1], 0.06), lens0=35)
+look(hero, E("last_plank"), T_LP + V((0, 0, 0.6)), base_yaw=180)
+shot("last_plank", C_HOOK[0], C_HOOK[1], *push(C_HOOK[0], C_HOOK[1], 0.06), lens0=C_HOOK[2])
 shot_lights("last_plank", cfill=(C_HOOK[0] + V((0, -0.2, 0.3)), 4, (1.0, 0.9, 0.8)))
 
 # ---------------- 45 FINAL: 4.5 s rock steady: the mended wall; Herobrine's subtle smile; the baby at his leg; the golem walks in, stands
