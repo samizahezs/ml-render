@@ -2051,8 +2051,8 @@ dirt_burst(F_L1, H_LAND1 + V((-0.6, 0, 0.05)), n=18); shake(F_L1, 5, 0.05)
 flash(H_HURT, F_L1, hold=2, amt=0.25)
 ev(F_L1, "big_fall"); ev(F_L1 + 1, "player_hurt")
 look(golem, f, headp(H_LAND1, 0.4), base_yaw=90)
-_c, _l = V((8.9, -1.0, 0.3)), V((4.6, 0.35, 0.62))
-shot("land1", _c, _l, lens0=18)
+_c, _l = V((8.4, -1.0, 1.45)), V((4.9, 0.2, 0.35))
+shot("land1", _c, _l, lens0=20)
 shot_lights("land1", key=(V((6.0, -2.0, 2.8)), H_LAND1 + V((0, 0, 0.4)), 750, NIGHT_KEY, None, 60), cfill=(_c + V((0, 0, 0.5)), 10))
 
 # ---------------- 23 ST_FLINCH: inside B: Steve at the chest flinches at the muffled thud... grins and keeps taking
