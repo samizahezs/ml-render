@@ -1870,7 +1870,7 @@ for _k in range(0, 36, 5):
     _t = _k / 35.0
     _hp = P8a.lerp(P8b, max(0.0, min(1.0, (_k - 3) / 33.0)))
     _hp = V((_hp.x, _hp.y, hill_z(_hp.x, _hp.y) + 1.5))
-    _w = 0.12 + 0.5 * _t
+    _w = 0.02 + 0.6 * _t ** 1.6
     ck(f + _k, _hc0.lerp(_hc1, _t), _hp.lerp(_fire_pt, _w), 24)
 ck(E("h_run"), _hc1, P8b.lerp(_fire_pt, 0.62) + V((0, 0, 0.6)), 24)
 CAMS["h_run"] = (_hc0, P8a, 24)
@@ -2169,7 +2169,7 @@ A_FIST1 = (-95, 0, -4)
 pose(hero, f + 21, arm_l=(-10, 0, -6)); pose(hero, f + 27, arm_l=A_FIST1)
 pose(hero, E("h_rise"), arm_l=A_FIST1, arm_r=(-20, 0, 10))
 _fist = hand_pt(H_UP, YH2, {"arm_l": A_FIST1}, "arm_l")
-charge(f + 22, 0.0); charge(f + 32, 0.8, light=180)
+charge(f + 22, 0.0); charge(f + 32, 0.8, light=60)       # v2: weaker light (no white hot spot on the arm)
 converge(f + 22, E("h_rise"), _fist, n=10, r=0.7, size=0.04, seed=3)
 ripple(f + 26, H_UP, r1=2.4, dur=8)
 ev(f + 23, "beacon_build")
@@ -2563,11 +2563,11 @@ BR = V((-4.82, 5.3, 0.0))                 # v2: on his right (camera-left), clea
 snap(baby, f, loc=BR, yaw=near(0, yaw_to(BR, CHEST_C))); rest(baby, f, arms=(-43, 0, 0))
 look(baby, f, CHEST_C + V((0, 0, 0.6)), base_yaw=yaw_to(BR, CHEST_C), frm=BR)
 look(baby, f + 20, headp(B_IN2, 1.6), base_yaw=yaw_to(BR, CHEST_C), frm=BR); bface(f + 20, "happy")
-lid(CHEST, f + 2, 0); lid(CHEST, f + 7, 1); ev(f + 2, "chest_open")
+lid(CHEST, f, 1); ev(f, "chest_open")      # v2: already open at the cut (the swinging lid passed through the low lens)
 pose(hero, f + 8, arm_l=(-40, 0, -10)); pose(hero, f + 13, arm_l=A_IN2, body=(10, 0, 0))
 item_vis(EM_H, f + 15, False); ev(f + 15, "pickup")
 pose(hero, f + 19, arm_l=(-20, 0, -6), body=(0, 0, 0))
-lid(CHEST, f + 19, 1); lid(CHEST, f + 24, 0); ev(f + 24, "chest_close")
+lid(CHEST, E("return"), 1)
 look(hero, f, CHEST_C + V((0, 0, 0.8)), base_yaw=180, frm=B_IN2); look(hero, f + 22, headp(BR, 0.9), base_yaw=180, frm=B_IN2)
 look(hero, E("return"), headp(BR, 0.9), base_yaw=180, frm=B_IN2)
 door_set("B", f, True)
@@ -2607,27 +2607,31 @@ _c, _l = V((-2.9, -0.35, 0.95)), V((0.7, 2.4, 1.55))
 shot("repair", _c, _l, lens0=22)
 shot_lights("repair", cfill=(_c + V((0, 0, 0.4)), 6, (1.0, 0.9, 0.8)))
 
-# ---------------- 44 LAST_PLANK: v2: (A) 3/4 FRONT from the wall side: his face + his hand setting the LAST plank into the hole where
-#                  the fire started; (B) inner cut to shot 1's exact framing (C_HOOK) on the mended spot: the visual rhyme of the hook.
+# ---------------- 44 LAST_PLANK: v2: (A) 3/4 FRONT from the wall side: his face as he lifts the LAST plank toward the hole where the
+#                  fire started; (B) match cut on the action to shot 1's exact framing (C_HOOK): his hand sets the plank into that very
+#                  spot, where Steve's hand struck the spark (the hook rhyme), and withdraws.
 f = S("last_plank")
-LP_P = V((0.5, 2.75, 0.0)); YLP = 150.0                  # west of the hole, facing NE toward it (right hand reaches forward-right)
+LP_P = V((0.5, 2.75, 0.0)); YLP = 150.0                  # west of the hole, facing NE toward it
 snap(hero, f, loc=LP_P, yaw=YLP); rest(hero, f, arm_r=(-20, 0, 8)); item_vis(PLANK_H, f, True); face(f, None); eyes(f, 2.0)
 T_LP = V((1.02, 3.3, 1.5))
-A_LP = solve(LP_P, YLP, T_LP + V((0, -0.1, -0.04)))
-A_LP0 = solve(LP_P, YLP, T_LP + V((-0.05, -0.36, -0.06)))
-pose(hero, f + 4, arm_r=A_LP0); pose(hero, f + 11, arm_r=A_LP); pose(hero, f + 16, arm_r=A_LP0); pose(hero, f + 19, arm_r=(-25, 0, 8))
+A_LPa = solve(LP_P, YLP, T_LP + V((-0.05, -0.36, -0.06)))
+A_LPb = solve(LP_P, YLP, T_LP + V((-0.02, -0.22, -0.05)))
+pose(hero, f + 5, arm_r=A_LPa); pose(hero, f + 13, arm_r=A_LPb)
 look(hero, f, T_LP, base_yaw=YLP, frm=LP_P); look(hero, f + 13, T_LP, base_yaw=YLP, frm=LP_P)
-F_LAST = f + 12
-plank((1, 4, 1), F_LAST, True); item_vis(PLANK_H, F_LAST, False); ev(F_LAST, "wood_place")
-face(f + 15, "smile2")
-look(hero, f + 19, T_LP + V((0, 0, 0.5)), base_yaw=YLP, frm=LP_P)
 LP_B = V((3.2, 1.6, 0.0))
 snap(baby, f, loc=LP_B, yaw=yaw_to(LP_B, LP_P)); rest(baby, f, arms=(-43, 0, 0)); bface(f, "happy")
-LP_CUT = f + 20
+LP_CUT = f + 14
 INNER_CUTS.add(LP_CUT)
-snap(hero, LP_CUT, loc=V((2.3, 1.85, 0.0)), yaw=180); rest(hero, LP_CUT, arm_r=(-20, 0, 8))      # out of the C_HOOK frame
+A_LP = solve(ST_H, 180, T_LP + V((0, -0.1, -0.04)))
+A_LP0 = solve(ST_H, 180, T_LP + V((0.05, -0.36, -0.06)))
+snap(hero, LP_CUT, loc=ST_H, yaw=180); rest(hero, LP_CUT, arm_r=A_LP0)
+pose(hero, LP_CUT + 4, arm_r=A_LP); pose(hero, LP_CUT + 9, arm_r=A_LP0); pose(hero, E("last_plank"), arm_r=(-25, 0, 8))
+look(hero, LP_CUT, T_LP, base_yaw=180); look(hero, E("last_plank"), T_LP + V((0, 0, 0.6)), base_yaw=180)
+F_LAST = LP_CUT + 4
+plank((1, 4, 1), F_LAST, True); item_vis(PLANK_H, F_LAST, False); ev(F_LAST, "wood_place")
+face(F_LAST + 2, "smile2")
 _lpc, _lpl = V((2.4, 3.1, 1.75)), V((0.9, 3.1, 1.55))
-ck(f, _lpc, _lpl, 20); ck(LP_CUT - 1, _lpc.lerp(_lpl, 0.04), _lpl, 20)
+ck(f, _lpc, _lpl, 20); ck(LP_CUT - 1, _lpc.lerp(_lpl, 0.03), _lpl, 20)
 ck(LP_CUT, C_HOOK[0], C_HOOK[1], C_HOOK[2]); ck(E("last_plank"), *push(C_HOOK[0], C_HOOK[1], 0.04), C_HOOK[2])
 CAMS["last_plank"] = (_lpc, _lpl, 20)
 shot_lights("last_plank", cfill=(_lpc + V((0, -0.2, 0.3)), 4, (1.0, 0.9, 0.8)))
