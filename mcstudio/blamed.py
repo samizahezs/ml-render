@@ -2294,7 +2294,7 @@ shot_lights("head_shake", key=(V((H_DOWN.x - 1.0, -2.6, 3.4)), B30 + V((0, 0, 1.
 # ---------------- 31 LEAD: low side track: the baby runs LEFT toward B and looks back; the golem turns and follows; Herobrine watches
 f = S("lead")
 B31 = V((-0.6, 1.55, 0.0))
-_bw = V((G3.x + 0.1, -0.95, 0.0))       # v2: 0.5 m further from the lens (no near-lens blur)
+_bw = V((G3.x + 0.1, -1.35, 0.0))       # v2: 0.5 m further from the lens (no near-lens blur)
 root(baby, f, loc=B30, yaw=YB30); root(baby, f + 4, loc=B30, yaw=near(YB30, yaw_to(B30, _bw)))
 bwalk(f + 4, f + 13, B30, _bw, period=6, amp=34)
 _bm = _bw + (B31 - _bw) * 0.45
