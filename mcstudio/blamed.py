@@ -2372,7 +2372,7 @@ eyes(f, 3.4); face(f, None)
 pose(hero, f, arm_r=(-30, 0, 12), arm_l=(0, 0, 0), body=(0, 0, 0)); pose(hero, E("climax"), arm_r=(-30, 0, 12))
 ev(f + 34, "golem_step_heavy"); shake(f + 34, 3, 0.02)
 look(golem, f + 48, headp(S_HEAD, 0.3), base_yaw=YG_END, frm=G_END)
-pose(steve, f, arm_r=(-8, 0, 14), arm_l=(-8, 0, -14))
+hide(steve, f, True); hide(steve, S("handback"), False)   # his POV: his own body is not in the lens
 _cc = S_HEAD + V((0.0, 0.0, 0.55))
 _cl = H_ST + V((0.0, 0.05, 1.42))
 shot("climax", _cc, _cl, *push(_cc, _cl, 0.12), lens0=16)
