@@ -1464,37 +1464,34 @@ def plank(cell, f, vis):
 for c_ in HOLES:
     plank(c_, 0, True)
 
-# v2 CHAR: scorched planks around the burnt holes (the wall must read as BURNT in the golem POV): a 16x16 procedural char texture
-# (near-black with grey ash streaks and a few dull ember pixels) on quads just in front of the surviving A_WALL cells + the cells
-# beside the holes. Visible from the hiss (fire out) until dawn.
-_ci = bpy.data.images.new("char16", 16, 16, alpha=True); _cpx = []
+# v2 CHAR: scorched planks around the burnt holes (the wall must read as BURNT in the golem POV): the oak plank texture darkened to
+# charcoal (grain still visible) + a sparse ember mask (2 % dull orange pixels) as emission, on quads just in front of the surviving
+# A_WALL cells, the cells beside the holes, and the 4 inner sides of every hole (burnt edges). Visible from the hiss until dawn.
+_ci = bpy.data.images.new("ember16", 16, 16, alpha=True); _cpx = []
 _cr = random.Random(77)
 for _y in range(16):
     for _x in range(16):
-        r_ = _cr.random()
-        if r_ < 0.06:
-            c = (0.55, 0.16, 0.04)                  # ember
-        elif r_ < 0.30:
-            c = (0.16, 0.15, 0.14)                  # ash grey
-        elif r_ < 0.55:
-            c = (0.09, 0.075, 0.06)
-        else:
-            c = (0.035, 0.03, 0.028)
+        c = (0.9, 0.28, 0.05) if _cr.random() < 0.022 else (0.0, 0.0, 0.0)
         _cpx += [c[0], c[1], c[2], 1.0]
 _ci.pixels = _cpx
-M_CHAR = bpy.data.materials.new("Char"); M_CHAR.use_nodes = True
+M_CHAR = mc.material(["block/oak_planks.png"], name="CharPlanks", tint=(0.34, 0.26, 0.2), rough=0.95)
 _cn = M_CHAR.node_tree; _cb = _cn.nodes["Principled BSDF"]
 _ct = _cn.nodes.new("ShaderNodeTexImage"); _ct.image = _ci; _ct.interpolation = "Closest"
-_cn.links.new(_ct.outputs["Color"], _cb.inputs["Base Color"]); _cn.links.new(_ct.outputs["Color"], _cb.inputs["Emission Color"])
-_cb.inputs["Emission Strength"].default_value = 0.9; _cb.inputs["Roughness"].default_value = 0.95
-CHAR_CELLS = [c_ for c_ in A_WALL if c_ not in HOLES] + [(-1, 4, 1), (-1, 4, 2), (3, 4, 1), (3, 4, 2), (0, 4, 0), (1, 4, 0), (2, 4, 0)]
+_cn.links.new(_ct.outputs["Color"], _cb.inputs["Emission Color"]); _cb.inputs["Emission Strength"].default_value = 1.6
+CHAR_CELLS = [c_ for c_ in A_WALL if c_ not in HOLES] + [(-1, 4, 1), (-1, 4, 2), (3, 4, 1), (3, 4, 2)]
 CHAR_OB = []
-for c_ in CHAR_CELLS:
-    _x, _z = c_[0], c_[2]
-    _y = WALL_Y - 0.006
-    _o = _quad_mesh(f"Char_{_x}_{_z}", [(_x - 0.5, _y, _z), (_x + 0.5, _y, _z), (_x + 0.5, _y, _z + 1.0), (_x - 0.5, _y, _z + 1.0)], M_CHAR)
-    CHAR_OB.append(_o)
+def _char_quad(nm, pts):
+    _o = _quad_mesh(nm, pts, M_CHAR); CHAR_OB.append(_o)
     _o.hide_render = True; _o.keyframe_insert("hide_render", frame=0)
+for c_ in CHAR_CELLS:
+    _x, _z = c_[0], c_[2]; _y = WALL_Y - 0.006
+    _char_quad(f"Char_{_x}_{_z}", [(_x - 0.5, _y, _z), (_x + 0.5, _y, _z), (_x + 0.5, _y, _z + 1.0), (_x - 0.5, _y, _z + 1.0)])
+for c_ in HOLES:                          # burnt edges inside each hole (faces of the neighbouring planks)
+    _x, _z = c_[0], c_[2]; e_ = 0.004; y0, y1 = WALL_Y, WALL_Y + 1.0
+    _char_quad(f"CharW_{_x}_{_z}", [(_x - 0.5 + e_, y0, _z), (_x - 0.5 + e_, y1, _z), (_x - 0.5 + e_, y1, _z + 1), (_x - 0.5 + e_, y0, _z + 1)])
+    _char_quad(f"CharE_{_x}_{_z}", [(_x + 0.5 - e_, y0, _z), (_x + 0.5 - e_, y1, _z), (_x + 0.5 - e_, y1, _z + 1), (_x + 0.5 - e_, y0, _z + 1)])
+    _char_quad(f"CharB_{_x}_{_z}", [(_x - 0.5, y0, _z + e_), (_x + 0.5, y0, _z + e_), (_x + 0.5, y1, _z + e_), (_x - 0.5, y1, _z + e_)])
+    _char_quad(f"CharT_{_x}_{_z}", [(_x - 0.5, y0, _z + 1 - e_), (_x + 0.5, y0, _z + 1 - e_), (_x + 0.5, y1, _z + 1 - e_), (_x - 0.5, y1, _z + 1 - e_)])
 def char_vis(f, vis):
     for _o in CHAR_OB:
         _o.hide_render = not vis; _o.keyframe_insert("hide_render", frame=f)
@@ -2187,7 +2184,8 @@ G2W = G_ATK + (G2 - G_ATK) * 0.55
 gwalk(f + 2, f + 31, G_ATK, G2W, yaw=90, period=24)
 look(golem, f, headp(H_UP, 1.6), base_yaw=90)
 pose(hero, f, arm_l=A_FIST1); charge(f, 0.85, light=190)
-walk(parent, f + 10, f + 26, C_DOOR_IN + V((0.12, 0, 0)), C_DOOR_IN + V((0.12, -1.0, 0)), yaw=180, period=14, amp=14, arms=False, lean=-4, sound=False)
+snap(parent, f, loc=C_DOOR_IN, yaw=180); snap(vD, f, loc=D_DOOR_IN + V((0.0, 0.2, 0)), yaw=180)    # v2: arms clear of the jambs
+walk(parent, f + 10, f + 26, C_DOOR_IN, C_DOOR_IN + V((0.0, -1.0, 0)), yaw=180, period=14, amp=14, arms=False, lean=-4, sound=False)
 hide(parent, f + 27, True)
 look(vD, f, headp(H_UP, 1.4), base_yaw=180)
 ev(f + 8, "golem_step")
@@ -2296,7 +2294,7 @@ shot_lights("head_shake", key=(V((H_DOWN.x - 1.0, -2.6, 3.4)), B30 + V((0, 0, 1.
 # ---------------- 31 LEAD: low side track: the baby runs LEFT toward B and looks back; the golem turns and follows; Herobrine watches
 f = S("lead")
 B31 = V((-0.6, 1.55, 0.0))
-_bw = V((G3.x + 0.1, -1.45, 0.0))
+_bw = V((G3.x + 0.1, -0.95, 0.0))       # v2: 0.5 m further from the lens (no near-lens blur)
 root(baby, f, loc=B30, yaw=YB30); root(baby, f + 4, loc=B30, yaw=near(YB30, yaw_to(B30, _bw)))
 bwalk(f + 4, f + 13, B30, _bw, period=6, amp=34)
 _bm = _bw + (B31 - _bw) * 0.45
@@ -2656,7 +2654,7 @@ door_set("A", f, True); door_set("B", f, True)
 ev(f + 64, "villager_ambient")
 _c, _l = V((1.106, -0.989, 1.2)), V((1.35, 1.8, 1.2))      # v2: tight group (projection search): his face ~half the frame, smile reads
 shot("final", _c, _l, lens0=26)
-shot_lights("final", cfill=(_c + V((0, 0, 0.4)), 6, (1.0, 0.9, 0.8)))
+shot_lights("final", key=(V((-0.6, -1.0, 2.9)), V((1.45, 1.4, 1.35)), 260, (1.0, 0.9, 0.76), None, 60), cfill=(_c + V((0, 0, 0.4)), 10, (1.0, 0.9, 0.8)))   # v2: warm key on the faces
 # ================================================================== post: fire light, items follow their rig's visibility + face the camera
 fire_lights()
 def _state(lst, f, default):
