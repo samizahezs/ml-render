@@ -710,8 +710,8 @@ def water_mat(name, tex="block/water_still.png", alpha=0.72, emission=0.0):
         pass
     m["map"] = mp.name
     return m
-M_WATER = water_mat("Water", emission=0.15)
-M_WATER_FLOW = water_mat("WaterFlow", "block/water_flow.png", alpha=0.68, emission=0.2)
+M_WATER = water_mat("Water", alpha=0.85, emission=0.45)
+M_WATER_FLOW = water_mat("WaterFlow", "block/water_flow.png", alpha=0.85, emission=0.45)
 def anim_tex(mat, frames, every=2, total=None):
     """step the texture strip (UV offset, constant keys) through its frames over the whole film."""
     mp = mat.node_tree.nodes[mat["map"]]
@@ -745,7 +745,7 @@ for name, d in DOORS.items():
     DOOR_OB[name] = hinge
     okey(hinge, 0, rot=(0, 0, d["yaw"]))
 DOOR_STATE = {}
-DOOR_SIGN = {"B": -1}                    # B's door swings INTO the house (clear street side for the golem + camera)
+DOOR_SIGN = {n_: -1 for n_ in ("A", "B", "C", "D", "F", "G")}                    # B's door swings INTO the house (clear street side for the golem + camera)
 def door(name, f, open_, dur=5):
     o = DOOR_OB[name]; y0 = DOORS[name]["yaw"]; a_ = 100 * DOOR_SIGN.get(name, 1)
     okey(o, f, rot=(0, 0, y0 + (0 if open_ else a_)))
@@ -1152,7 +1152,7 @@ TOD = {
     "morning": dict(ramp=((0.95, 0.86, 0.72), (0.66, 0.78, 0.95), (0.33, 0.55, 0.95)), sky=1.0, stars=0.0, sun=(-25, 24, 3.6, (1.0, 0.9, 0.74)),
                     moon=0.0, fill=0.65, cloud=0.8, torch=0.0, interior=25.0, furnace=True),
 }
-MOON_AZ, MOON_EL = 25, 40            # moon in the NORTH sky: above A's roofline in the low climax POV; rims the north row
+MOON_AZ, MOON_EL = -5, 38            # moon in the NORTH sky: above A's roofline in the low climax POV; rims the north row
 MOON.rotation_euler = _dir_rot(MOON_AZ, MOON_EL)[0]
 moon_disc.location = _dir_rot(MOON_AZ, MOON_EL)[1] * 120 + V((2, 8, 0))
 TOD_AT = {}
@@ -1434,7 +1434,8 @@ for (x_, z_) in FIRE_ORDER:
                    M_FIRE0 if (x_ + z_) % 2 else M_FIRE1)
     b = _quad_mesh(f"FireB_{x_}_{z_}", [(x_ - 0.5, y0 + 0.004, z_), (x_ + 0.5, y0 + 0.004, z_), (x_ + 0.5, y0 + 0.004, z_ + 1.15), (x_ - 0.5, y0 + 0.004, z_ + 1.15)],
                    M_FIRE1 if (x_ + z_) % 2 else M_FIRE0, flipu=True)
-    FIRE_OB[(x_, z_)] = [a, b]
+    c = _quad_mesh(f"FireC_{x_}_{z_}", [(x_, y0, z_), (x_, y0 - 0.55, z_), (x_, y0 - 0.55, z_ + 1.15), (x_, y0, z_ + 1.15)], M_FIRE0)
+    FIRE_OB[(x_, z_)] = [a, b, c]
     for o in (a, b):
         o.hide_render = True; o.keyframe_insert("hide_render", frame=0)
 FIRE_LT = mc.point_light((1.0, 2.6, 2.0), energy=0, color=mc.srgb((1.0, 0.55, 0.22)), name="FireLight", size=0.9)
@@ -1464,7 +1465,7 @@ for c_ in HOLES:
     plank(c_, 0, True)
 
 # ---- WATER: falling sheet in front of the wall (cells x 0..2, y 3, z 0..3) + a shallow spread on the path
-M_WATER_SIDE = water_mat("WaterSide", "block/water_flow.png", alpha=0.62, emission=0.25)
+M_WATER_SIDE = water_mat("WaterSide", "block/water_flow.png", alpha=0.82, emission=0.5)
 anim_tex(M_WATER_SIDE, 32, every=1)
 WATER_COL = {}
 for x_ in (0, 1, 2):
@@ -1537,7 +1538,7 @@ CHG.visible_shadow = False
 CHG_LT = mc.point_light((0, 0, 0), energy=0, color=mc.srgb((0.8, 0.92, 1.0)), name="ChargeLight", size=0.1)
 CHG_LT.parent = CHG_S; CHG_LT.location = (0, 0, 0)
 def charge(f, amt, light=None):
-    s_ = 0.05 + 0.95 * amt
+    s_ = 0.05 + 1.35 * amt
     CHG.scale = (s_,) * 3; CHG.keyframe_insert("scale", frame=f)
     CHG.hide_render = amt < 0.02; CHG.keyframe_insert("hide_render", frame=f)
     lkey(CHG_LT, f, (light if light is not None else 160 * amt))
@@ -1716,7 +1717,7 @@ fire_on((2, 1), f + 8); fire_on((1, 2), f + 30)
 place(hero, f, HILL_P, 270, arm_r=(-6, 0, 4)); eyes(f, 7.0, light=1.5); face(f, "smile2")
 item_vis(BUCKET_H, S("hill"), True)
 look(baby, f, V((1.0, 3.5, 1.8)), base_yaw=180, frm=WIN_B)
-_c, _l = V((-13.5, 0.2, 6.4)), V((2.0, 0.4, 0.6))
+_c, _l = V((-10.5, -2.6, 6.2)), V((2.5, 1.2, 0.8))
 shot("geo", _c, _l, _c + V((0.25, 0, -0.05)), _l, lens0=20)
 shot_lights("geo", cfill=(V((-6.0, 0.5, 5.0)), 0))
 
@@ -1731,7 +1732,7 @@ place(parent, f, V((-5.0, -6.52, 0.5625 + 0.19)), 180); snap(parent, f, loc=V((-
 hide(parent, E("baby_win") + 1, True)
 ev(f + 4, "villager_sleep")
 _c, _l = V((-2.75, -0.6, 1.62)), V((-4.0, -4.62, 1.5))
-shot("baby_win", _c, _l, *push(_c, _l, 0.04), lens0=55)
+shot("baby_win", _c, _l, *push(_c, _l, 0.04), lens0=42)
 shot_lights("baby_win", key=(V((-2.6, -2.4, 1.9)), WIN_B + V((0, 0, 1.0)), 160, FIRE_COL, None, 30), cfill=(_c + V((0.0, -0.3, 0.2)), 3, (1.0, 0.8, 0.6)))
 lkey(INTERIOR["C"], f, 10.0); lkey(INTERIOR["C"], E("baby_win") + 1, 90.0)
 
@@ -1772,7 +1773,7 @@ pose(hero, E("hill"), arm_r=(-20, 0, 8))
 fire_on((0, 2), f + 2); fire_on((2, 2), f + 30)
 _c, _l = V((19.3, -2.0, 6.05)), V((19.55, 2.2, 6.2))
 shot("hill", _c, _l, lens0=24)
-shot_lights("hill", key=(V((17.0, -1.0, 8.0)), HILL_P + V((0, 0, 1.5)), 180, NIGHT_KEY, None, 45), cfill=(_c + V((0, 0, 0.5)), 10))
+shot_lights("hill", key=(V((17.5, -1.5, 8.0)), HILL_P + V((0, 0, 1.5)), 650, NIGHT_KEY, None, 45), cfill=(_c + V((0, 0, 0.5)), 30))
 
 # ---------------- 7 H_ALARM: CU frontal: orange glow flickers on his face from below; smile drops, eyes flare, head snaps to the glow
 f = S("h_alarm")
@@ -1789,7 +1790,7 @@ _c, _l = fcam(HILL_P + V((0, 0, 1.5)), 180, 2.1, 35, dz=0.0)
 shot("h_alarm", _c, _l, *push(_c, _l, 0.05), lens0=35)
 shot_lights("h_alarm", key=(HILL_P + V((-1.6, 0.4, 0.4)), HILL_P + V((0, 0, 1.62)), 50, FIRE_COL, None, 50), cfill=(_c + V((0, 0, 0.3)), 3))
 for _k in range(0, 30, 3):
-    lkey(KEY, f + _k, 38 + (_k * 7 % 23))
+    lkey(KEY, f + _k, 110 + (_k * 17 % 60))
 
 # ---------------- 8 H_RUN: wide from above/behind his right shoulder: A's wall in flames below; he sprints down the slope
 f = S("h_run")
@@ -1890,8 +1891,8 @@ for k_ in range(0, 11):
 ev(F_LAND, "item_land")
 ground_item(FLINT_G, F_LAND + 1, S("scoop") + 28, FL_P, phase=0.0)
 sneak_walk(steve, F_TOSS + 8, E("toss"), ST12c, ST12c + (ST12b - ST12c) * 0.55, yaw=near(Y12, yaw_to(ST12c, ST12b)))
-_c, _l = V((-6.2, -0.75, 0.78)), V((0.0, 1.25, 1.05))
-shot("toss", _c, _l, lens0=23)
+_c, _l = V((-4.2, -0.8, 1.6)), V((-0.3, 1.6, 0.6))
+shot("toss", _c, _l, lens0=24)
 shot_lights("toss", key=(V((-1.0, -1.5, 2.6)), V((-1.0, 1.2, 1.0)), 260, NIGHT_KEY, None, 70), cfill=(_c + V((0, 0, 0.6)), 10))
 
 # ---------------- 13 INSERT: ground-level: the flint & steel bobbing and spinning on the path; behind it his legs and the holed wall
@@ -1903,7 +1904,7 @@ sneak_walk(steve, f, f + 14, ST13, ST12b, yaw=near(yaw_of(steve), yaw_to(ST13, S
 sneak_walk(steve, f + 14, E("insert"), ST12b, V((-4.9, 2.7, 0.0)), yaw=near(yaw_of(steve), yaw_to(ST12b, V((-4.9, 2.7, 0.0)))))
 _c, _l = V((0.42, -2.05, 0.16)), V((0.86, 1.2, 0.62))
 shot("insert", _c, _l, *push(_c, _l, 0.08), lens0=28)
-shot_lights("insert", key=(V((-0.6, -1.0, 1.6)), FL_P + V((0, 0, 0.2)), 70, NIGHT_KEY, None, 40), cfill=(_c + V((0, 0, 0.3)), 2))
+shot_lights("insert", key=(V((-0.6, -1.2, 1.6)), FL_P + V((0, 0, 0.2)), 260, NIGHT_KEY, None, 40), cfill=(_c + V((0, 0, 0.3)), 10))
 
 # ---------------- 14 PATROL: Steve smirks toward Herobrine; heavy iron steps; far behind him the golem walks in on patrol; he slips inside
 f = S("patrol")
@@ -1987,7 +1988,7 @@ pose(hero, f, arm_r=A_FL); pose(hero, f + 6, arm_r=(-30, 0, 12))
 look(hero, f + 6, headp(GS, 2.4), base_yaw=YHW); look(hero, E("g_pov"), headp(GS, 2.4), base_yaw=YHW)
 face(f, None); eyes(f, 3.2)
 smolder(f, E("g_pov"), HOLES, every=9, size=0.4)
-_gc = GS + fwd(YG_IN) * 0.25 + V((0, 0, 2.62))
+_gc = GS + (HB - GS).normalized() * 0.9 + V((0, 0, 2.62))
 _gl = HB + V((-0.35, 0.55, 1.45))
 shot("g_pov", _gc, _gl, _gc + (_gl - _gc).normalized() * 0.15, _gl, lens0=33)
 shot_lights("g_pov", key=(V((-1.2, -1.2, 2.6)), HB + V((0, 0, 1.4)), 120, NIGHT_KEY, None, 40), cfill=(_gc + V((0, 0, 0.2)), 10))
@@ -2052,7 +2053,7 @@ ev(F_L1, "big_fall"); ev(F_L1 + 1, "player_hurt")
 look(golem, f, headp(H_LAND1, 0.4), base_yaw=90)
 _c, _l = V((8.9, -1.0, 0.3)), V((4.6, 0.35, 0.62))
 shot("land1", _c, _l, lens0=18)
-shot_lights("land1", key=(V((6.0, -2.0, 2.8)), H_LAND1 + V((0, 0, 0.4)), 260, NIGHT_KEY, None, 60), cfill=(_c + V((0, 0, 0.5)), 10))
+shot_lights("land1", key=(V((6.0, -2.0, 2.8)), H_LAND1 + V((0, 0, 0.4)), 750, NIGHT_KEY, None, 60), cfill=(_c + V((0, 0, 0.5)), 10))
 
 # ---------------- 23 ST_FLINCH: inside B: Steve at the chest flinches at the muffled thud... grins and keeps taking
 f = S("st_flinch")
@@ -2075,13 +2076,13 @@ hide(steve, E("st_flinch") + 1, True)
 f = S("wake")
 A_DOOR_IN = V((4.0, 4.55, 0.0)); D_DOOR_IN = V((5.0, -4.55, 0.0)); C_DOOR_IN = V((-3.0, -4.55, 0.0))
 door("D", f + 3, True, dur=5); door("C", f + 10, True, dur=5)
-place(vD, f, D_DOOR_IN, 180); vface(vD, f, "fear"); look(vD, f + 6, headp(H_SKID, 0.3), base_yaw=180)
-place(parent, f, C_DOOR_IN, 180); vface(parent, f, "fear"); look(parent, f + 12, headp(H_SKID, 0.3), base_yaw=180)
+place(vD, f + 9, D_DOOR_IN + V((0.12, 0.2, 0)), 180); vface(vD, f, "fear"); look(vD, f + 10, headp(H_SKID, 0.3), base_yaw=180)
+place(parent, f + 16, C_DOOR_IN + V((0.12, 0, 0)), 180); vface(parent, f, "fear"); look(parent, f + 17, headp(H_SKID, 0.3), base_yaw=180)
 ev(f + 16, "villager_no", {"rig": "VillagerD"})
 look(baby, f, headp(H_SKID, -0.6), base_yaw=180, frm=WIN_B); bface(f, "fear")
-_c, _l = V((7.2, 2.3, 4.6)), V((0.6, -2.2, 0.6))
-shot("wake", _c, _l, lens0=20)
-shot_lights("wake", key=(V((1.0, -1.5, 6.0)), V((3.5, 0.0, 0.6)), 600, NIGHT_KEY, None, 70), cfill=(V((-2.0, 0.0, 4.0)), 60))
+_c, _l = V((6.0, 2.1, 1.5)), V((4.6, -4.0, 1.2))
+shot("wake", _c, _l, lens0=22)
+shot_lights("wake", key=(V((5.6, -1.2, 3.0)), V((5.0, -4.3, 1.3)), 550, NIGHT_KEY, None, 50), cfill=(_c + V((0, 0, 0.6)), 20))
 
 # ---------------- 25 H_RISE: low from his front-left: he pushes himself up; eyes flare; his LEFT fist clenches and CHARGES
 f = S("h_rise")
@@ -2096,7 +2097,7 @@ pose(hero, f + 21, arm_l=(-10, 0, -6)); pose(hero, f + 27, arm_l=A_FIST1)
 pose(hero, E("h_rise"), arm_l=A_FIST1, arm_r=(-20, 0, 10))
 _fist = hand_pt(H_UP, YH2, {"arm_l": A_FIST1}, "arm_l")
 charge(f + 22, 0.0); charge(f + 32, 0.8, light=180)
-converge(f + 22, E("h_rise"), _fist, n=16, r=1.1, seed=3)
+converge(f + 22, E("h_rise"), _fist, n=10, r=0.7, size=0.04, seed=3)
 ripple(f + 26, H_UP, r1=2.4, dur=8)
 ev(f + 23, "beacon_build")
 _c, _l = fcam(H_UP + V((0, 0, 1.15)), YH2 - 90 + 32, 3.3, 22, dz=-0.55)
@@ -2110,12 +2111,12 @@ G2W = G_ATK + (G2 - G_ATK) * 0.55
 gwalk(f + 2, f + 31, G_ATK, G2W, yaw=90, period=24)
 look(golem, f, headp(H_UP, 1.6), base_yaw=90)
 pose(hero, f, arm_l=A_FIST1); charge(f, 0.85, light=190)
-walk(parent, f + 10, f + 26, C_DOOR_IN, C_DOOR_IN + V((0, -1.0, 0)), yaw=180, period=14, amp=14, arms=False, lean=-4, sound=False)
+walk(parent, f + 10, f + 26, C_DOOR_IN + V((0.12, 0, 0)), C_DOOR_IN + V((0.12, -1.0, 0)), yaw=180, period=14, amp=14, arms=False, lean=-4, sound=False)
 hide(parent, f + 27, True)
 look(vD, f, headp(H_UP, 1.4), base_yaw=180)
 ev(f + 8, "golem_step")
-_eye = H_UP + V((0.98, 0.36, 1.98))
-shot("fist_pov", _eye, V((-2.5, -0.5, 1.25)), lens0=24)
+_eye = H_UP + V((0.9, 0.7, 1.95))
+shot("fist_pov", _eye, V((-2.5, -0.9, 1.25)), lens0=24)
 shot_lights("fist_pov", key=(V((0.5, -2.5, 3.0)), G2W + V((0, 0, 1.8)), 300, NIGHT_KEY, None, 60), cfill=(_eye + V((0.2, 0, 0.3)), 4))
 
 # ---------------- 27 RESTRAINT: frontal MCU, slow push-in: the charged fist beside his face; brows soften, glow fades; he lowers the hand
@@ -2318,7 +2319,7 @@ YS1 = near(YS0, 270)
 root(steve, f, loc=S35b, yaw=YS0); root(steve, f + 4, loc=S35b, yaw=YS1)
 pose(steve, F_HIT3 - 4, arm_r=(-40, 0, 20), arm_l=A_EMSHOW, body=(-6, 0, 0)); pose(steve, F_HIT3 - 1, arm_r=(-12, 0, 6), arm_l=(-30, 0, -6), body=(-8, 0, 0))
 gfling(F_HIT3, steve, S_LAND, h=2.2, dur=26, spin=0, end_pitch=-90, land_z=LIE_Z, hurt=S_HURT, shake_amt=0.06)
-pose(steve, F_HIT3 + 3, arm_r=(-60, 0, 20), arm_l=(-60, 0, -20), leg_r=(16, 0, 0), leg_l=(-14, 0, 0), body=(0, 0, 0))
+pose(steve, F_HIT3 + 3, arm_r=(25, 0, 20), arm_l=(25, 0, -20), leg_r=(16, 0, 0), leg_l=(-14, 0, 0), body=(0, 0, 0))
 pose(steve, F_HIT3 + 9, arm_r=(-150, 0, 20), arm_l=(-150, 0, -20))
 ev(F_HIT3 + 1, "player_hurt_s")
 look(golem, F_HIT3 + 6, headp(S_LAND, 1.6), base_yaw=90)
@@ -2349,7 +2350,7 @@ gwalk(S("climax") + 18, S("climax") + 26, _gw2, _gw2b, yaw=near(yaw_of(golem), y
 gwalk(S("climax") + 26, S("climax") + 40, _gw2b, G_END, yaw=near(yaw_of(golem), yaw_to(_gw2b, G_END)), period=22)
 YG_END = near(yaw_of(golem), yaw_to(G_END, S_LAND - fwd(270) * 1.7))
 root(golem, S("climax") + 46, loc=G_END, yaw=YG_END)
-B_END = V((1.8, 1.3, 0.0))
+B_END = V((1.3, 0.98, 0.0))
 _bw1, _bw2 = V((-3.0, 1.05, 0.0)), V((0.9, 1.05, 0.0))
 root(baby, f, loc=B_SITP, yaw=180)
 snap(baby, f + 6, loc=B_LAND, yaw=near(180, yaw_to(B_LAND, _bw1))); rest(baby, f + 6, arms=(-43, 0, 0))
@@ -2358,7 +2359,7 @@ bwalk(f + 26, S("climax") + 30, _bw1, _bw2, period=8, amp=28)
 bwalk(S("climax") + 30, S("climax") + 42, _bw2, B_END, period=8, amp=28)
 _c, _l = V((3.0, 1.05, 0.32)), V((-1.3, 2.0, 0.55))
 shot("land2", _c, _l, lens0=18)
-shot_lights("land2", key=(V((2.6, 0.0, 2.8)), S_LAND + V((-0.7, 0, 0.4)), 260, NIGHT_KEY, None, 60), cfill=(_c + V((0, 0, 0.5)), 10))
+shot_lights("land2", key=(V((1.5, 0.0, 2.8)), S_LAND + V((0.9, 0, 0.4)), 750, NIGHT_KEY, None, 60), cfill=(_c + V((0, 0, 0.5)), 10))
 
 # ---------------- 38 CLIMAX: Steve's POV, extreme low, slow push-in: Herobrine over him, white eyes, moon above; the golem steps in
 f = S("climax")
@@ -2574,6 +2575,9 @@ for _m in ANIM_MATS:
         for _fc in _ad.action.fcurves:
             for _k in _fc.keyframe_points:
                 _k.interpolation = "CONSTANT"
+EVENTS.append((0, "meta", {"total": TOTAL, "cuts": CUTS, "names": [n for n, _ in SHOT_LIST], "fire_on": F_IGNITE,
+                           "fire_out": max(b for a, b in FIRE_ON.values() if b is not None), "water": [F_WATER, F_SCOOP + 14],
+                           "charge": [S("h_rise") + 22, S("restraint") + 30]}))
 # ================================================================== overlap: heads trail the body by 2 frames (less mechanical motion)
 def overlap_heads(rigs, lag=2):
     cuts = sorted(CUTS)
